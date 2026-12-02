@@ -1,0 +1,52 @@
+name: PR gate
+
+# Reports on every pull request to main. It has no workflow-level path filter,
+# so `pr-gate` always completes. Pushes to main run the called workflows directly.
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-gate-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  typescript:
+    name: API SDK qualification
+    uses: ./.github/workflows/ci.yml
+
+  python:
+    name: Python API SDK qualification
+    uses: ./.github/workflows/python.yml
+
+  # Not path-selected: the license gate runs on every pull request.
+  license:
+    name: License Gate
+    uses: ./.github/workflows/license-gate.yml
+
+  pr-gate:
+    name: pr-gate
+    needs: [typescript, python, license]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require every pull-request check
+        env:
+          TYPESCRIPT_RESULT: ${{ needs.typescript.result }}
+          PYTHON_RESULT: ${{ needs.python.result }}
+          LICENSE_RESULT: ${{ needs.license.result }}
+        run: |
+          # Every called workflow applies to every pull request, so a skip is not a pass.
+          failed=0
+          report() {
+            echo "$1: $2 (expected success)"
+            [[ "$2" == success ]] || failed=1
+          }
+          report 'API SDK qualification' "$TYPESCRIPT_RESULT"
+          report 'Python API SDK qualification' "$PYTHON_RESULT"
+          report 'License Gate' "$LICENSE_RESULT"
+          exit "$failed"

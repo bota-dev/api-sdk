@@ -3,8 +3,8 @@ name: Python API SDK qualification
 on:
   push:
     branches: [main]
-  pull_request:
-    branches: [main]
+  # Pull requests to main run this workflow through pr-gate.yml.
+  workflow_call:
 
 permissions:
   contents: read
@@ -12,8 +12,10 @@ permissions:
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
 
+# When called, github.workflow is the caller's name; the literal part keeps
+# the called workflows from cancelling each other.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-python-${{ github.ref }}
   cancel-in-progress: true
 
 defaults:
