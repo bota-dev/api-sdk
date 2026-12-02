@@ -67,6 +67,12 @@ use the same verified tarball outside the source checkout. Tests use synthetic
 credentials and injected transports or loopback servers; they need no Bota,
 cloud, provider, device or private-package credentials.
 
+On a pull request to `main`, the `PR gate` workflow runs the TypeScript, Python
+and License Gate workflows on every change and ends in the `pr-gate` check, which
+passes only when all three succeeded. Their checks carry the workflow name as a
+prefix, for example `API SDK qualification / TypeScript source and packed
+consumers (Node 22 + 24)`. Pushes to `main` run the three workflows directly.
+
 Flat-config ESLint checks maintained JavaScript. Generated outputs and build
 artifacts are excluded; strict TypeScript checks run through the package's
 separate check command.

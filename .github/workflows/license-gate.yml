@@ -9,14 +9,8 @@ on:
       - 'packages/typescript/**'
       - 'scripts/check-licenses.mjs'
       - '.github/workflows/license-gate.yml'
-  pull_request:
-    branches: [main]
-    paths:
-      - 'package.json'
-      - 'package-lock.json'
-      - 'packages/typescript/**'
-      - 'scripts/check-licenses.mjs'
-      - '.github/workflows/license-gate.yml'
+  # Pull requests to main run this workflow through pr-gate.yml, on every change.
+  workflow_call:
 
 permissions:
   contents: read
@@ -24,8 +18,10 @@ permissions:
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
 
+# When called, github.workflow is the caller's name; the literal part keeps
+# the called workflows from cancelling each other.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-license-gate-${{ github.ref }}
   cancel-in-progress: true
 
 defaults:

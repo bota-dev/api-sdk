@@ -225,6 +225,24 @@ class CiPolicyTests(unittest.TestCase):
         self.assertIn("--expected-python 3.12.15", text)
         self.assertNotRegex(text, r"--development|\b(?:publish|deploy|twine|id-token|secrets)\b")
 
+    def test_pull_requests_run_every_workflow_through_the_always_reporting_gate(self):
+        workflows = ci.WORKSPACE / ".github/workflows"
+        triggers, jobs = (workflows / "pr-gate.yml").read_text("utf-8").split("\njobs:\n", 1)
+        # A path, type or other branch filter would leave the gate missing on some pull requests.
+        self.assertIn("\non:\n  pull_request:\n    branches: [main]\n\n", triggers)
+        self.assertNotRegex(triggers, r"paths(?:-ignore)?:|types:|branches-ignore:")
+        self.assertEqual(re.findall(r"^  ([a-z][a-z-]*):$", jobs, re.M), ["typescript", "python", "license", "pr-gate"])
+        gate = jobs.split("\n  pr-gate:\n", 1)[1]
+        self.assertTrue(gate.startswith("    name: pr-gate\n    needs: [typescript, python, license]\n    if: always()\n"))
+        self.assertIn('exit "$failed"', gate)
+        for job, called in (("typescript", "ci.yml"), ("python", "python.yml"), ("license", "license-gate.yml")):
+            self.assertIn(f"    uses: ./.github/workflows/{called}\n", jobs)
+            self.assertIn(f"${{{{ needs.{job}.result }}}}", gate)
+            own = (workflows / called).read_text("utf-8").split("\njobs:\n", 1)[0]
+            self.assertRegex(own, r"(?m)^  workflow_call:$")
+            # Its own pull_request trigger would run the same checks twice.
+            self.assertNotRegex(own, r"(?m)^  pull_request(?:_target)?:")
+
 
 if __name__ == "__main__":
     unittest.main()
