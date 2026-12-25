@@ -231,11 +231,12 @@ class CiPolicyTests(unittest.TestCase):
         # A path, type or other branch filter would leave the gate missing on some pull requests.
         self.assertIn("\non:\n  pull_request:\n    branches: [main]\n\n", triggers)
         self.assertNotRegex(triggers, r"paths(?:-ignore)?:|types:|branches-ignore:")
-        self.assertEqual(re.findall(r"^  ([a-z][a-z-]*):$", jobs, re.M), ["typescript", "python", "license", "pr-gate"])
+        self.assertEqual(re.findall(r"^  ([a-z][a-z-]*):$", jobs, re.M), ["typescript", "python", "license", "release", "pr-gate"])
         gate = jobs.split("\n  pr-gate:\n", 1)[1]
-        self.assertTrue(gate.startswith("    name: pr-gate\n    needs: [typescript, python, license]\n    if: always()\n"))
+        self.assertTrue(gate.startswith("    name: pr-gate\n    needs: [typescript, python, license, release]\n    if: always()\n"))
         self.assertIn('exit "$failed"', gate)
-        for job, called in (("typescript", "ci.yml"), ("python", "python.yml"), ("license", "license-gate.yml")):
+        for job, called in (("typescript", "ci.yml"), ("python", "python.yml"), ("license", "license-gate.yml"),
+                            ("release", "release-rehearsal.yml")):
             self.assertIn(f"    uses: ./.github/workflows/{called}\n", jobs)
             self.assertIn(f"${{{{ needs.{job}.result }}}}", gate)
             own = (workflows / called).read_text("utf-8").split("\njobs:\n", 1)[0]

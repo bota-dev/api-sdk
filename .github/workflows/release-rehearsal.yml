@@ -1,0 +1,74 @@
+name: Release rehearsal
+# Every release step up to, and not including, the upload: collects the files this run qualified, compares them with
+# the public registries, asks npm to check the package without sending it, and installs both packages cleanly.
+# It has no registry identity and no write permission, so it cannot publish.
+on:
+  workflow_call:
+    inputs:
+      retention-days:
+        type: number
+        default: 7
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+jobs:
+  rehearse:
+    name: Release dry run
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.19.0'
+          package-manager-cache: false
+      - id: python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12.15'
+          architecture: x64
+      - name: Check that every file has the one version
+        run: node scripts/release/version.mjs --check
+      - name: Take the npm package this run qualified
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: api-sdk-qualification-${{ github.sha }}
+          path: ${{ runner.temp }}/typescript
+          digest-mismatch: error
+      - name: Take the Python files this run qualified
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: python-sdk-canonical-${{ github.sha }}
+          path: ${{ runner.temp }}/python
+          digest-mismatch: error
+      - name: Assemble the candidate and its record
+        run: node scripts/release/candidate.mjs assemble "$RUNNER_TEMP/typescript" "$RUNNER_TEMP/python" "$RUNNER_TEMP/candidate"
+      - name: Compare with the public registries
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/release/registry.mjs plan "$RUNNER_TEMP/candidate" --rehearsal
+      - id: npm
+        name: Provision checksum-pinned npm
+        run: bash scripts/release/provision-npm.sh
+      - name: Rehearse the npm upload
+        env:
+          SDK_NPM_CLI: ${{ steps.npm.outputs.cli }}
+        run: |
+          cd "$RUNNER_TEMP"
+          node "$SDK_NPM_CLI" publish ./candidate/*.tgz --dry-run --tag beta --access public --ignore-scripts
+      - name: Install both packages into empty projects
+        env:
+          SDK_NPM_CLI: ${{ steps.npm.outputs.cli }}
+          PYTHON_EXE: ${{ steps.python.outputs.python-path }}
+        run: node scripts/release/candidate.mjs smoke "$RUNNER_TEMP/candidate" "$GITHUB_WORKSPACE"
+      - name: Keep the candidate
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-candidate-${{ github.sha }}
+          path: ${{ runner.temp }}/candidate/*
+          if-no-files-found: error
+          retention-days: ${{ inputs.retention-days }}

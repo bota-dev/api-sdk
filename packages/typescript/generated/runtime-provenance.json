@@ -71,7 +71,7 @@
     "mutations/provenance.json": "b656f4cf87d50fce6fd4d897c224f4402d6016be645ebed0688be15108d42a54"
   },
   "workspaceFiles": {
-    "package.json": "070128e3458e02075b0e4dd51eb6645cee8a3632a59e696a01a1bb57b1605717",
+    "package.json": "debc7a5df61cfd70c32b58b529655aaef097c0d4ea318d3a9186a01960e406a3",
     "package-lock.json": "9cf6eaefe347daff00fee99b12976c4ab25301bbde86cb426ba6ed0281504fe5",
     "LICENSE": "e2b6b4713e4848d115ea00965c34849a9f3eabde11e1ca9c027ad6cde3aff4a4",
     "scripts/check-licenses.mjs": "95220c3cb4579564c4a5440a571a44bcb288f77a5f015f1d7e3cac125dcd974c",

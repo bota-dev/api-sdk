@@ -88,6 +88,19 @@ Generation, provenance, maintained JavaScript lint, types, license policy, sourc
 packed-consumer checks must all pass for the candidate under review.
 
 Checks bind the candidate's source, generated outputs, declarations and packed
-bytes. Qualification artifacts are evidence for that candidate, not registry
-publication, deployed backend compatibility or physical-device acceptance.
-Publication and broader Python or API cohorts require separate gates.
+bytes. Qualification artifacts are evidence for that candidate, not deployed
+backend compatibility or physical-device acceptance. Broader Python or API
+cohorts require separate gates.
+
+Publication uses those same bytes and never rebuilds:
+
+```text
+release PR (release.json) → release.yml: qualify, dry run, candidate + record
+  → approval of the record's digest → publish.yml: claim, tag
+  → npm job + PyPI job (separate short-lived identities) → read-back → release record
+```
+
+`release.yml` and the pull-request dry run have no registry identity. In `publish.yml`
+only the two upload jobs run in the `release` environment, and each rereads the
+registries and confirms the approval just before it uploads. `scripts/release/`
+owns the version, candidate, registry and approval rules.
