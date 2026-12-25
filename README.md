@@ -8,15 +8,17 @@ communicate with physical Bota devices are the separate Bota App SDK family.
 The TypeScript package identity is `@bota.dev/api-sdk`. Its initial scope is
 the eleven reviewed GET operations for credential identity and reading end
 users, devices, recordings, transcriptions, and summaries, plus the separately
-certified ordinary end-user creation/update cohort. It is a Node-only
-candidate; repository qualification does not establish npm publication or a
-deployed-service acceptance result.
+certified ordinary end-user creation/update cohort. It is Node-only.
+Repository qualification does not establish a deployed-service acceptance result.
 
 The Python candidate, `bota-api-sdk`, implements the same eleven reads and two writes
 through an async-only client. It has its own maintained asyncio/aiohttp runtime,
-generated models, shared contract cases and wheel/sdist qualification. These
-are experimental source candidates; Python qualification and PyPI publication
-have separate evidence from the TypeScript package.
+generated models, shared contract cases and wheel/sdist qualification.
+
+**Stage: beta.** Names and behavior can change between versions. Both packages share
+one version and are released together. A version is public only when it is on the
+[releases page](https://github.com/bota-dev/api-sdk/releases); install that exact
+version. [CHANGELOG.md](CHANGELOG.md) lists what changed for customers.
 
 ## Repository
 
@@ -25,7 +27,9 @@ have separate evidence from the TypeScript package.
 | `packages/typescript/` | Generated contracts, maintained HTTP runtime, build and qualification |
 | `packages/python/` | Async client, generated contracts, frozen wheel inputs and wheel/sdist qualification |
 | `scripts/check-licenses.mjs` | Installed dependency license gate |
-| `.github/workflows/` | Source and isolated packed-consumer checks; no publication |
+| `release.json`, `CHANGELOG.md` | The one version of both packages, and its customer changes |
+| `scripts/release/` | Version command, candidate, registry comparison and approval |
+| `.github/workflows/` | Source and isolated packed-consumer checks, release dry run, approved publication |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Contract ownership, runtime boundaries and required targets |
 | [AGENTS.md](AGENTS.md) | Repository maintenance rules |
 
@@ -165,16 +169,58 @@ commit SHA; that result is labeled retrospective and does not establish that
 the original PR passed security analysis before merge. Repository rules require
 the literal `Scan` check from GitHub Actions alongside independent review.
 
-## Authentication and releases
+## Authentication
 
 Supply an API key or caller-managed credential provider to the SDK. Keep
 server credentials out of browser bundles. The SDK does not read CLI profiles,
 launch Platform login, manage OAuth grants, or provision devices.
 
-The approved source license is [MIT](LICENSE). Package names and source licensing
-do not authorize registry publication. This repository has no publish, deploy,
-OIDC or credential-request workflow; registry delivery requires a separately
-qualified release.
+The approved source license is [MIT](LICENSE).
+
+## Releases
+
+A release publishes the npm package under the `beta` tag and the PyPI package as a
+pre-release, both from one approved commit. No registry token exists: each registry
+trusts the short-lived GitHub identity of `publish.yml`.
+
+Publishing is off while `enabled` is `false` in `config/production-approval.json`.
+
+1. **Prepare.** Describe the customer changes under `## Unreleased` in
+   [CHANGELOG.md](CHANGELOG.md), then run the version command and open the release
+   pull request. It changes only version files, their provenance and the changelog.
+
+   ```sh
+   node scripts/release/version.mjs X.Y.Z-beta.N
+   ```
+
+2. **Qualify.** After the merge, `release.yml` qualifies that commit, runs the dry run
+   and keeps one candidate: the same npm tarball, wheel and source archive that were
+   tested, plus a record with their digests.
+3. **Approve.** The candidate waits on a release card. Nothing is tagged or uploaded
+   before a person approves it. The candidate files expire after 90 days.
+4. **Publish.** `publish.yml` claims the approval, creates the tag `vX.Y.Z-beta.N` and
+   uploads each file that is not already public. Never create this tag by hand.
+5. **Read back.** It downloads the public files, compares their bytes, checks that npm
+   `latest` did not move and installs both packages into empty projects.
+6. **Finish.** If one registry fails, approve the same card again. A file that is already
+   public with the same bytes is left alone; other bytes stop the release. No newer
+   version can be released while an older one is only partly public.
+7. **Record.** A GitHub pre-release holds the files, their digests, the API description
+   digests and the read-back result.
+
+**Dry run.** Every pull request runs all steps up to the upload (`Release dry run`). To run
+them for `main`, start `Release candidate` by hand; that never asks for approval.
+
+The registries' build attestations name the `main` commit that `publish.yml` ran from. The
+released source is the tagged commit. Only a beta version is accepted; a stable release
+needs its own reviewed change.
+
+An owner sets up these once, before the first release:
+
+- a GitHub environment named `release` that allows only the `main` branch;
+- a trusted publisher on npm and on PyPI for repository `bota-dev/api-sdk`, workflow
+  `publish.yml` and environment `release`. On npm it must allow `npm publish`;
+- the release service connection, and then `enabled: true` in the approval file.
 
 ### Coordinated toolchain updates
 
