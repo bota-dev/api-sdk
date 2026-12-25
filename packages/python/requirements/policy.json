@@ -1579,7 +1579,7 @@
         "expression": "BSD-3-Clause",
         "legacy": null
       },
-      "release_json_sha256": "e7cbd26e23ce60f6cb3a151d2adf3b1b087bb8f10ac2d9d6db70fdccbf3bb041",
+      "release_json_sha256": "5531931c1b9ebfab9d48de08f225f47eb5a6140aebb6d5858536b352a9e4c0cf",
       "requires_dist": [
         "coverage>=7.10.0; extra == \"all\"",
         "hypothesis>=6.141.1; extra == \"all\"",
@@ -1588,13 +1588,13 @@
         "ruff>=0.16.0; extra == \"all\"",
         "ty>=0.0.37; extra == \"all\""
       ],
-      "source": "https://pypi.org/pypi/idna/3.20/json",
-      "version": "3.20",
+      "source": "https://pypi.org/pypi/idna/3.22/json",
+      "version": "3.22",
       "wheels": [
         {
-          "filename": "idna-3.20-py3-none-any.whl",
-          "sha256": "ab7ae7122974553370f0bdb919e1a960b2cd1bc1ef0276416d896db81c14582c",
-          "url": "https://files.pythonhosted.org/packages/58/a2/bb081bab032533a855d44de1d56f8e8426114ff1ba5d1f07a438a0a654f8/idna-3.20-py3-none-any.whl"
+          "filename": "idna-3.22-py3-none-any.whl",
+          "sha256": "31a31af1332d71003834bba75d6ace36b5c68932a27e803d745d3fb0e78988e4",
+          "url": "https://files.pythonhosted.org/packages/30/a7/caf58945e4b58d65a2e1600a58874c054186ed409c4ea39de423a0862dcb/idna-3.22-py3-none-any.whl"
         }
       ]
     },
