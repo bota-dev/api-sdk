@@ -1,6 +1,6 @@
 // A release candidate is the three files that CI qualified for one commit, plus the record that names them.
 //   node scripts/release/candidate.mjs assemble TYPESCRIPT_ARTIFACT PYTHON_ARTIFACT OUTPUT
-//   node scripts/release/candidate.mjs smoke CANDIDATE|published SOURCE     clean installs, no credentials
+//   node scripts/release/candidate.mjs smoke CANDIDATE [--published]     clean installs, from the files or the registries
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -13,6 +13,8 @@ import { parseVersion, readRelease, repositoryRoot } from './version.mjs';
 
 export const npmPackage = '@bota.dev/api-sdk', pypiPackage = 'bota-api-sdk';
 export const recordName = 'release-record.json';
+// The offline checks that an installed package must pass. They belong to one version, so they travel with its files.
+const checks = { 'package-consumer.mjs': 'packages/typescript/package-consumer.mjs', 'package_consumer.py': 'packages/python/tests/package_consumer.py' };
 export const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const readJson = path => JSON.parse(readFileSync(path, 'utf8'));
 
@@ -43,6 +45,10 @@ export function assemble({ typescript, python, output, commit, root = repository
     return { channel, name, bytes: bytes.length, sha256: expected,
       ...(channel === 'npm' ? { integrity: `sha512-${createHash('sha512').update(bytes).digest('base64')}` } : {}) };
   });
+  const consumerChecks = Object.entries(checks).map(([name, path]) => {
+    copyFileSync(join(root, path), join(output, name));
+    return { name, sha256: sha256(readFileSync(join(output, name))) };
+  });
   // Reads and writes are generated from two reviewed commits of the public API description.
   const contract = (cohort, description) => {
     const { source } = readJson(join(root, 'packages/typescript', cohort));
@@ -51,7 +57,7 @@ export function assemble({ typescript, python, output, commit, root = repository
   };
   const record = { format: 1, repository: 'bota-dev/api-sdk', commit, version: release.npm, pythonVersion: release.python, date: release.date,
     apiContract: { reads: contract('cohort.json', 'source-openapi.json.gz'),
-      writes: contract('mutation-cohort.json', 'mutation-source-openapi.json.gz') }, files };
+      writes: contract('mutation-cohort.json', 'mutation-source-openapi.json.gz') }, files, consumerChecks };
   writeFileSync(join(output, recordName), `${JSON.stringify(record, null, 2)}\n`);
   return record;
 }
@@ -64,16 +70,17 @@ export function loadCandidate(directory, expectedSha256 = undefined) {
   const record = JSON.parse(bytes);
   const names = fileNames(parseVersion(record.version));
   assert.deepEqual(record.files.map(file => file.name), Object.values(names), 'The candidate has other files');
-  assert.deepEqual(readdirSync(directory).sort(), [...Object.values(names), recordName].sort(), 'The candidate directory has other files');
-  for (const file of record.files) assert.equal(sha256(readFileSync(join(directory, file.name))), file.sha256, `${file.name} changed`);
+  assert.deepEqual(record.consumerChecks.map(file => file.name), Object.keys(checks), 'The candidate has other checks');
+  assert.deepEqual(readdirSync(directory).sort(), [...Object.values(names), ...Object.keys(checks), recordName].sort(), 'The candidate directory has other files');
+  for (const file of [...record.files, ...record.consumerChecks]) assert.equal(sha256(readFileSync(join(directory, file.name))), file.sha256, `${file.name} changed`);
   return { record, digest };
 }
 
 // Installs run without the job's tokens or a personal package configuration.
 const clean = extra => ({ ...Object.fromEntries(Object.entries(process.env).filter(([key]) => ['PATH', 'TMPDIR', 'LANG'].includes(key))), ...extra });
 
-/** Installs both packages into empty projects and runs the released commit's own offline consumer checks there. */
-export function smoke({ candidate, source, version, node = process.execPath, npmCli, python }) {
+/** Installs both packages into empty projects and runs the candidate's own offline consumer checks there. */
+export function smoke({ candidate, version, published, node = process.execPath, npmCli, python }) {
   const { npm, python: pythonVersion } = parseVersion(version);
   const run = (command, args, cwd) => execFileSync(command, args, { cwd, encoding: 'utf8', timeout: 300000, stdio: ['ignore', 'pipe', 'inherit'],
     env: clean({ HOME: cwd, PIP_CONFIG_FILE: '/dev/null', PIP_DISABLE_PIP_VERSION_CHECK: '1' }) });
@@ -81,21 +88,22 @@ export function smoke({ candidate, source, version, node = process.execPath, npm
   const project = mkdtempSync(join(tmpdir(), 'bota-api-sdk-npm-'));
   writeFileSync(join(project, 'package.json'), '{"private":true,"type":"module"}\n');
   run(node, [npmCli, 'install', '--ignore-scripts', '--no-audit', '--no-fund', '--registry=https://registry.npmjs.org', '--save-exact',
-    candidate ? resolve(candidate, names.npm) : `${npmPackage}@${npm}`], project);
-  copyFileSync(join(source, 'packages/typescript/package-consumer.mjs'), join(project, 'package-consumer.mjs'));
+    published ? `${npmPackage}@${npm}` : resolve(candidate, names.npm)], project);
+  copyFileSync(join(candidate, 'package-consumer.mjs'), join(project, 'package-consumer.mjs'));
   run(node, ['package-consumer.mjs'], project);
   console.log(`npm ${npm}: clean install passed`);
   // The wheel is what most customers get; from PyPI the source archive is installed too.
-  for (const kind of candidate ? ['wheel'] : ['wheel', 'sdist']) {
+  for (const kind of published ? ['wheel', 'sdist'] : ['wheel']) {
     const directory = mkdtempSync(join(tmpdir(), `bota-api-sdk-${kind}-`));
     const executable = join(directory, 'venv/bin/python');
     run(python, ['-I', '-m', 'venv', join(directory, 'venv')], directory);
     const pip = args => run(executable, ['-I', '-m', 'pip', '--isolated', 'install', '--no-cache-dir', '--index-url', 'https://pypi.org/simple', ...args], directory);
-    if (candidate) {
-      pip(['--only-binary', ':all:', '--require-hashes', '-r', resolve(source, 'packages/python/requirements/runtime.txt')]);
+    if (published) pip([...(kind === 'wheel' ? ['--only-binary', ':all:'] : ['--no-binary', pypiPackage]), `${pypiPackage}==${pythonVersion}`]);
+    else {
+      pip(['--only-binary', ':all:', '--require-hashes', '-r', join(repositoryRoot, 'packages/python/requirements/runtime.txt')]);
       pip(['--no-deps', resolve(candidate, names.wheel)]);
-    } else pip([...(kind === 'wheel' ? ['--only-binary', ':all:'] : ['--no-binary', pypiPackage]), `${pypiPackage}==${pythonVersion}`]);
-    copyFileSync(join(source, 'packages/python/tests/package_consumer.py'), join(directory, 'package_consumer.py'));
+    }
+    copyFileSync(join(candidate, 'package_consumer.py'), join(directory, 'package_consumer.py'));
     run(executable, ['-I', 'package_consumer.py', '--runtime-only'], directory);
     console.log(`PyPI ${pythonVersion} ${kind}: clean install passed`);
   }
@@ -107,9 +115,9 @@ function main([command, ...args], env = process.env) {
     const record = assemble({ typescript, python, output, commit: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim() });
     return console.log(JSON.stringify(record, null, 2));
   }
-  assert.ok(command === 'smoke' && args.length === 2, 'Usage: candidate.mjs assemble TYPESCRIPT PYTHON OUTPUT | smoke CANDIDATE|published SOURCE');
-  const candidate = args[0] === 'published' ? undefined : args[0];
-  smoke({ candidate, source: args[1], version: candidate ? loadCandidate(candidate).record.version : env.RELEASE_VERSION, npmCli: env.SDK_NPM_CLI, python: env.PYTHON_EXE });
+  const [candidate, flag] = args;
+  assert.ok(command === 'smoke' && candidate && (flag === undefined || flag === '--published'), 'Usage: candidate.mjs assemble TYPESCRIPT PYTHON OUTPUT | smoke CANDIDATE [--published]');
+  smoke({ candidate, published: Boolean(flag), version: loadCandidate(candidate).record.version, npmCli: env.SDK_NPM_CLI, python: env.PYTHON_EXE });
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

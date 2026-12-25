@@ -34,7 +34,7 @@ export async function getJson(url, { fetchImpl = fetch, wait = sleep } = {}) {
  */
 export async function inspect(record, options = {}) {
   const [npm, project, release] = [
-    await getJson(`https://registry.npmjs.org/${npmPackage.replace('/', '%2f')}`, options),
+    await getJson(`https://registry.npmjs.org/${encodeURIComponent(npmPackage)}`, options),
     await getJson(`https://pypi.org/pypi/${pypiPackage}/json`, options),
     await getJson(`https://pypi.org/pypi/${pypiPackage}/${record.pythonVersion}/json`, options),
   ];

@@ -168,12 +168,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Take the released commit's own consumer checks
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ inputs.release_sha }}
-          path: released
-          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24.19.0'
@@ -197,8 +191,7 @@ jobs:
         env:
           SDK_NPM_CLI: ${{ steps.npm.outputs.cli }}
           PYTHON_EXE: ${{ steps.python.outputs.python-path }}
-          RELEASE_VERSION: ${{ needs.claim.outputs.version }}
-        run: node scripts/release/candidate.mjs smoke published released
+        run: node scripts/release/candidate.mjs smoke "$RUNNER_TEMP/candidate" --published
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: publication
@@ -249,7 +242,7 @@ jobs:
             echo "The GitHub release already exists."
           else
             gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease --title "v$VERSION" \
-              --notes-file "$NOTES_FILE" "$RUNNER_TEMP"/candidate/* "$RUNNER_TEMP/publication/publication.json"
+              --notes-file "$NOTES_FILE" "$RUNNER_TEMP"/candidate/*.{tgz,whl,tar.gz,json} "$RUNNER_TEMP/publication/publication.json"
           fi
       - name: Record the result and what remains
         if: always()

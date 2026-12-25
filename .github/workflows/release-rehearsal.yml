@@ -46,7 +46,7 @@ jobs:
           path: ${{ runner.temp }}/python
           digest-mismatch: error
       - name: Assemble the candidate and its record
-        run: node scripts/release/candidate.mjs assemble "$RUNNER_TEMP/typescript" "$RUNNER_TEMP/python" "$RUNNER_TEMP/candidate"
+        run: node scripts/release/candidate.mjs assemble "$RUNNER_TEMP"/typescript/ci-* "$RUNNER_TEMP/python" "$RUNNER_TEMP/candidate"
       - name: Compare with the public registries
         env:
           GH_TOKEN: ${{ github.token }}
@@ -64,7 +64,7 @@ jobs:
         env:
           SDK_NPM_CLI: ${{ steps.npm.outputs.cli }}
           PYTHON_EXE: ${{ steps.python.outputs.python-path }}
-        run: node scripts/release/candidate.mjs smoke "$RUNNER_TEMP/candidate" "$GITHUB_WORKSPACE"
+        run: node scripts/release/candidate.mjs smoke "$RUNNER_TEMP/candidate"
       - name: Keep the candidate
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
