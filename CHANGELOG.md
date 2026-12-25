@@ -6,6 +6,8 @@ only when it is on the repository's releases page.
 
 ## Unreleased
 
+## 0.1.0-beta.0 (2026-12-26)
+
 First beta. Names and behavior can still change between beta versions, so install an exact version.
 
 - A TypeScript package for Node.js 22 and 24, and a Python package for CPython 3.12 to 3.15.
