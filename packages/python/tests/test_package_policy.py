@@ -193,7 +193,7 @@ class PackagePolicyTests(unittest.TestCase):
             "package_inputs": {name: value for name, value in source["files"].items() if name.startswith("packages/python/")},
             "shared_inputs": {name: "b" * 64 for name in policy.SHARED_INPUTS},
             "payload": {name: policy.digest(payload[name]) for name in policy.SOURCE_FILES},
-            "builder": {"implementation": "cpython", "python": "3.12.15", "flit_core": "4.1.0",
+            "builder": {"implementation": "cpython", "python": "3.12.15", "flit_core": "4.2.0",
                         "source_date_epoch": policy.SOURCE_DATE_EPOCH, "gil_enabled": True, "debug": False,
                         "system": "Linux", "machine": "x86_64"},
             "installed_dependencies": {"status": "qualified-installed-dependency-metadata", "python": "3.12.15",

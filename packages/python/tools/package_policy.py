@@ -141,7 +141,7 @@ def git_source(workspace: Path = WORKSPACE) -> dict[str, object]:
 
 
 def assert_manifest(value: dict) -> None:
-    require(value.get("build-system") == {"requires": ["flit_core==4.1.0"], "build-backend": "flit_core.buildapi"}, "python_build_backend_drift")
+    require(value.get("build-system") == {"requires": ["flit_core==4.2.0"], "build-backend": "flit_core.buildapi"}, "python_build_backend_drift")
     project = value["project"]
     require(project["name"] == PACKAGE and project["version"] == VERSION, "python_package_identity")
     require(project["requires-python"] == ">=3.12,<3.16" and project["license"] == "MIT"
@@ -258,7 +258,7 @@ def validate_provenance(provenance: dict, source: dict, payload: dict[str, bytes
     builder = provenance.get("builder", {})
     require(set(builder) == {"implementation", "python", "flit_core", "source_date_epoch", "gil_enabled", "debug", "system", "machine"}
             and builder["implementation"] == "cpython" and re.fullmatch(r"3\.(12|13|14|15)\.\d+", builder["python"])
-            and builder["flit_core"] == "4.1.0" and builder["source_date_epoch"] == SOURCE_DATE_EPOCH
+            and builder["flit_core"] == "4.2.0" and builder["source_date_epoch"] == SOURCE_DATE_EPOCH
             and builder["gil_enabled"] is True and builder["debug"] is False
             and builder["system"] in {"Windows", "Linux"} and builder["machine"].lower() in {"amd64", "x86_64"}, "candidate_builder_record")
     installed = provenance.get("installed_dependencies", {})
