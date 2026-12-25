@@ -23,7 +23,7 @@ def build(output: Path) -> dict[str, object]:
     require(sys.implementation.name == "cpython" and (3, 12) <= sys.version_info[:2] < (3, 16), "unsupported_build_python")
     require(not sysconfig.get_config_var("Py_GIL_DISABLED") and not sysconfig.get_config_var("Py_DEBUG"), "normal_gil_build_required")
     require(platform.system() in {"Windows", "Linux"} and platform.machine().lower() in {"amd64", "x86_64"}, "reviewed_build_platform_required")
-    require(importlib.metadata.version("flit_core") == "4.1.0", "build_backend_version")
+    require(importlib.metadata.version("flit_core") == "4.2.0", "build_backend_version")
     require(output.is_absolute() and not output.exists(), "new_absolute_build_output_required")
     require(not output.resolve().is_relative_to(WORKSPACE.resolve()), "build_output_must_be_outside_checkout")
     require(output.parent.is_dir() and not output.parent.is_symlink(), "unsafe_build_parent")
@@ -51,7 +51,7 @@ def build(output: Path) -> dict[str, object]:
         "package_inputs": package_inputs, "shared_inputs": shared,
         "payload": {name: digest(value) for name, value in payload.items()},
         "builder": {"implementation": sys.implementation.name, "python": platform.python_version(),
-                    "flit_core": "4.1.0", "source_date_epoch": SOURCE_DATE_EPOCH,
+                    "flit_core": "4.2.0", "source_date_epoch": SOURCE_DATE_EPOCH,
                     "gil_enabled": True, "debug": False, "system": platform.system(), "machine": platform.machine()},
         "installed_dependencies": installed,
         "limitations": "Source/archive evidence only; no publication, hosted/runtime-matrix or live backend acceptance is inferred.",
