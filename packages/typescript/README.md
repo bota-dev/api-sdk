@@ -1,8 +1,13 @@
 # Bota API SDK for TypeScript
 
-Experimental Node.js package candidate `@bota.dev/api-sdk@0.1.0-beta.0`, licensed
-under MIT. This repository prepares and tests local tarballs; it does not publish
-them. Node.js 22.23.2 and 24.19.0 are the qualified TypeScript runtimes. Browser
+**Beta.** Names and behavior can change between versions, so install an exact version.
+Public versions are on the [releases page](https://github.com/bota-dev/api-sdk/releases).
+
+```sh
+npm install --save-exact @bota.dev/api-sdk@0.1.0-beta.0
+```
+
+Licensed under MIT. Node.js 22.23.2 and 24.19.0 are the qualified TypeScript runtimes. Browser
 and React Native are outside this cohort; the separate async Python package has
 its own declared runtime and qualification matrix.
 
@@ -116,6 +121,5 @@ corpus retain their original identity; synthetic checks establish neither live
 backend acceptance nor Python parity.
 
 The package exports only its root ESM entry and declarations. It has no runtime
-dependencies, lifecycle hooks or automatic publication. A release requires
-reviewed source, exact clean-source hosted and packed-consumer receipts, and a
-separately approved publication workflow, registry ownership and release approval.
+dependencies or lifecycle hooks. A release uploads the exact tarball that passed the
+hosted packed-consumer checks, after a person approves it.

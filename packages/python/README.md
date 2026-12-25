@@ -1,9 +1,15 @@
 # Bota API SDK for Python
 
-Experimental `bota-api-sdk` candidate `0.1.0b0`, licensed under MIT. This package
-implements an async-only `BotaApiClient` for CPython 3.12–3.15. Source and local
-package checks do not establish PyPI publication, hosted qualification or live
-backend compatibility. A synchronous client is outside this first cohort.
+**Beta.** Names and behavior can change between versions, so install an exact version.
+Public versions are on the [releases page](https://github.com/bota-dev/api-sdk/releases).
+
+```sh
+python -m pip install bota-api-sdk==0.1.0b0
+```
+
+This MIT-licensed package implements an async-only `BotaApiClient` for CPython
+3.12–3.15. Package checks do not establish live backend compatibility. A
+synchronous client is outside this first cohort.
 
 The generated surface covers credential identity and list/get for end users,
 devices, recordings, transcriptions and summaries. Models come from the pinned
@@ -102,8 +108,8 @@ checks deterministic wheel/sdist bytes and archive inventories, then installs
 both into fresh outside-checkout virtual environments using offline hashed
 dependencies. Qualification receipts distinguish dirty development source from
 a clean commit. Wheel consumers have only runtime dependencies; sdist consumers
-also have pinned build/type tools for their offline source build. No script
-publishes a package.
+also have pinned build/type tools for their offline source build. These tools
+never publish; the repository's reviewed release job uploads the same files.
 
 To test a canonical candidate on another supported interpreter, add
 `--candidate-dir /absolute/candidate --candidate-receipt /absolute/candidate/qualification-receipt.json`.

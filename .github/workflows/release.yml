@@ -1,0 +1,79 @@
+name: Release candidate
+# Builds one release candidate from main and registers it for approval on a Slack release card. It never publishes.
+# A push starts it only while release.json proposes a version that has no tag yet and approval is enabled in
+# config/production-approval.json. Started by hand it is a dry run of main: no candidate and no card.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: release-candidate
+  cancel-in-progress: false
+jobs:
+  proposal:
+    name: Look for a proposed release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      qualify: ${{ steps.proposal.outputs.qualify }}
+      register: ${{ steps.proposal.outputs.register }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.19.0'
+          package-manager-cache: false
+      - id: proposal
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/release/approval.mjs proposal
+  typescript:
+    name: API SDK qualification
+    needs: proposal
+    if: needs.proposal.outputs.qualify == 'true'
+    uses: ./.github/workflows/ci.yml
+  python:
+    name: Python API SDK qualification
+    needs: proposal
+    if: needs.proposal.outputs.qualify == 'true'
+    uses: ./.github/workflows/python.yml
+  license:
+    name: License Gate
+    needs: proposal
+    if: needs.proposal.outputs.qualify == 'true'
+    uses: ./.github/workflows/license-gate.yml
+  rehearsal:
+    name: Release rehearsal
+    needs: [typescript, python, license]
+    uses: ./.github/workflows/release-rehearsal.yml
+    with:
+      retention-days: 90 # An approval must come before the files expire.
+  register:
+    name: Ask for approval
+    needs: [proposal, rehearsal]
+    if: needs.proposal.outputs.register == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      deployments: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.19.0'
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-candidate-${{ github.sha }}
+          path: ${{ runner.temp }}/candidate
+          digest-mismatch: error
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/release/approval.mjs register "$RUNNER_TEMP/candidate"
