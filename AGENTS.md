@@ -16,7 +16,10 @@
 - Keep credentials explicit; no CLI-store reads, browser login, private-package credentials or committed `.npmrc`.
 - TypeScript lives in `packages/typescript`; async Python lives in `packages/python`. Declare supported cohorts and verify shared plus native cases before claiming parity.
 - Use Python's explicit hash-locked wheel installer, generator checks, unit tests, ty and packed-consumer runner. Keep canonical package production separate from same-artifact runtime qualification.
-- Source is MIT; npm `@bota.dev/api-sdk` and PyPI `bota-api-sdk` naming approval does not qualify publication.
+- Source is MIT. Both packages are beta, share the version in `release.json` and are released together; follow [Releases](README.md#releases).
+- Change a version only with `node scripts/release/version.mjs`; `npm run test:release` tests the release scripts. List each new file that holds the version in its `versionFiles`.
+- Add customer-visible changes to `## Unreleased` in `CHANGELOG.md` in the same PR.
+- Never publish, create a release tag or start `publish.yml` by hand, and never add a registry token. Do not rename `publish.yml` or the `release` environment: both registries trust those names.
 - Preserve the installed dependency license gate; review dependency and lock changes together.
 - Use root flat-config ESLint for maintained JavaScript and strict package checks for TypeScript; exclude generated outputs from lint.
 - Update documentation affected by a change; keep task history and receipts out of entry guides.

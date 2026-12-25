@@ -27,9 +27,15 @@ jobs:
     name: License Gate
     uses: ./.github/workflows/license-gate.yml
 
+  # Every pull request proves that main can still be released. It publishes nothing.
+  release:
+    name: Release rehearsal
+    needs: [typescript, python]
+    uses: ./.github/workflows/release-rehearsal.yml
+
   pr-gate:
     name: pr-gate
-    needs: [typescript, python, license]
+    needs: [typescript, python, license, release]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -39,6 +45,7 @@ jobs:
           TYPESCRIPT_RESULT: ${{ needs.typescript.result }}
           PYTHON_RESULT: ${{ needs.python.result }}
           LICENSE_RESULT: ${{ needs.license.result }}
+          RELEASE_RESULT: ${{ needs.release.result }}
         run: |
           # Every called workflow applies to every pull request, so a skip is not a pass.
           failed=0
@@ -49,4 +56,5 @@ jobs:
           report 'API SDK qualification' "$TYPESCRIPT_RESULT"
           report 'Python API SDK qualification' "$PYTHON_RESULT"
           report 'License Gate' "$LICENSE_RESULT"
+          report 'Release rehearsal' "$RELEASE_RESULT"
           exit "$failed"
