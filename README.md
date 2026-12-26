@@ -24,6 +24,7 @@ version. [CHANGELOG.md](CHANGELOG.md) lists what changed for customers.
 
 | Path | Responsibility |
 | --- | --- |
+| `contract/` | The one pinned API description for both clients: the customer part of the public description, its digest and its refresh command |
 | `packages/typescript/` | Generated contracts, maintained HTTP runtime, build and qualification |
 | `packages/python/` | Async client, generated contracts, frozen wheel inputs and wheel/sdist qualification |
 | `scripts/check-licenses.mjs` | Installed dependency license gate |
