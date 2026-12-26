@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 
 const reserved = new Set([...Object.getOwnPropertyNames(Object.prototype), 'pages', 'mutate', 'then', 'toJSON', 'prototype']);
 /** A deliberately bounded generator for this pinned read cohort, not arbitrary OpenAPI. */
-export function renderReadClient(input, paths, mutations = [], api = { groups: [], names: {} }) {
+export function renderReadClient(input, paths, mutations = [], api = { groups: [], names: {}, types: [] }) {
   assert.deepEqual(Object.keys(input.paths), paths, 'named_client_cohort_paths');
   assert.equal(paths.length, 11, 'named_client_operation_count');
   const seen = new Set();
@@ -72,7 +72,7 @@ ${replaced(m.operationId)}  ${m.operationId}(input: MutationInput<'${m.operation
 export * from './runtime.ts';
 export type { components, operations, paths } from './generated/schema.d.ts';
 ${mutations.length ? "export type { MutationOperation, MutationInput, MutationData, MutationResult, MutationRequestOptions } from './mutation-contract.ts';\nexport type { components as mutationComponents, operations as mutationOperations, paths as mutationPaths } from './generated/mutations-schema.d.ts';" : ''}
-${api.groups.length ? "export type * from './generated/api-client.ts';\nexport type { ApiCall, ApiInput, ApiOptions, ApiResult } from './api-contract.ts';\nexport type { components as apiComponents, operations as apiOperations, paths as apiPaths } from './generated/api-schema.d.ts';" : ''}
+${api.groups.length ? `export type { ${api.types.join(', ')} } from './generated/api-client.ts';\n` + "export type { ApiCall, ApiInput, ApiOptions, ApiResult } from './api-contract.ts';\nexport type { components as apiComponents, operations as apiOperations, paths as apiPaths } from './generated/api-schema.d.ts';" : ''}
 `.trimEnd() + '\n';
   return { client, entry, methods };
 }

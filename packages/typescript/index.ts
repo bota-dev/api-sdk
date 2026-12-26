@@ -4,6 +4,6 @@ export * from './runtime.ts';
 export type { components, operations, paths } from './generated/schema.d.ts';
 export type { MutationOperation, MutationInput, MutationData, MutationResult, MutationRequestOptions } from './mutation-contract.ts';
 export type { components as mutationComponents, operations as mutationOperations, paths as mutationPaths } from './generated/mutations-schema.d.ts';
-export type * from './generated/api-client.ts';
+export type { ApiOperation, AuthApi, BotaApi, ConfigApi, EndUsersConfigApi, EndUsersApi, EndUsersTermsApi, DevicesConfigApi, DevicesApi, DevicesCommandsApi, RecordingsApi, DevicesUploadContextsApi, RecordingsEncryptedUploadsApi, TranscriptionsApi, SummariesApi, AskSessionsApi, AskApi, AskMessagesApi, IntegrationsApi, SummaryTemplatesApi, FirmwareReleasesApi, DevicesOtaApi, RecordingsHighlightsApi, EndUserErasuresApi } from './generated/api-client.ts';
 export type { ApiCall, ApiInput, ApiOptions, ApiResult } from './api-contract.ts';
 export type { components as apiComponents, operations as apiOperations, paths as apiPaths } from './generated/api-schema.d.ts';
