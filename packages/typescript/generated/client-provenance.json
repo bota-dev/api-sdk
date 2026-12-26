@@ -11,10 +11,10 @@
   "schemaSha256": "e6abcec5768db89b950d31a260149be6cd9180824b0d636103e431bee3ff7e80",
   "operationsSha256": "bff2327ee040442dc1732095571ae2f9bec212c7f6d2ad4f4c95a60e38572620",
   "schemaProvenanceSha256": "8d7373d0b90967ed0fc7c9b4c4c5ad477d808e59b1685e40e341bbdcc214fa53",
-  "generatorScriptSha256": "988977db5a2d5388628740956f776d96353dc80cbe4e52fa041c4136d1428e09",
-  "rendererScriptSha256": "b03f9a6707a8802b505abfe26f56fb89f9dda05a4dead07f95e236d11e50991b",
-  "clientSourceSha256": "67467d874dd89e1e29f8b925b3505822d4a5df6197095ac9894dacea462e2080",
-  "entrySourceSha256": "0e8fa872e823fd3804373cc8040c8d45f503980826733c42bff5210dab5535bd",
+  "generatorScriptSha256": "4f83a13804427ff5a53d6398cf5ecbb4584c240265705583eda4e2eec77f7a20",
+  "rendererScriptSha256": "6acac2cfeb01a7958c512147a5247472294546a18c158099b505669e10e42bbc",
+  "clientSourceSha256": "660f4fc30446df1a1f30dac82ea83c745471afc5d8a78c22fc5d4c1e7071429e",
+  "entrySourceSha256": "ee5e02d3654a7ed250f9bb4f0b6241795c20c7271e0c7a25995954b411e07467",
   "methodsSha256": "8baecde6e89fcfd2531a7b0fab1c8b491b15a91fde1b0c9476e703095530a3f8",
   "operationCount": 11,
   "typescript": "5.9.3",
@@ -27,5 +27,8 @@
   "mutationProjectionSha256": "3b7c5d595c0caa47989ee6ec0f1bd0fd2e12e1fab8eecba4efc182d1a16afb89",
   "mutationSchemaSha256": "caefc0d8dcd4a77b9624e2085b0c6467685143c1696c6445b72fb33cfe0e95cf",
   "mutationSchemaProvenanceSha256": "7927575bebb32d7187230e9801b3f84b3028ee6c8b810caa7d24d099d8365358",
-  "mutationOperationCount": 2
+  "mutationOperationCount": 2,
+  "apiOperationsSha256": "76074aeb71d7319c2553522a13dcdb7a4ba032875c3002f14f13fb0a666603b3",
+  "apiOperationCount": 124,
+  "apiRendererScriptSha256": "1eaacf03af5e3436c5d547533cf44aeaf8d6455b786ec58b373b7bf66655820f"
 }

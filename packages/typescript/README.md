@@ -24,6 +24,61 @@ if (identity.status === 200 && devices.status === 200) {
 }
 ```
 
+## Grouped methods
+
+The client has one method for each of 124 customer operations of the API,
+grouped by resource. They are generated from the customer API description
+pinned in this repository.
+
+```ts
+const users = await client.endUsers.list({ query: { limit: 20 } });
+const created = await client.endUsers.create({ body: { external_id: 'customer-42' } });
+await client.devices.commands.create({ path: { id: 'dev_123' }, body: { type: 'start_recording' } });
+const highlights = await client.recordings.highlights.list({ path: { id: 'rec_123' } });
+await client.endUsers.delete({ path: { id: created.data.id } });
+```
+
+Every method takes `{ path, query, body }` with only the parts its operation
+declares, and returns `{ status, data, headers }`. `status` is one of the
+success statuses the operation declares; `data` is `undefined` for an answer
+without a body, such as 204. `ApiInput<'operationId'>` and
+`ApiResult<'operationId'>` name the types, and `apiComponents` holds the
+schemas.
+
+- Only the eleven reads listed below are retried. Every other grouped method,
+  read or write, is sent once and refuses `maxRetries` other than zero.
+- A write follows the write rules below: no `Idempotency-Key` is added, a JSON
+  object body is checked the same way, and a failure throws `BotaMutationError`
+  with `requestOutcome` `not_submitted` or `unknown`.
+- Path and query values are checked against the pinned description before
+  anything is sent. Body fields are checked by the API, not by the client.
+- A list that the description marks with a cursor also has a paging method,
+  such as `client.endUsers.listPages()`. It yields each page and follows the
+  cursor until the last one:
+
+  ```ts
+  for await (const page of client.endUsers.listPages({ query: { limit: 100 } })) {
+    for (const user of page.data) console.log(user.id);
+  }
+  ```
+
+  Nine lists have one: end users, their terms events, devices, recordings,
+  transcriptions, summaries, Ask sessions, Ask messages and end-user
+  erasures. Paging stops with a `pagination` error after 100 pages or 10000
+  items unless you set `maxPages` or `maxItems`, and when a cursor is missing
+  or repeats. Each page follows the retry rule of its list. Marker lists
+  continue by sequence number and have no paging method yet.
+- 11 customer operations have no method yet: the four Ask operations that
+  stream an answer, the three that send or return a file (relay upload,
+  encrypted chunk upload, highlight image), the three encrypted-upload
+  operations that need a request header, and the retired device claim.
+- The thirteen method names of the first beta, described below, still work and
+  are marked deprecated. `client.getEndUsers()` is now
+  `client.endUsers.list()`, `client.postEndUsers()` is
+  `client.endUsers.create()`, and so on for each name.
+
+## First-beta methods and shared rules
+
 Supply credentials explicitly, either as a string or a provider called for each
 attempt. The client does not read environment variables, CLI profiles or browser
 sessions. Keep project credentials on the server. The default API is
