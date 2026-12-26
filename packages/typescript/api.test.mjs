@@ -214,7 +214,7 @@ const pager = (client, operationId) => {
 
 test('a list marked with a cursor pages by its mark, and no other operation has a paging method', async () => {
   const paged = table.supported.filter(entry => entry.pagination?.style === 'cursor');
-  assert.equal(paged.length, 9);
+  assert.equal(paged.length, 8);
   const factory = createReadPrototype({ credentials: key, fetch: async () => assert.fail('unexpected transport') });
   for (const entry of table.supported.filter(item => !paged.includes(item))) {
     assert.equal(pager(new BotaApiClient({ credentials: key }), entry.operationId), undefined, entry.operationId);
