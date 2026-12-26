@@ -36,8 +36,6 @@ export class BotaApiClient {
 
   get firmwareReleases(): BotaApi['firmwareReleases'] { return this.#api.firmwareReleases; }
 
-  get endUserErasures(): BotaApi['endUserErasures'] { return this.#api.endUserErasures; }
-
   /** @deprecated Use `auth.getIdentity`. This first-beta name stays for now. */
   getAuthIdentity(input?: ReadInput<'getAuthIdentity'>, options?: RequestOptions): Promise<ReadResult<'getAuthIdentity'>> {
     return this.#runtime.read('getAuthIdentity', input, options);

@@ -6,7 +6,7 @@ only when it is on the repository's releases page.
 
 ## Unreleased
 
-- TypeScript: methods for 124 of the 135 customer operations of the API, grouped by resource, such as
+- TypeScript: methods for 118 of the 129 customer operations of the API, grouped by resource, such as
   `client.endUsers.list()`, `client.devices.commands.create()` and `client.recordings.highlights.list()`.
   Operations that stream an answer, send or return a file, or need a request header are not included yet.
 - TypeScript: the thirteen method names of the first beta, such as `getEndUsers` and `postEndUsers`, still work
