@@ -24,6 +24,30 @@ await assert.rejects(lostWrite.postEndUsers({ body: {} }), error => error instan
 assert.equal(mutationLossCalls, 1);
 await assert.rejects(lostWrite.mutate('patchEndUsersById', { path: { id: 'eu_packed' }, body: {} }), { requestOutcome: 'unknown' });
 assert.equal(mutationLossCalls, 2);
+// Grouped methods come from the packed operation table, not from the checkout.
+const groupedCalls = [];
+const grouped = new BotaApiClient({ credentials: 'synthetic_packed_grouped', maxRetries: 2, fetch: async (url, init) => {
+  groupedCalls.push({ url: new URL(url), init });
+  return init.method === 'DELETE' ? new Response(null, { status: 204 })
+    : new Response(JSON.stringify({ data: [], has_more: false }), { headers: { 'content-type': 'application/json' } });
+} });
+assert.equal((await grouped.endUsers.list({ query: { limit: 1 } })).status, 200);
+assert.equal((await grouped.recordings.highlights.list({ path: { id: 'rec/packed' } })).status, 200);
+assert.equal((await grouped.endUsers.delete({ path: { id: 'eu_packed' } })).data, undefined);
+assert.deepEqual(groupedCalls.map(call => [call.init.method, call.url.pathname + call.url.search]),
+  [['GET', '/v1/end-users?limit=1'], ['GET', '/v1/recordings/rec%2Fpacked/highlights'], ['DELETE', '/v1/end-users/eu_packed']]);
+const groupedPageCalls = [];
+const groupedPages = new BotaApiClient({ credentials: 'synthetic_packed_grouped_page', fetch: async url => {
+  groupedPageCalls.push(new URL(url).search);
+  return new Response(JSON.stringify(groupedPageCalls.length === 1 ? { data: [{ id: 'era_packed' }], has_more: true, next_cursor: 'next/page' }
+    : { data: [], has_more: false }), { headers: { 'content-type': 'application/json' } });
+} });
+let groupedPageItems = 0;
+for await (const page of groupedPages.endUserErasures.listPages({ query: { limit: 1 } }, { maxPages: 2 })) groupedPageItems += page.data.length;
+assert.equal(groupedPageItems, 1); assert.deepEqual(groupedPageCalls, ['?limit=1', '?limit=1&cursor=next%2Fpage']);
+await assert.rejects(grouped.endUsers.delete({ path: { id: 'eu_packed' } }, { maxRetries: 1 }), { name: 'BotaMutationError', requestOutcome: 'not_submitted' });
+await assert.rejects(lostWrite.devices.unbind({ path: { id: 'dev_packed' } }), { name: 'BotaMutationError', requestOutcome: 'unknown' });
+assert.equal(mutationLossCalls, 3);
 const moduleUrl = import.meta.resolve('@bota.dev/api-sdk');
 const expected = resolve('node_modules/@bota.dev/api-sdk/dist/index.js');
 assert.equal(fileURLToPath(moduleUrl), expected);
@@ -104,4 +128,4 @@ assert.equal(pageCalls[1].searchParams.get('cursor'), 'opaque/+=cursor');
 for (const call of pageCalls) { assert.equal(call.searchParams.get('serial_number'), 'serial exact'); assert.equal(call.searchParams.get('limit'), '1'); }
 assert.equal(ambientCalls, 0);
 console.log(JSON.stringify({ node: process.version, imported: 'dist/index.js', nativeTypeScript: false, operationCalls: 11, namedOperationCalls: 11,
-  mutationOperationCalls: mutationCalls.length, mutationLossCalls, deniedCalls, pageCalls: 2, ambientCalls, passed: true }));
+  mutationOperationCalls: mutationCalls.length, mutationLossCalls, groupedOperationCalls: groupedCalls.length, groupedPageCalls: groupedPageCalls.length, deniedCalls, pageCalls: 2, ambientCalls, passed: true }));

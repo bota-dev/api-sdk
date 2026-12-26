@@ -11,7 +11,7 @@ import sys
 from typing import cast
 
 import bota_api_sdk
-from bota_api_sdk import BotaApiClient, BotaMutationError, BotaMutationCancelledError, ReadResult, Request, Response, UNSET, models, mutation_models
+from bota_api_sdk import BotaApiClient, BotaMutationError, BotaMutationCancelledError, ReadResult, Request, Response, UNSET, api_models, models, mutation_models
 
 
 class FixtureTransport:
@@ -49,6 +49,49 @@ class FixtureTransport:
 
     async def aclose(self) -> None:
         self.transport_closed += 1
+
+
+class GroupedTransport:
+    def __init__(self) -> None:
+        self.sent: list[tuple[str, str, bytes | None]] = []
+
+    async def send(self, request: Request) -> Response:
+        self.sent.append((request.method, request.url, request.body))
+        assert not any("idempotency" in name.lower() for name in request.headers)
+        assert ("Content-Type" in request.headers) == (request.body is not None)
+        if request.method == "DELETE":
+            return Response(204, {}, None, request.url)
+
+        async def body() -> AsyncIterator[bytes]:
+            if request.url.endswith("/end-user-erasures?limit=1"):
+                yield b'{"data":[{"id":"era_fixture"}],"has_more":true,"next_cursor":"next/page"}'
+                return
+            yield b'{"data":[],"has_more":false,"id":"cmd_fixture","unknown":"9007199254740993"}'
+
+        return Response(202 if request.method == "POST" else 200, {"content-type": "application/json"}, body(), request.url)
+
+
+async def typed_grouped() -> int:
+    transport = GroupedTransport()
+    async with BotaApiClient({"credentials": "sk_synthetic_package_consumer", "transport": transport}) as client:
+        listed: ReadResult[api_models.GetEndUsersResponse] = await client.end_users.list({"query": {"limit": 1}}, {"max_retries": 1})
+        assert listed.data is not None and listed.data["data"] == [] and listed.data["has_more"] is False
+        command = await client.devices.commands.create({"path": {"id": "dev_fixture"}, "body": {"type": "start_recording"}}, {"max_retries": 0})
+        assert command.status == 202 and command.data is not None
+        assert cast(dict[str, object], command.data)["unknown"] == "9007199254740993"
+        removed: ReadResult[None] = await client.end_users.delete({"path": {"id": "eu_fixture"}})
+        assert removed.status == 204 and removed.data is None
+        erasures: list[api_models.EndUserErasure] = []
+        async for page in client.end_user_erasures.list_pages({"query": {"limit": 1}}, {"max_pages": 2}):
+            erasures += page["data"]
+        assert len(erasures) == 1
+    root = "https://api.bota.dev/v1"
+    assert transport.sent == [("GET", root + "/end-users?limit=1", None),
+                              ("POST", root + "/devices/dev_fixture/commands", b'{"type":"start_recording"}'),
+                              ("DELETE", root + "/end-users/eu_fixture", None),
+                              ("GET", root + "/end-user-erasures?limit=1", None),
+                              ("GET", root + "/end-user-erasures?limit=1&cursor=next%2Fpage", None)]
+    return len(transport.sent)
 
 
 async def typed_read(client: BotaApiClient) -> ReadResult[models.GetAuthIdentityResponse]:
@@ -120,9 +163,13 @@ async def main() -> None:
     assert len(methods) == 11 and all(callable(getattr(BotaApiClient, method["name"])) for method in methods)
     mutations = json.loads(files("bota_api_sdk").joinpath("generated/mutations/methods.json").read_text())
     assert len(mutations) == 2 and all(callable(getattr(BotaApiClient, method["name"])) for method in mutations)
+    grouped_calls = await typed_grouped()
+    grouped = json.loads(files("bota_api_sdk").joinpath("generated/api/methods.json").read_text())["methods"]
+    assert grouped_calls == 5 and len({(method["group"], method["name"]) for method in grouped}) == len(grouped)
     print(json.dumps({"passed": True, "python": sys.version.split()[0], "installed": str(installed),
                       "synthetic_requests": transport.calls, "response_closed": True,
                       "injected_transport_caller_owned": True, "named_methods": len(methods), "named_mutations": len(mutations),
+                      "grouped_methods": len(grouped), "grouped_operation_calls": grouped_calls,
                       "single_attempt_unknown_mutation": True,
                       "task_cancellation_preserved": True,
                       "runtime_only_dependencies": runtime_only}))

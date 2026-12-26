@@ -29,7 +29,8 @@ SHARED_INPUTS = ("LICENSE", "package.json", "package-lock.json", "scripts/check-
     "packages/typescript/conformance/corpus.json", "packages/typescript/conformance/corpus.schema.json",
     "packages/typescript/conformance/policy.json", "packages/typescript/mutation-cohort.json",
     "packages/typescript/mutation-input.json", "packages/typescript/mutation-source-openapi.json.gz",
-    "packages/typescript/mutations/corpus.json", "packages/typescript/mutations/policy.json")
+    "packages/typescript/mutations/corpus.json", "packages/typescript/mutations/policy.json",
+    "contract/customer-openapi.json", "contract/pin.json", "contract/operations.json", "contract/cases.json")
 MAX_ARCHIVE = 8 * 1024 * 1024
 MAX_EXPANDED = 16 * 1024 * 1024
 SOURCE_FILES = (
@@ -38,6 +39,8 @@ SOURCE_FILES = (
     "generated/operations.py", "generated/methods.json", "generated/provenance.json",
     "generated/mutations/__init__.py", "generated/mutations/models.py", "generated/mutations/operations.py",
     "generated/mutations/methods.json", "generated/mutations/provenance.json",
+    "generated/api/__init__.py", "generated/api/client.py", "generated/api/models.py",
+    "generated/api/operations.py", "generated/api/methods.json", "generated/api/provenance.json",
 )
 PAYLOAD_FILES = tuple(sorted((*SOURCE_FILES, "package_provenance.json")))
 WHEEL_FILES = tuple(sorted((*[f"bota_api_sdk/{name}" for name in PAYLOAD_FILES],

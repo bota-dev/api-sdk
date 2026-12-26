@@ -11,7 +11,66 @@ This MIT-licensed package implements an async-only `BotaApiClient` for CPython
 3.12–3.15. Package checks do not establish live backend compatibility. A
 synchronous client is outside this first cohort.
 
-The generated surface covers credential identity and list/get for end users,
+## Grouped methods
+
+The client has one async method for each of 124 customer operations of the API,
+grouped by resource. They are generated from the customer API description
+pinned in this repository.
+
+```python
+users = await client.end_users.list({"query": {"limit": 20}})
+created = await client.end_users.create({"body": {"external_id": "customer-42"}})
+await client.devices.commands.create({"path": {"id": "dev_123"}, "body": {"type": "start_recording"}})
+highlights = await client.recordings.highlights.list({"path": {"id": "rec_123"}})
+if created.data is not None:
+    await client.end_users.delete({"path": {"id": created.data["id"]}})
+```
+
+Every method takes a plain `dict` with `path`, `query` and `body`, using only
+the parts its operation declares, and returns a result with `status`, `data`
+and `headers`. `status` is one of the success statuses the operation declares;
+`data` is `None` for an answer without a body, such as 204. The `TypedDict`
+models are in `bota_api_sdk.api_models`, named after the operation, such as
+`GetEndUsersInput` and `GetEndUsersResponse`.
+
+- Only the eleven first-beta reads are retried. Every other grouped method,
+  read or write, is sent once and refuses `max_retries` other than zero.
+- A write follows the write rules below: no `Idempotency-Key` header is added,
+  a JSON object body is checked the same way, and a failure raises
+  `BotaMutationError` with `request_outcome` `not_submitted` or `unknown`.
+- Path and query values are checked against the pinned description before
+  anything is sent. Body fields are checked by the API, not by the client.
+- A list that the description marks with a cursor also has a paging method,
+  such as `client.end_users.list_pages()`. It yields each page and follows
+  the cursor until the last one:
+
+  ```python
+  async for page in client.end_users.list_pages({"query": {"limit": 100}}):
+      for user in page["data"]:
+          print(user["id"])
+  ```
+
+  Nine lists have one: end users, their terms events, devices, recordings,
+  transcriptions, summaries, Ask sessions, Ask messages and end-user
+  erasures. Paging stops with a `pagination` error after 100 pages or 10000
+  items unless you set `max_pages` or `max_items`, and when a cursor is
+  missing or repeats. Each page follows the retry rule of its list. Marker
+  lists continue by sequence number and have no paging method yet.
+- 11 customer operations have no method yet: the four Ask operations that
+  stream an answer, the three that send or return a file (relay upload,
+  encrypted chunk upload, highlight image), the three encrypted-upload
+  operations that need a request header, and the retired device claim.
+- The [table of customer operations](https://github.com/bota-dev/api-sdk/blob/main/contract/OPERATIONS.md)
+  lists every operation with its method name in each client, or the reason
+  it has none.
+- The thirteen method names of the first beta, described below, still work and
+  are deprecated. `client.get_end_users()` is now `client.end_users.list()`,
+  `client.post_end_users()` is `client.end_users.create()`, and so on for each
+  name.
+
+## First-beta methods and shared rules
+
+The first-beta surface covers credential identity and list/get for end users,
 devices, recordings, transcriptions and summaries. Models come from the pinned
 public OpenAPI projection; they describe supported fields without validating,
 normalizing or removing arbitrary JSON returned by a server. Integer/decimal
@@ -52,8 +111,8 @@ The maintained runtime owns origin binding, strict JSON parsing, bounded
 response reads, total deadlines, cancellation, eligible read retries and
 pagination. Retries apply only to the eleven reviewed GET operations. They do
 not establish a snapshot, mutation replay contract or remote cancellation.
-Ask/streaming, other writes, uploads and physical device control are outside this
-package's admitted cohorts. `is_test_mode` in identity does not certify test/live
+Ask streaming, file uploads and downloads, and the operations that need a request
+header are outside this package. `is_test_mode` in identity does not certify test/live
 data or billing isolation.
 
 Ordinary writes make exactly one transport attempt. The global read retry setting
@@ -92,6 +151,7 @@ unlocked install. With a reviewed environment already prepared:
 ```sh
 python -I tools/generate.py --check
 python -I tools/generate_mutations.py --check
+python -I tools/generate_api.py --check
 python -I tools/build_package.py --output-dir /absolute/new/output
 python -I tools/verify_package.py --python /absolute/python --wheelhouse /absolute/wheelhouse --lock /absolute/hash-lock --typechecker /absolute/ty --output-dir /absolute/new/qualification
 ```

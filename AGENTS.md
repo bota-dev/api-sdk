@@ -13,6 +13,8 @@
 - Read [ARCHITECTURE.md](ARCHITECTURE.md) and the affected package instructions before changing behavior.
 - Preserve the pinned public-contract input, generated provenance and exact wire values; regenerate instead of hand-editing outputs.
 - Keep HTTP policy in the maintained runtime and authorization on the backend.
+- `contract/` holds the pinned customer description, the operation table, its readable copy and the shared cases. Change them only with `contract/refresh.mjs` and `node contract/operations.mjs`, then regenerate both clients. A grouped method or paging method comes from the table, never from a hand-written list.
+- Both clients must pass every case in `contract/cases.json`. Add a rule that both clients share as a case there, not as a test in one language.
 - Keep credentials explicit; no CLI-store reads, browser login, private-package credentials or committed `.npmrc`.
 - TypeScript lives in `packages/typescript`; async Python lives in `packages/python`. Declare supported cohorts and verify shared plus native cases before claiming parity.
 - Use Python's explicit hash-locked wheel installer, generator checks, unit tests, ty and packed-consumer runner. Keep canonical package production separate from same-artifact runtime qualification.

@@ -5,6 +5,9 @@ import type { operations } from './generated/schema.d.ts';
 import { types as nodeTypes } from 'node:util';
 import { mutationOperation } from './mutation-contract.ts';
 import type { MutationOperation, MutationInput, MutationResult, MutationRequestOptions } from './mutation-contract.ts';
+import api from './generated/api-operations.json' with { type: 'json' };
+import type { ApiOperation, ApiPageOperation } from './generated/api-client.ts';
+import type { ApiInput, ApiOptions, ApiPage, ApiPageOptions, ApiResult } from './api-contract.ts';
 
 /** Private Node-only prototype. Generated types are assertions, not response validation. */
 export type ReadOperation = keyof operations;
@@ -415,8 +418,69 @@ function mutationTarget(root: URL, operation: MutationOperation, input: unknown)
   if (url.origin !== root.origin || !url.pathname.startsWith(`${root.pathname}/`)) fail('invalid_input');
   return { definition, url, body: parameters.body };
 }
-type WireResult = { status: 200 | 201 | 204; data: unknown; headers: Readonly<Record<string, string>> };
-type MutationAttempt = { method: 'POST' | 'PATCH'; body: string; successStatus: 200 | 201; submit(): void };
+type ParameterSchema = {
+  type?: string | readonly string[]; enum?: readonly unknown[]; const?: unknown; minimum?: number; maximum?: number;
+  minLength?: number; maxLength?: number; pattern?: string;
+  allOf?: readonly ParameterSchema[]; anyOf?: readonly ParameterSchema[];
+};
+type ApiDefinition = {
+  operationId: string; method: string; path: string; body: string; retry: boolean;
+  parameters: readonly { in: string; name: string; required: boolean; schema: ParameterSchema }[];
+  success: Readonly<Record<string, string>>;
+  pagination?: { style: string; cursor_param?: string; next_cursor_field?: string; has_more_field?: string; items_field: string };
+};
+// The generated table of the pinned customer description. An operation outside it has no route.
+const apiDefinitions = new Map<string, ApiDefinition>(api.operations.map(entry => [entry.operationId, entry]));
+// The same bounded scalar subset as scalarMatches, with the number, boolean and
+// multi-type parameters of the customer description. Null is not a sendable value.
+function parameterMatches(schema: ParameterSchema, value: unknown, depth = 0): value is string | number | boolean {
+  if (depth > 8 || typeof value !== 'string' && typeof value !== 'number' && typeof value !== 'boolean') return false;
+  // A number past the exact integer range is refused: clients would not all write the same digits.
+  if (typeof value === 'string' && value.length > 16384 || typeof value === 'number' && !(Math.abs(value) <= Number.MAX_SAFE_INTEGER)) return false;
+  if (schema.type !== undefined && ![schema.type].flat().some(type => type === 'string' ? typeof value === 'string'
+    : type === 'integer' ? Number.isSafeInteger(value) : type === 'number' ? typeof value === 'number'
+      : type === 'boolean' && typeof value === 'boolean')) return false;
+  if (schema.enum && !schema.enum.includes(value) || 'const' in schema && schema.const !== value) return false;
+  if (typeof value === 'string') {
+    if (value.length < (schema.minLength ?? 0) || value.length > (schema.maxLength ?? Infinity)) return false;
+    if (schema.pattern && !new RegExp(schema.pattern).test(value)) return false;
+  }
+  if (typeof value === 'number' && (value < (schema.minimum ?? -Infinity) || value > (schema.maximum ?? Infinity))) return false;
+  if (schema.allOf && !schema.allOf.every(part => parameterMatches(part, value, depth + 1))) return false;
+  if (schema.anyOf && !schema.anyOf.some(part => parameterMatches(part, value, depth + 1))) return false;
+  return true;
+}
+function apiTarget(root: URL, definition: ApiDefinition, input: unknown) {
+  const supplied = input === undefined ? {} : mutationProperties(input);
+  if (Object.keys(supplied).some(name => name !== 'path' && name !== 'query' && name !== 'body')) fail('invalid_input');
+  const path = supplied.path === undefined ? {} : mutationProperties(supplied.path);
+  const query = supplied.query === undefined ? {} : mutationProperties(supplied.query);
+  const declared = (place: string, name: string) => definition.parameters.some(p => p.in === place && p.name === name);
+  if (Object.keys(path).some(name => !declared('path', name)) ||
+    Object.keys(query).some(name => !declared('query', name))) fail('invalid_input');
+  let route = definition.path;
+  const search = new URLSearchParams();
+  for (const p of definition.parameters) {
+    const value = (p.in === 'path' ? path : query)[p.name];
+    if (value === undefined) { if (p.required) fail('invalid_input'); else continue; }
+    if (!parameterMatches(p.schema, value)) fail('invalid_input');
+    const text = String(value);
+    let encoded: string;
+    try { encoded = encodeURIComponent(text); } catch { fail('invalid_input'); }
+    if (p.in === 'path') {
+      if (!text || text === '.' || text === '..') fail('invalid_input');
+      route = route.replace(`{${p.name}}`, encoded);
+    } else search.set(p.name, text);
+  }
+  const url = new URL(`${root.href}${route}`);
+  if (url.origin !== root.origin || !url.pathname.startsWith(`${root.pathname}/`)) fail('invalid_input');
+  url.search = search.toString();
+  if (definition.body === 'none' ? supplied.body !== undefined : definition.body === 'required' && supplied.body === undefined) fail('invalid_input');
+  return { url, body: supplied.body };
+}
+type WireResult = { status: number; data: unknown; headers: Readonly<Record<string, string>> };
+/** What one attempt sends besides a certified read, and which success answers it admits. */
+type AttemptPlan = { method: string; body?: string; success: Readonly<Record<string, string>>; submit(): void };
 
 export function createReadPrototype(options: PrototypeOptions) {
   if (!options || typeof options !== 'object' ||
@@ -430,7 +494,7 @@ export function createReadPrototype(options: PrototypeOptions) {
   const retries = retryCount(options.maxRetries, 2);
 
   async function attempt(url: URL, signal: AbortSignal,
-    secrets: Set<string>, advice: { retryAfter: string | null }, mutation?: MutationAttempt): Promise<WireResult> {
+    secrets: Set<string>, advice: { retryAfter: string | null }, plan?: AttemptPlan): Promise<WireResult> {
     let key: string | undefined;
     let response: Response | undefined;
     let headers: Readonly<Record<string, string>> | undefined;
@@ -442,12 +506,12 @@ export function createReadPrototype(options: PrototypeOptions) {
       try {
         response = await within(async () => {
           const init: RequestInit = {
-            method: mutation?.method ?? 'GET', headers: { Accept: 'application/json', Authorization: `Bearer ${key}`,
-              ...(mutation ? { 'Content-Type': 'application/json' } : {}) },
+            method: plan?.method ?? 'GET', headers: { Accept: 'application/json', Authorization: `Bearer ${key}`,
+              ...(plan?.body !== undefined ? { 'Content-Type': 'application/json' } : {}) },
             redirect: 'manual', credentials: 'omit', cache: 'no-store', signal,
-            ...(mutation ? { body: mutation.body } : {}),
+            ...(plan?.body !== undefined ? { body: plan.body } : {}),
           };
-          mutation?.submit();
+          plan?.submit();
           const received = await transport(url, init);
           if (signal.aborted) {
             dispose(received);
@@ -472,7 +536,7 @@ export function createReadPrototype(options: PrototypeOptions) {
         catch { throw new ReadPrototypeError('invalid_response', { status: response.status, headers }); }
         if (actual.href !== url.href) throw new ReadPrototypeError('redirect', { status: response.status, headers });
       }
-      if (!mutation && response.status === 204) return { status: 204, data: undefined, headers };
+      if (plan ? plan.success[response.status] === 'empty' : response.status === 204) return { status: response.status, data: undefined, headers };
       let body: unknown;
       try {
         const contentType = response.headers.get('content-type')?.split(';', 1)[0]?.trim().toLowerCase();
@@ -487,9 +551,8 @@ export function createReadPrototype(options: PrototypeOptions) {
         throw error;
       }
       if (!response.ok) throw new ReadPrototypeError('http', { status: response.status, headers, body: scrubBody(body, secrets) });
-      const successStatus = mutation?.successStatus ?? 200;
-      if (response.status !== successStatus) throw new ReadPrototypeError('invalid_response', { status: response.status, headers });
-      return { status: successStatus, data: body, headers };
+      if (plan ? plan.success[response.status] !== 'json' : response.status !== 200) throw new ReadPrototypeError('invalid_response', { status: response.status, headers });
+      return { status: response.status, data: body, headers };
     } catch (error) {
       if (error instanceof ReadPrototypeError) throw error;
       aborted(signal);
@@ -509,12 +572,17 @@ export function createReadPrototype(options: PrototypeOptions) {
     checkedOptions(requestOptions);
     const count = retryCount(requestOptions.maxRetries, retries);
     const url = requestUrl(root, operation, input);
+    return await retrying(operation, url, requestOptions, count, secrets) as ReadResult<O>;
+  }
+
+  async function retrying(operation: string, url: URL, requestOptions: RequestOptions, count: number,
+    secrets: Set<string>, plan?: AttemptPlan): Promise<WireResult> {
     const active = scope(requestOptions.signal, boundedInteger(requestOptions.timeoutMs, timeout, 120000));
     try {
       for (let index = 0; ; index++) {
         aborted(active.signal);
         const advice = { retryAfter: null as string | null };
-        try { return await attempt(new URL(url.href), active.signal, secrets, advice) as ReadResult<O>; }
+        try { return await attempt(new URL(url.href), active.signal, secrets, advice, plan); }
         catch (error) {
           if (!(error instanceof ReadPrototypeError)) throw error;
           // Body reads already attach the received status/headers to their
@@ -562,10 +630,50 @@ export function createReadPrototype(options: PrototypeOptions) {
       const target = mutationTarget(root, operation, input);
       const body = mutationBody(target.body, active.signal);
       const result = await attempt(target.url, active.signal, secrets, { retryAfter: null }, {
-        ...target.definition, body, submit() { submitted = true; },
+        method: target.definition.method, body, success: { [target.definition.successStatus]: 'json' }, submit() { submitted = true; },
       });
       return result as MutationResult<O>;
     } catch (error) {
+      const outcome = submitted ? 'unknown' : 'not_submitted';
+      if (error instanceof ReadPrototypeError) throw new BotaMutationError(error.kind, {
+        requestOutcome: outcome, ...(error.status !== undefined ? { status: error.status } : {}),
+        headers: error.headers, body: error.body,
+      });
+      throw new BotaMutationError(submitted ? 'transport' : 'invalid_input', { requestOutcome: outcome });
+    } finally { active?.close(); secrets.clear(); }
+  }
+
+  /** Any operation of the generated table. Only the certified reads are retried; every other
+   * operation gets one attempt, and a write that was sent has an unknown outcome when it fails. */
+  async function call<O extends ApiOperation>(operation: O, input?: ApiInput<O>, requestOptions?: ApiOptions<O>): Promise<ApiResult<O>> {
+    const definition = apiDefinitions.get(operation);
+    const write = definition !== undefined && definition.method !== 'GET';
+    let submitted = false;
+    let active: ReturnType<typeof scope> | undefined;
+    const secrets = new Set<string>();
+    try {
+      if (!definition) fail('invalid_input');
+      const checked = requestOptions === undefined ? {} : mutationProperties(requestOptions);
+      if (checked.signal !== undefined && nodeTypes.isProxy(checked.signal)) fail('invalid_input');
+      checkedOptions(checked);
+      const retried = definition.retry && retryOperations.has(operation);
+      if (!retried && checked.maxRetries !== undefined && checked.maxRetries !== 0) fail('invalid_input');
+      if (!write) {
+        const count = retried ? retryCount(checked.maxRetries, retries) : 0;
+        const { url } = apiTarget(root, definition, input);
+        return await retrying(operation, url, checked, count, secrets,
+          { method: 'GET', success: definition.success, submit() {} }) as ApiResult<O>;
+      }
+      active = scope((checked as RequestOptions).signal, boundedInteger(checked.timeoutMs, timeout, 120000));
+      aborted(active.signal);
+      const target = apiTarget(root, definition, input);
+      const body = target.body === undefined ? undefined : mutationBody(target.body, active.signal);
+      return await attempt(target.url, active.signal, secrets, { retryAfter: null }, {
+        method: definition.method, ...(body === undefined ? {} : { body }), success: definition.success,
+        submit() { submitted = true; },
+      }) as ApiResult<O>;
+    } catch (error) {
+      if (!write) throw error;
       const outcome = submitted ? 'unknown' : 'not_submitted';
       if (error instanceof ReadPrototypeError) throw new BotaMutationError(error.kind, {
         requestOutcome: outcome, ...(error.status !== undefined ? { status: error.status } : {}),
@@ -611,5 +719,52 @@ export function createReadPrototype(options: PrototypeOptions) {
       }
     } finally { active.close(); active.signal.removeEventListener('abort', forget); secrets.clear(); }
   }
-  return Object.freeze({ read, pages, mutate });
+  /** Every page of a list whose pinned description marks a cursor, under the retry rule of `call`.
+   * It stops after the last page, and fails with `pagination` at a bound or an unusable cursor. */
+  async function* callPages<O extends ApiPageOperation>(operation: O, input?: ApiInput<O>, pageOptions?: ApiPageOptions<O>): AsyncGenerator<ApiPage<O>, void, unknown> {
+    const definition = apiDefinitions.get(operation);
+    const mark = definition?.pagination;
+    if (!definition || definition.method !== 'GET' || mark?.style !== 'cursor' || !mark.cursor_param || !mark.next_cursor_field || !mark.has_more_field) fail('invalid_input');
+    const { cursor_param: cursor, next_cursor_field: nextField, has_more_field: moreField, items_field: itemsField } = mark;
+    const checked = pageOptions === undefined ? {} : mutationProperties(pageOptions);
+    if (checked.signal !== undefined && nodeTypes.isProxy(checked.signal)) fail('invalid_input');
+    checkedOptions(checked, true);
+    const retried = definition.retry && retryOperations.has(operation);
+    if (!retried && checked.maxRetries !== undefined && checked.maxRetries !== 0) fail('invalid_input');
+    const count = retried ? retryCount(checked.maxRetries, retries) : 0;
+    const supplied = input === undefined ? {} : mutationProperties(input);
+    const query = supplied.query === undefined ? {} : mutationProperties(supplied.query);
+    apiTarget(root, definition, { ...supplied, query });
+    const maxPages = boundedInteger(checked.maxPages, 100, 10000);
+    const maxItems = boundedInteger(checked.maxItems, 10000, 1000000);
+    const active = scope((checked as PageOptions).signal, boundedInteger(checked.timeoutMs, timeout, 120000));
+    const seen = new Set<unknown>();
+    if (query[cursor] !== undefined) seen.add(query[cursor]);
+    let items = 0;
+    const secrets = new Set<string>();
+    const forget = () => secrets.clear();
+    active.signal.addEventListener('abort', forget, { once: true });
+    try {
+      for (let page = 0; page < maxPages; page++) {
+        aborted(active.signal);
+        const { url } = apiTarget(root, definition, { ...supplied, query });
+        const result = await retrying(operation, url, { signal: active.signal }, count, secrets,
+          { method: 'GET', success: definition.success, submit() {} });
+        const data = result.data;
+        if (!record(data) || !Array.isArray(data[itemsField]) || typeof data[moreField] !== 'boolean') fail('pagination');
+        items += data[itemsField].length;
+        if (items > maxItems) fail('pagination');
+        const next = data[nextField];
+        if (data[moreField]) {
+          if (typeof next !== 'string' || !next || seen.has(next)) fail('pagination');
+          seen.add(next);
+        }
+        yield data as ApiPage<O>;
+        if (!data[moreField]) return;
+        if (page + 1 === maxPages || items >= maxItems) fail('pagination');
+        query[cursor] = next;
+      }
+    } finally { active.close(); active.signal.removeEventListener('abort', forget); secrets.clear(); }
+  }
+  return Object.freeze({ read, pages, mutate, call, callPages });
 }

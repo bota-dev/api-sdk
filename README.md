@@ -8,12 +8,21 @@ communicate with physical Bota devices are the separate Bota App SDK family.
 The TypeScript package identity is `@bota.dev/api-sdk`. Its initial scope is
 the eleven reviewed GET operations for credential identity and reading end
 users, devices, recordings, transcriptions, and summaries, plus the separately
-certified ordinary end-user creation/update cohort. It is Node-only.
+certified ordinary end-user creation/update cohort. It now also generates
+grouped methods, such as `client.endUsers.list()`, for 124 of the 135 customer
+operations in the pinned description. It is Node-only.
 Repository qualification does not establish a deployed-service acceptance result.
 
 The Python candidate, `bota-api-sdk`, implements the same eleven reads and two writes
-through an async-only client. It has its own maintained asyncio/aiohttp runtime,
+through an async-only client, and the same 124 grouped methods, such as
+`client.end_users.list()`. It has its own maintained asyncio/aiohttp runtime,
 generated models, shared contract cases and wheel/sdist qualification.
+
+In both packages the nine lists that the description marks with a cursor also
+have a paging method, such as `client.endUsers.listPages()` and
+`client.end_users.list_pages()`, which follows the cursor to the last page.
+The [table of customer operations](contract/OPERATIONS.md) lists every
+operation with its method name in each client, or the reason it has none.
 
 **Stage: beta.** Names and behavior can change between versions. Both packages share
 one version and are released together. A version is public only when it is on the
@@ -24,6 +33,7 @@ version. [CHANGELOG.md](CHANGELOG.md) lists what changed for customers.
 
 | Path | Responsibility |
 | --- | --- |
+| `contract/` | The one pinned API description for both clients (the customer part of the public description, its digest and its refresh command), the operation table generated from it, the [table of customer operations](contract/OPERATIONS.md) for people, and the test cases that both clients run |
 | `packages/typescript/` | Generated contracts, maintained HTTP runtime, build and qualification |
 | `packages/python/` | Async client, generated contracts, frozen wheel inputs and wheel/sdist qualification |
 | `scripts/check-licenses.mjs` | Installed dependency license gate |
@@ -98,6 +108,7 @@ python -m venv /absolute/path/to/venv
 /absolute/path/to/venv/bin/python -I -B packages/python/tools/dependencies.py --installed
 /absolute/path/to/venv/bin/python -I -B packages/python/tools/generate.py --check
 /absolute/path/to/venv/bin/python -I -B packages/python/tools/generate_mutations.py --check
+/absolute/path/to/venv/bin/python -I -B packages/python/tools/generate_api.py --check
 /absolute/path/to/venv/bin/python -I -B -m unittest discover -s packages/python/tests
 ```
 
