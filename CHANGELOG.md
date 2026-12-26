@@ -16,6 +16,10 @@ only when it is on the repository's releases page.
 - Python: models for the grouped methods are in `bota_api_sdk.api_models`.
 - Automatic paging for the nine lists that the API description marks with a cursor: `client.endUsers.listPages()`
   in TypeScript and `client.end_users.list_pages()` in Python yield each page until the last one.
+- A [table of customer operations](https://github.com/bota-dev/api-sdk/blob/main/contract/OPERATIONS.md) lists every operation with its method name in each
+  client, or the reason it has none.
+- Python: the first-beta reads now write `*` and `~` in a query value the same way as TypeScript (`*` as it is,
+  `~` as `%7E`). The API reads the same value as before.
 - Only the eleven reads of the first beta are retried. Every other operation, including the new reads, is sent
   once. A write that was sent and then failed still reports an unknown result.
 

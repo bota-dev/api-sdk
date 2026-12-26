@@ -8,6 +8,21 @@ device-only operations are not in it.
 there) and the SHA-256 of `customer-openapi.json`. `npm run check` fails when the file and the pin disagree,
 when an operation has another audience or no `x-bota-sdk` name, or when a data type is missing or unused.
 
+## Generated from the description
+
+`node contract/operations.mjs` writes three files from the pinned description, and `npm run check` fails when
+one of them is out of date. Do not edit them by hand.
+
+- `operations.json`: the one table that both client generators read. It lists each operation that gets a
+  method (its name, method, path, parameters, body, success answers, retry rule and paging mark) and each
+  operation that is left out, with the reason.
+- [`OPERATIONS.md`](OPERATIONS.md): the same table for people, with the method name in each client.
+- `cases.json`: the test cases that both clients run. A case gives one call and what must happen: the exact
+  request that is sent, a refusal before anything is sent, the answer that is accepted, or the error. The
+  paging cases give every page request and where paging stops. `cases.mjs` derives them from the table, so
+  a new operation gets its cases without more work. Each client keeps its own tests for what a shared file
+  cannot say, such as cancellation and types.
+
 ## Refresh
 
 A refresh is its own pull request. It never pins anything that the docs repository does not have yet.
@@ -21,6 +36,7 @@ A refresh is its own pull request. It never pins anything that the docs reposito
    node contract/refresh.mjs CUSTOMER_ONLY_OUTPUT DOCS_OPENAPI DOCS_COMMIT
    ```
 
-4. Regenerate both clients, add the customer-visible changes to `CHANGELOG.md`, and run all checks.
+4. Run `node contract/operations.mjs`, regenerate both clients, add the customer-visible changes to
+   `CHANGELOG.md`, and run all checks.
 
 Do not edit `customer-openapi.json` by hand. Report a problem in the description to the backend instead.

@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
-import { certifiedReads, planOperations, reasons, verifyOperations } from './operations.mjs';
+import { certifiedReads, planOperations, reasons, renderOperations, verifyOperations } from './operations.mjs';
+import { allows, casesText, planCases } from './cases.mjs';
 
 const { document, expected, table } = await verifyOperations();
 const change = edit => { const changed = structuredClone(document); edit(changed); return changed; };
@@ -40,6 +41,27 @@ test('an operation the runtime cannot send or read is left out, not half generat
   }
   // A certified read that can no longer be generated is a contract change to review, not a silent removal.
   assert.throws(() => planOperations(change(changed => { delete changed.paths['/auth/identity'].get.responses[200]; })), /operations_certified_reads/);
+});
+
+test('the committed shared cases and the readable table are what the operation table gives', async () => {
+  const cases = planCases(table);
+  assert.equal(await readFile(new URL('./cases.json', import.meta.url), 'utf8'), casesText(cases));
+  assert.deepEqual(JSON.parse(casesText(cases)), JSON.parse(JSON.stringify(cases)));
+  assert.equal(await readFile(new URL('./OPERATIONS.md', import.meta.url), 'utf8'), renderOperations(table));
+  const text = renderOperations(table);
+  for (const entry of [...table.supported, ...table.unsupported]) assert.equal(text.split(`| \`${entry.method} ${entry.path}\` |`).length, 2, entry.operationId);
+  // Every operation has a case that is sent and one that is refused; nothing is sent for a refusal.
+  for (const entry of table.supported) {
+    const own = cases.calls.filter(item => item.operationId === entry.operationId);
+    assert.ok(own.some(item => item.result && item.sent.method === entry.method) && own.some(item => item.sends === 0), entry.operationId);
+    assert.equal(own.some(item => item.sends === 2), entry.retry, entry.operationId);
+  }
+  assert.ok(cases.calls.every(item => item.sends === 0 ? item.error.kind === 'invalid_input' && !item.reply && !item.sent : item.reply));
+  assert.ok(cases.calls.every(item => !item.error || (item.error.outcome !== undefined) === (table.supported.find(entry => entry.operationId === item.operationId).method !== 'GET')));
+  assert.equal(new Set(cases.pages.map(item => item.operationId)).size, 9);
+  // The reading that picks the values: a number past the exact integer range is never sendable.
+  assert.equal(allows({ type: 'number' }, 2 ** 53), false); assert.equal(allows({ type: 'number' }, 2 ** 53 - 1), true);
+  assert.equal(allows({ type: ['integer', 'null'] }, null), false); assert.equal(allows({ type: 'integer' }, 1.5), false);
 });
 
 test('a description outside the bounded subset stops generation', () => {

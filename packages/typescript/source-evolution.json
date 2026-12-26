@@ -8,7 +8,7 @@
   "lineageSha256": "48ab655ced7ec3fe167f1b225224e022ca916063dbbaeadcf23ad538cfb4180c",
   "reason": "Add one call for the generated customer operations through the maintained HTTP attempt and retry loop, grouped methods on the client, and paging for the lists that the description marks with a cursor; retain the original read and write inputs and both shared corpora.",
   "files": {
-    "runtime.ts": "3467313c847646ca15f38f921b0c667f0b7c61f513919a15b3550dbda8290a02",
+    "runtime.ts": "63e251cf1798e27e6fad73621e462544eb46a0d142460320dd9ce381fe5ae150",
     "index.ts": "ee5e02d3654a7ed250f9bb4f0b6241795c20c7271e0c7a25995954b411e07467",
     "generated/client.ts": "660f4fc30446df1a1f30dac82ea83c745471afc5d8a78c22fc5d4c1e7071429e",
     "client-generation.mjs": "6acac2cfeb01a7958c512147a5247472294546a18c158099b505669e10e42bbc"

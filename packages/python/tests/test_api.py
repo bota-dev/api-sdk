@@ -28,10 +28,12 @@ SPEC.loader.exec_module(generation)
 
 TABLE = json.loads((ROOT.parents[1] / "contract" / "operations.json").read_bytes())
 SUPPORTED = TABLE["supported"]
+# The shared cases: the same file is run by every client.
+CASES = json.loads((ROOT.parents[1] / "contract" / "cases.json").read_bytes())
 GENERATED = ROOT / "src" / "bota_api_sdk" / "generated"
 KEY = "synthetic_grouped_client_key"
 ANSWER = {"id": "opaque", "exact": "9223372036854775807", "nullable": None, "extra": {"retained": True}}
-CANDIDATES = ["opaque/?#value", "2026-01-02T03:04:05Z", "12", "01234567-89ab-cdef-0123-456789abcdef", 1, 1.5, True]
+CANDIDATES = ["opaque/?#value*~", "2026-01-02T03:04:05Z", "12", "01234567-89ab-cdef-0123-456789abcdef", 1, 1.5, True]
 
 
 def matches(schema, value):
@@ -355,6 +357,59 @@ class GroupedMethodTests(unittest.IsolatedAsyncioTestCase):
                           {"query": {"unknown": "x"}}, {"path": {"id": "x"}}, {"body": {}}, "text", [], None):
                 await self.assert_fails(client.devices.list(wrong), "invalid_input")
             self.assertEqual(len(transport.calls), count)
+
+    async def test_shared_call_cases_what_each_operation_sends_refuses_and_accepts(self):
+        self.assertEqual(CASES["descriptionSha256"], TABLE["descriptionSha256"])
+        self.assertEqual({item["operationId"] for item in CASES["calls"]}, {entry["operationId"] for entry in SUPPORTED})
+
+        async def run(index, item):
+            label = f"call case {index}: {json.dumps(item)[:300]}"
+            answer = item.get("reply", {})
+            client, transport = client_for(lambda _: reply(answer["status"], CASES["bodies"][answer["body"]] if "body" in answer else None))
+            async with client:
+                try:
+                    result = await method(client, find(item["operationId"]))(item["input"], item.get("options", rt.UNSET))
+                    outcome = {"result": {"status": result.status, "data": result.data}}
+                except BotaApiError as error:
+                    outcome = {"error": {"kind": error.kind, **({} if error.status is None else {"status": error.status}),
+                                         **({"outcome": error.request_outcome} if isinstance(error, BotaMutationError) else {})}}
+            self.assertEqual(len(transport.calls), item["sends"], label)
+            if "error" in item:
+                self.assertEqual(outcome, {"error": item["error"]}, label)
+            else:
+                data = CASES["bodies"][item["result"]["data"]] if "data" in item["result"] else None
+                self.assertEqual(outcome, {"result": {"status": item["result"]["status"], "data": data}}, label)
+            if "sent" in item:
+                sent = transport.calls[0]
+                self.assertEqual((sent.url, sent.method), (item["sent"]["url"], item["sent"]["method"]), label)
+                self.assertEqual(None if sent.body is None else json.loads(sent.body), item["sent"].get("body"), label)
+                self.assertEqual("Content-Type" in sent.headers, "body" in item["sent"], label)
+
+        # A case that is sent again waits between attempts, so those run side by side.
+        for index, item in enumerate(CASES["calls"]):
+            if item["sends"] < 2:
+                await run(index, item)
+        await asyncio.gather(*(run(index, item) for index, item in enumerate(CASES["calls"]) if item["sends"] >= 2))
+
+    async def test_shared_paging_cases_every_page_that_is_sent_and_where_paging_stops(self):
+        self.assertEqual({item["operationId"] for item in CASES["pages"]},
+                         {entry["operationId"] for entry in SUPPORTED if entry.get("pagination", {}).get("style") == "cursor"})
+        for index, item in enumerate(CASES["pages"]):
+            label = f"paging case {index}: {json.dumps(item)[:300]}"
+            replies = item["replies"]
+            client, transport = client_for(lambda _: reply(200, replies[min(len(transport.calls), len(replies)) - 1]))
+            yielded, failed = [], None
+            async with client:
+                try:
+                    async for page in pager(client, find(item["operationId"]))(item["input"], item.get("options", rt.UNSET)):
+                        yielded.append(page)
+                except BotaApiError as error:
+                    failed = error.kind
+            self.assertEqual(failed, item.get("error"), label)
+            self.assertEqual(yielded, replies[:item["yielded"]], label)
+            self.assertEqual(len(transport.calls), item["sends"], label)
+            if "urls" in item:
+                self.assertEqual([sent.url for sent in transport.calls], item["urls"], label)
 
     async def test_a_list_marked_with_a_cursor_pages_by_its_mark_and_no_other_operation_has_a_paging_method(self):
         paged = [entry for entry in SUPPORTED if entry.get("pagination", {}).get("style") == "cursor"]

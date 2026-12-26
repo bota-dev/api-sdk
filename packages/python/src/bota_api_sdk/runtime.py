@@ -420,7 +420,7 @@ def _defined_request_url(root: str, operation: object, input: object,
                 route = route.replace("{" + name + "}", quote(value, safe="~!*'()"))
             else:
                 text = value if isinstance(value, str) else str(int(cast(int | float, value)))
-                search.append(quote_plus(name, safe="") + "=" + quote_plus(text, safe=""))
+                search.append(_form(name) + "=" + _form(text))
     except (ValueError, TypeError, UnicodeError, re.error):
         invalid = True
     if invalid or not route.startswith("/"):

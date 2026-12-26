@@ -60,6 +60,9 @@ models are in `bota_api_sdk.api_models`, named after the operation, such as
   stream an answer, the three that send or return a file (relay upload,
   encrypted chunk upload, highlight image), the three encrypted-upload
   operations that need a request header, and the retired device claim.
+- The [table of customer operations](https://github.com/bota-dev/api-sdk/blob/main/contract/OPERATIONS.md)
+  lists every operation with its method name in each client, or the reason
+  it has none.
 - The thirteen method names of the first beta, described below, still work and
   are deprecated. `client.get_end_users()` is now `client.end_users.list()`,
   `client.post_end_users()` is `client.end_users.create()`, and so on for each

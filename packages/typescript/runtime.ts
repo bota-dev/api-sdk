@@ -435,7 +435,8 @@ const apiDefinitions = new Map<string, ApiDefinition>(api.operations.map(entry =
 // multi-type parameters of the customer description. Null is not a sendable value.
 function parameterMatches(schema: ParameterSchema, value: unknown, depth = 0): value is string | number | boolean {
   if (depth > 8 || typeof value !== 'string' && typeof value !== 'number' && typeof value !== 'boolean') return false;
-  if (typeof value === 'string' && value.length > 16384 || typeof value === 'number' && !Number.isFinite(value)) return false;
+  // A number past the exact integer range is refused: clients would not all write the same digits.
+  if (typeof value === 'string' && value.length > 16384 || typeof value === 'number' && !(Math.abs(value) <= Number.MAX_SAFE_INTEGER)) return false;
   if (schema.type !== undefined && ![schema.type].flat().some(type => type === 'string' ? typeof value === 'string'
     : type === 'integer' ? Number.isSafeInteger(value) : type === 'number' ? typeof value === 'number'
       : type === 'boolean' && typeof value === 'boolean')) return false;

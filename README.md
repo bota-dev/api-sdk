@@ -21,6 +21,8 @@ generated models, shared contract cases and wheel/sdist qualification.
 In both packages the nine lists that the description marks with a cursor also
 have a paging method, such as `client.endUsers.listPages()` and
 `client.end_users.list_pages()`, which follows the cursor to the last page.
+The [table of customer operations](contract/OPERATIONS.md) lists every
+operation with its method name in each client, or the reason it has none.
 
 **Stage: beta.** Names and behavior can change between versions. Both packages share
 one version and are released together. A version is public only when it is on the
@@ -31,7 +33,7 @@ version. [CHANGELOG.md](CHANGELOG.md) lists what changed for customers.
 
 | Path | Responsibility |
 | --- | --- |
-| `contract/` | The one pinned API description for both clients: the customer part of the public description, its digest and its refresh command |
+| `contract/` | The one pinned API description for both clients (the customer part of the public description, its digest and its refresh command), the operation table generated from it, the [table of customer operations](contract/OPERATIONS.md) for people, and the test cases that both clients run |
 | `packages/typescript/` | Generated contracts, maintained HTTP runtime, build and qualification |
 | `packages/python/` | Async client, generated contracts, frozen wheel inputs and wheel/sdist qualification |
 | `scripts/check-licenses.mjs` | Installed dependency license gate |
