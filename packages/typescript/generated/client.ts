@@ -11,7 +11,7 @@ export class BotaApiClient {
 
   constructor(options: PrototypeOptions) {
     this.#runtime = createReadPrototype(options);
-    this.#api = new BotaApi(this.#runtime.call);
+    this.#api = new BotaApi(this.#runtime.call, this.#runtime.callPages);
   }
 
   get auth(): BotaApi['auth'] { return this.#api.auth; }

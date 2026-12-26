@@ -52,6 +52,8 @@ test('a description outside the bounded subset stops generation', () => {
     [/operations_path_parameters/, changed => { changed.paths['/devices/{id}'].get.parameters = []; }],
     [/operations_pagination_mark/, changed => { devices(changed)['x-bota-pagination'].style = 'offset'; }],
     [/operations_cursor_mark/, changed => { delete devices(changed)['x-bota-pagination'].next_cursor_field; }],
+    [/operations_cursor_parameter/, changed => { devices(changed)['x-bota-pagination'].cursor_param = 'limit'; }],
+    [/operations_cursor_parameter/, changed => { devices(changed).responses[202] = devices(changed).responses[200]; }],
     [/operations_pagination_method/, changed => { changed.paths['/devices'].post['x-bota-pagination'] = devices(changed)['x-bota-pagination']; }],
     [/operations_response_status/, changed => { devices(changed).responses[302] = {}; }],
     [/operations_body_object/, changed => { changed.paths['/end-users'].post.requestBody.content['application/json'].schema = { type: 'array' }; }],

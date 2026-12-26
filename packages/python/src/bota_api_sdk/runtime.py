@@ -117,6 +117,18 @@ class PageOptions(RequestOptions, total=False):
     max_items: int
 
 
+class OneAttemptPageOptions(MutationRequestOptions, total=False):
+    max_pages: int
+    max_items: int
+
+
+class ApiPages(Protocol):
+    """The runtime's general paging, as the generated group objects receive it."""
+
+    def __call__(self, operation_id: str, input: object = UNSET,
+                 options: PageOptions | OneAttemptPageOptions | UnsetType = UNSET, /) -> AsyncIterator[JsonValue]: ...
+
+
 class ApiCall(Protocol):
     """The runtime's general call, as the generated group objects receive it."""
 
@@ -243,6 +255,7 @@ class _ApiDefinition(_Definition):
     body: str
     success: Mapping[str, str]
     retry: bool
+    pagination: NotRequired[Mapping[str, object]]
 
 
 # Generated metadata has this reviewed container shape, not a second API schema.
@@ -1178,6 +1191,59 @@ class ReadRuntime:
         secrets: set[str] = set()
         try:
             return await self._request(operation_id, UNSET, {"max_retries": retries}, scope, secrets, (url, definition["success"]))
+        finally:
+            self._scopes.discard(scope)
+            secrets.clear()
+
+    async def call_pages(self, operation_id: str, input: object = UNSET,
+                         options: PageOptions | OneAttemptPageOptions | UnsetType = UNSET) -> AsyncIterator[JsonValue]:
+        """Every page of a list whose pinned description marks a cursor, under the retry rule of
+        `call`. It stops after the last page, and fails with `pagination` at a bound or an unusable cursor."""
+        definition = _API.get(operation_id) if type(operation_id) is str else None
+        mark = definition.get("pagination") if definition is not None else None
+        if self._closed or definition is None or mark is None or definition["method"] != "GET" or mark.get("style") != "cursor":
+            raise BotaApiError("invalid_input")
+        cursor, next_field, more_field, items_field = (cast(str, mark[name]) for name in (
+            "cursor_param", "next_cursor_field", "has_more_field", "items_field"))
+        checked = _checked_options(options, True)
+        retried = definition["retry"] and operation_id in _RETRY_OPERATIONS
+        retries = _integer(checked.get("max_retries", UNSET), self._retries if retried else 0, 2 if retried else 0, 0)
+        supplied = {} if input is UNSET else _plain(input)
+        query = dict(_plain(supplied["query"])) if "query" in supplied else {}
+        _api_target(self._root, definition, {**supplied, "query": query})
+        maximum_pages = _integer(checked.get("max_pages", UNSET), 100, 10000)
+        maximum_items = _integer(checked.get("max_items", UNSET), 10000, 1000000)
+        scope = _Scope(_integer(checked.get("timeout_ms", UNSET), self._timeout, 120000), cast(asyncio.Event | None, checked.get("cancel_event")))
+        self._scopes.add(scope)
+        seen = {query[cursor]} if cursor in query else set()
+        secrets: set[str] = set()
+        items = 0
+        try:
+            for index in range(maximum_pages):
+                scope.check()
+                url, _ = _api_target(self._root, definition, {**supplied, "query": query})
+                result = await self._request(operation_id, UNSET, {"max_retries": retries}, scope, secrets, (url, definition["success"]))
+                page = result.data
+                if not isinstance(page, dict):
+                    raise BotaApiError("pagination")
+                data, more = page.get(items_field), page.get(more_field)
+                if not isinstance(data, list) or not isinstance(more, bool):
+                    raise BotaApiError("pagination")
+                items += len(data)
+                if items > maximum_items:
+                    raise BotaApiError("pagination")
+                next_cursor = page.get(next_field)
+                if more:
+                    if not isinstance(next_cursor, str) or not next_cursor or next_cursor in seen:
+                        raise BotaApiError("pagination")
+                    seen.add(next_cursor)
+                # As in `pages`: only the numeric deadline survives the consumer pause.
+                yield page
+                if not more:
+                    return
+                if index + 1 == maximum_pages or items >= maximum_items:
+                    raise BotaApiError("pagination")
+                query[cursor] = next_cursor
         finally:
             self._scopes.discard(scope)
             secrets.clear()

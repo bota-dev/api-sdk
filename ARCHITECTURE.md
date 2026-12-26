@@ -66,6 +66,13 @@ attempt as its first-beta methods.
 A new operation gets a method only when the table can describe it; it never
 gets retries by being a GET.
 
+A list gets a paging method only when its `x-bota-pagination` mark in the
+pinned description has the style `cursor`. Each runtime reads the cursor
+parameter and the item, has-more and next-cursor fields from that mark, sends
+each page under the retry rule of the list, and stops with a `pagination`
+error at a page or item bound or at a missing or repeated cursor. Lists with
+the styles `after`, `limit` and `none` have no paging method.
+
 Only the eleven reviewed GET operations are eligible for automatic retry.
 Every other generated operation, read or write, makes one attempt, and a
 generated write reports the same `not_submitted` or `unknown` outcome as the

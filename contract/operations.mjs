@@ -114,6 +114,12 @@ export function planOperations(document) {
       retry,
       ...(mark ? { pagination: mark } : {}),
     });
+    // Automatic paging needs an optional string cursor in the query and one JSON answer.
+    if (mark?.style === 'cursor') {
+      const entry = supported.at(-1);
+      assert.ok(entry.parameters.some(p => p.in === 'query' && p.name === mark.cursor_param && !p.required && p.schema.type === 'string') &&
+        Object.keys(entry.success).join() === '200' && entry.success[200] === 'json', 'operations_cursor_parameter');
+    }
   }
   assert.deepEqual(supported.filter(entry => entry.retry).map(entry => entry.operationId).sort(), [...certifiedReads].sort(), 'operations_certified_reads');
   return { supported, unsupported };

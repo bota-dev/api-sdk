@@ -150,7 +150,7 @@ def qualify(python: Path, wheelhouse: Path, lock: Path, output: Path, typechecke
             failed = subprocess.run([str(typechecker), *common, str(negative)], cwd=directory, env=child_environment(),
                 stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=120, check=False)
             diagnostics = failed.stdout + failed.stderr
-            require(failed.returncode == 1 and all(f"negative.py:{line}:" in diagnostics for line in (6, 7, 9, 11, 12, 13, 14, 15, 16, 17, 18, 19))
+            require(failed.returncode == 1 and all(f"negative.py:{line}:" in diagnostics for line in (6, 7, 9, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21))
                     and "unresolved-import" not in diagnostics, "negative_installed_type_consumer")
             typed = {"checker": "ty 0.0.92", "positive": positive.strip(), "negative_exit": failed.returncode,
                      "negative_diagnostics_sha256": digest(diagnostics.encode())}
