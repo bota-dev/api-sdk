@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 from contextlib import asynccontextmanager
+from functools import reduce
 import gzip
 import json
 import os
@@ -15,9 +16,15 @@ from urllib.parse import quote
 
 import aiohttp
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from bota_api_sdk import BotaApiClient, BotaMutationError
 from bota_api_sdk.native_transport import AiohttpTransport
-from bota_api_sdk.runtime import BotaApiError, ReadRuntime
+from bota_api_sdk.runtime import UNSET, BotaApiError, ReadRuntime, Request
+
+OPERATIONS = {entry["operationId"]: entry for entry in json.loads((ROOT.parents[1] / "contract" / "operations.json").read_bytes())["supported"]}
+CASES = json.loads((ROOT.parents[1] / "contract" / "cases.json").read_bytes())
+METHODS = sorted({entry["method"] for entry in OPERATIONS.values()})
 
 
 @asynccontextmanager
@@ -207,6 +214,121 @@ class NativeTests(unittest.IsolatedAsyncioTestCase):
                             await client.get(api_url + "/v1/devices", allow_redirects=False)
             self.assertEqual(sum("/devices " in line for line in observed), expected)
             self.assertEqual(sum("/auth/identity " in line for line in observed), 1)
+
+    async def test_every_method_of_the_operation_table_is_sent_and_reads_an_empty_and_a_json_answer(self):
+        for method in METHODS:
+            for status, answer in ((204, None), (200, b'{"id":"opaque"}')):
+                observed = []
+
+                async def api(reader, writer):
+                    line, headers = await request(reader)
+                    observed.append((line, await reader.readexactly(int(headers.get("content-length", 0)))))
+                    if answer is None:
+                        writer.write(b"HTTP/1.1 204 Fixture\r\nConnection: close\r\n\r\n")
+                        await writer.drain()
+                    else:
+                        await reply(writer, answer, close=True)
+
+                sent = None if method == "GET" else b'{"synthetic":true}'
+                async with server(api) as api_url:
+                    transport = AiohttpTransport()
+                    received = await transport.send(Request(api_url + "/v1/fixture", {}, asyncio.Event(), 0, method, sent))
+                    body = b"".join([chunk async for chunk in received.body])
+                    await transport.aclose()
+                self.assertEqual((received.status, body), (status, answer or b""), method)
+                self.assertEqual(observed, [(f"{method} /v1/fixture HTTP/1.1", sent or b"")])
+
+    async def test_every_accepted_shared_case_passes_through_the_default_transport(self):
+        # tests/test_api.py runs all shared cases on an injected transport, so it cannot see what the default one does.
+        accepted = [item for item in CASES["calls"] if "result" in item and item["sends"] == 1]
+        self.assertEqual({item["operationId"] for item in accepted}, set(OPERATIONS))
+        observed, answers = [], []
+
+        async def api(reader, writer):
+            while True:
+                line, headers = await request(reader)
+                body = await reader.readexactly(int(headers.get("content-length", 0)))
+                observed.append((line, headers, body))
+                answer = answers[-1]
+                if "body" in answer:
+                    await reply(writer, json.dumps(CASES["bodies"][answer["body"]]).encode(), status=answer["status"])
+                else:
+                    writer.write(f"HTTP/1.1 {answer['status']} Fixture\r\n{'' if answer['status'] == 204 else 'Content-Length: 0' + chr(13) + chr(10)}\r\n".encode())
+                    await writer.drain()
+
+        async with server(api) as api_url:
+            async with BotaApiClient({"credentials": "synthetic_native_key", "base_url": api_url + "/v1", "allow_loopback_http": True}) as client:
+                for item in accepted:
+                    entry, sent = OPERATIONS[item["operationId"]], item["sent"]
+                    with self.subTest(operation=item["operationId"], status=item["reply"]["status"]):
+                        observed.clear()
+                        answers.append(item["reply"])
+                        call = reduce(getattr, [*entry["group"].split("."), entry["name"]], client)
+                        result = await call(item["input"], item.get("options", UNSET))
+                        self.assertEqual((result.status, result.data), (item["result"]["status"],
+                                         CASES["bodies"][item["result"]["data"]] if "data" in item["result"] else None))
+                        self.assertEqual(len(observed), 1)
+                        line, headers, body = observed[0]
+                        self.assertEqual(line, f"{sent['method']} {sent['url'].removeprefix('https://api.bota.dev')} HTTP/1.1")
+                        self.assertEqual(json.loads(body) if body else None, sent.get("body"))
+                        self.assertEqual(headers.get("content-type"), "application/json" if "body" in sent else None)
+
+    async def test_a_put_or_delete_whose_connection_drops_is_sent_once_and_its_outcome_is_unknown(self):
+        # aiohttp itself sends a PUT or DELETE again on a dropped kept-alive connection; the control shows it.
+        for method in ("PUT", "DELETE"):
+            for guarded, expected in ((False, 2), (True, 1)):
+                observed = []
+
+                async def api(reader, writer):
+                    while True:
+                        line, headers = await request(reader)
+                        await reader.readexactly(int(headers.get("content-length", 0)))
+                        observed.append(line)
+                        if not line.startswith("GET "):
+                            return  # Disconnect after the write was received, without a response.
+                        await reply(writer)
+
+                async with server(api) as api_url:
+                    if guarded:
+                        async with BotaApiClient({"credentials": "synthetic_key", "base_url": api_url + "/v1", "allow_loopback_http": True}) as client:
+                            await client.auth.get_identity()
+                            with self.assertRaises(BotaMutationError) as error:
+                                await (client.config.set_processing({"body": {}}) if method == "PUT" else client.end_users.delete({"path": {"id": "eu_fixture"}}))
+                        self.assertEqual((error.exception.kind, error.exception.request_outcome), ("transport", "unknown"))
+                    else:
+                        async with aiohttp.ClientSession(trust_env=False, cookie_jar=aiohttp.DummyCookieJar()) as control:
+                            async with control.get(api_url + "/v1/first") as first:
+                                await first.read()
+                            with self.assertRaises(aiohttp.ClientError):
+                                await control.request(method, api_url + "/v1/fixture")
+                self.assertEqual(sum(line.startswith(method) for line in observed), expected, method)
+
+    async def test_a_write_the_default_transport_refuses_before_sending_is_reported_as_not_submitted(self):
+        observed = []
+
+        async def api(reader, writer):
+            observed.append(await request(reader))
+            await reply(writer, close=True)
+
+        async with server(api) as api_url:
+            client = BotaApiClient({"credentials": "synthetic_key", "base_url": api_url + "/v1", "allow_loopback_http": True})
+            await client.auth.get_identity()
+
+            async def elsewhere():
+                with self.assertRaises(BotaMutationError) as error:
+                    await client.end_users.delete({"path": {"id": "eu_fixture"}})
+                return error.exception
+
+            # The native session belongs to the event loop that opened it.
+            failure = await asyncio.to_thread(lambda: asyncio.run(elsewhere()))
+            await client.aclose()
+            transport = AiohttpTransport()
+            with self.assertRaises(Exception):
+                await transport.send(Request(api_url + "/v1/fixture", {}, asyncio.Event(), 0, "TRACE", None))
+            await transport.aclose()
+        self.assertEqual((failure.kind, failure.request_outcome), ("transport", "not_submitted"))
+        self.assertIsNone(failure.__context__)
+        self.assertEqual(len(observed), 1)
 
     async def test_native_attempt_count_matches_sdk_retries_with_fresh_credentials(self):
         observed, credentials = [], []

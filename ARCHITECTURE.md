@@ -74,6 +74,9 @@ each stop. The TypeScript and Python test suites both run every case, so a
 difference between the clients in the path, query, body, retry count or
 error fails a check. Native tests cover what a shared file cannot say:
 cancellation, credentials, types and packaging.
+Those suites run the cases on an injected transport. The Python native tests also
+send every accepted case through the default `aiohttp` transport to a local
+server, because only that shows which methods and headers it lets through.
 `contract/OPERATIONS.md` is the table for people.
 
 A list gets a paging method only when its `x-bota-pagination` mark in the

@@ -196,6 +196,13 @@ class BotaApiError(Exception):
         return f"BotaApiError({str(self)!r})"
 
 
+class RequestNotSent(Exception):
+    """The default transport refused a request before any of it was sent."""
+
+    def __init__(self) -> None:
+        super().__init__("The API transport did not send the request.")
+
+
 class BotaMutationError(BotaApiError):
     """Mutation failure; unknown means submission may have taken effect."""
 
@@ -970,7 +977,12 @@ class ReadRuntime:
                 scope.check()
                 if submission is not None:
                     submission.invoked = True
-                return await self._transport.send(request)
+                try:
+                    return await self._transport.send(request)
+                except RequestNotSent:
+                    if submission is not None:
+                        submission.invoked = False
+                    raise
 
             received = await scope.run(send, lambda value: _dispose(value, scope))
             if not isinstance(received, Response):
