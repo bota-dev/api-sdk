@@ -24,7 +24,7 @@ not by themselves validate arbitrary server response bodies.
 | Package | Registry identity | Scope |
 | --- | --- | --- |
 | `packages/typescript/` | npm `@bota.dev/api-sdk` | Node-only grouped methods for 124 customer operations, plus the first beta's eleven reads and two end-user writes under their old names |
-| `packages/python/` | PyPI `bota-api-sdk` | Async eleven reads and the same two writes; independent qualification |
+| `packages/python/` | PyPI `bota-api-sdk` | Async grouped methods for the same 124 customer operations, plus the first beta's eleven reads and two writes under their old names; independent qualification |
 
 The root npm workspace is private. It owns the dependency lock, governance and
 qualification entry points. The TypeScript package owns generation, maintained
@@ -34,6 +34,8 @@ dependencies of this architecture.
 
 Python maintains asyncio HTTP policy and uses a bounded standard-library
 generator for methods/TypedDict models over the same pinned public projection.
+A second generator, `tools/generate_api.py`, renders the grouped methods and
+their models from `contract/operations.json` and the pinned customer description.
 Raw response JSON is not coerced or stripped by these annotations. The same
 94 language-neutral cases are supplemented by native transport, timing,
 cancellation, generated surface and distribution checks. Python task
@@ -58,8 +60,9 @@ keep credentials on the configured API destination.
 the pinned customer description: 124 operations with their method, path,
 parameters, body and success answers, and 11 left out with a reason (a
 streamed answer, a body that is not JSON, a request header, or no success
-answer). The TypeScript generator renders grouped methods from that table and
-the runtime sends them through one general call over the same HTTP attempt.
+answer). The TypeScript and Python generators render grouped methods from that
+table, and each runtime sends them through one general call over the same HTTP
+attempt as its first-beta methods.
 A new operation gets a method only when the table can describe it; it never
 gets retries by being a GET.
 

@@ -10,11 +10,12 @@ the eleven reviewed GET operations for credential identity and reading end
 users, devices, recordings, transcriptions, and summaries, plus the separately
 certified ordinary end-user creation/update cohort. It now also generates
 grouped methods, such as `client.endUsers.list()`, for 124 of the 135 customer
-operations in the pinned description; the Python package follows. It is Node-only.
+operations in the pinned description. It is Node-only.
 Repository qualification does not establish a deployed-service acceptance result.
 
 The Python candidate, `bota-api-sdk`, implements the same eleven reads and two writes
-through an async-only client. It has its own maintained asyncio/aiohttp runtime,
+through an async-only client, and the same 124 grouped methods, such as
+`client.end_users.list()`. It has its own maintained asyncio/aiohttp runtime,
 generated models, shared contract cases and wheel/sdist qualification.
 
 **Stage: beta.** Names and behavior can change between versions. Both packages share
@@ -101,6 +102,7 @@ python -m venv /absolute/path/to/venv
 /absolute/path/to/venv/bin/python -I -B packages/python/tools/dependencies.py --installed
 /absolute/path/to/venv/bin/python -I -B packages/python/tools/generate.py --check
 /absolute/path/to/venv/bin/python -I -B packages/python/tools/generate_mutations.py --check
+/absolute/path/to/venv/bin/python -I -B packages/python/tools/generate_api.py --check
 /absolute/path/to/venv/bin/python -I -B -m unittest discover -s packages/python/tests
 ```
 

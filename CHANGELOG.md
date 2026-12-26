@@ -6,11 +6,14 @@ only when it is on the repository's releases page.
 
 ## Unreleased
 
-- TypeScript: methods for 124 of the 135 customer operations of the API, grouped by resource, such as
-  `client.endUsers.list()`, `client.devices.commands.create()` and `client.recordings.highlights.list()`.
+- Methods for 124 of the 135 customer operations of the API, grouped by resource. In TypeScript:
+  `client.endUsers.list()`, `client.devices.commands.create()` and `client.recordings.highlights.list()`. In
+  Python: `client.end_users.list()`, `client.devices.commands.create()` and `client.recordings.highlights.list()`.
   Operations that stream an answer, send or return a file, or need a request header are not included yet.
-- TypeScript: the thirteen method names of the first beta, such as `getEndUsers` and `postEndUsers`, still work
-  and are marked deprecated. Each one names the grouped method that replaces it.
+- The thirteen method names of the first beta, such as `getEndUsers` and `postEndUsers` in TypeScript and
+  `get_end_users` and `post_end_users` in Python, still work and are deprecated. Each one has a grouped method
+  that replaces it.
+- Python: models for the grouped methods are in `bota_api_sdk.api_models`.
 - Only the eleven reads of the first beta are retried. Every other operation, including the new reads, is sent
   once. A write that was sent and then failed still reports an unknown result.
 
