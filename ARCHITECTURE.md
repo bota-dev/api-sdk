@@ -7,6 +7,12 @@ generation input; each SDK candidate records its exact source digest and
 generates endpoint methods and request/response types from that input.
 Generated files are not a second independently maintained API specification.
 
+`contract/` pins that input once for both languages: the customer part of the
+public description, with its digest and its source commit. Preview and
+device-only operations are not copied into this repository. The two inputs of
+the first beta remain as the record of its thirteen operations and their shared
+cases; wider methods are generated from the one pinned customer description.
+
 The maintained runtime handles credential injection, URL and query
 serialization, HTTP errors, response bounds, cancellation, total deadlines,
 pagination and the explicitly admitted read-retry policy. Business
