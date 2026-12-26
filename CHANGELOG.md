@@ -6,7 +6,7 @@ only when it is on the repository's releases page.
 
 ## Unreleased
 
-- Methods for 124 of the 135 customer operations of the API, grouped by resource. In TypeScript:
+- Methods for 118 of the 129 customer operations of the API, grouped by resource. In TypeScript:
   `client.endUsers.list()`, `client.devices.commands.create()` and `client.recordings.highlights.list()`. In
   Python: `client.end_users.list()`, `client.devices.commands.create()` and `client.recordings.highlights.list()`.
   Operations that stream an answer, send or return a file, or need a request header are not included yet.

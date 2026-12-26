@@ -12,8 +12,9 @@ async function consumer() {
   const nothing: undefined = removed.data; void nothing;
   const chunk: ApiInput<'postRecordingsByIdChunksByChunkNumberUploadUrl'> = { path: { id: 'rec_opaque', chunk_number: 1 } };
   await client.recordings.getChunkUploadUrl(chunk);
-  const erased: ApiResult<'postEndUserErasures'> = await client.endUserErasures.create({ body: { end_user_id: 'eu_opaque' } });
-  if (erased.status === 202) { const erasure: apiComponents['schemas']['EndUserErasure'] = erased.data; void erasure; }
+  const finalInput: ApiInput<'postRecordingsByIdFinalize'> = { path: { id: 'rec_opaque' } };
+  const finalized: ApiResult<'postRecordingsByIdFinalize'> = await client.recordings.finalize(finalInput);
+  if (finalized.status === 202) { const accepted: apiComponents['schemas']['RecordingFinalizeAcceptedResponse'] = finalized.data; void accepted; }
   await client.recordings.highlights.list({ path: { id: 'rec_opaque' } });
   await client.ask.sessions.list();
   await client.devices.bind({ path: { id: 'dev_opaque' } });

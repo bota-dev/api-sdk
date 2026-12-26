@@ -26,7 +26,7 @@ if (identity.status === 200 && devices.status === 200) {
 
 ## Grouped methods
 
-The client has one method for each of 124 customer operations of the API,
+The client has one method for each of 118 customer operations of the API,
 grouped by resource. They are generated from the customer API description
 pinned in this repository.
 

@@ -142,9 +142,9 @@ class GroupedMethodTests(unittest.IsolatedAsyncioTestCase):
         generation.generate(check=True)
         fields = ("method", "path", "parameters", "body", "success", "retry")
         self.assertEqual(API_OPERATIONS, {entry["operationId"]: {name: entry[name] for name in fields} for entry in SUPPORTED})
-        self.assertEqual((len(SUPPORTED), len(TABLE["unsupported"])), (124, 11))
+        self.assertEqual((len(SUPPORTED), len(TABLE["unsupported"])), (118, 11))
         provenance = json.loads((GENERATED / "api" / "provenance.json").read_bytes())
-        self.assertEqual((provenance["operationCount"], provenance["unsupportedOperationCount"]), (124, 11))
+        self.assertEqual((provenance["operationCount"], provenance["unsupportedOperationCount"]), (118, 11))
         self.assertEqual(provenance["inputs"]["customer-openapi.json"], TABLE["descriptionSha256"])
         for name, value in provenance["inputs"].items():
             self.assertEqual(generation.digest((generation.CONTRACT / name).read_bytes()), value)
@@ -153,7 +153,7 @@ class GroupedMethodTests(unittest.IsolatedAsyncioTestCase):
         packaged = json.loads((GENERATED / "api" / "methods.json").read_bytes())
         self.assertEqual([(item["group"], item["name"], item["operation_id"]) for item in packaged["methods"]],
                          [(entry["group"], entry["name"], entry["operationId"]) for entry in SUPPORTED])
-        self.assertEqual(len({(entry["group"], entry["name"]) for entry in SUPPORTED}), 124)
+        self.assertEqual(len({(entry["group"], entry["name"]) for entry in SUPPORTED}), 118)
         client, transport = client_for(refused)
         async with client:
             first_beta = [item["name"] for item in json.loads((GENERATED / "methods.json").read_bytes())]

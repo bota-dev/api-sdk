@@ -51,11 +51,11 @@ const unavailable = () => new Response(JSON.stringify({ error: { code: 'provider
 
 test('the packaged table is the contract table, and every supported operation has one grouped method', async () => {
   assert.deepEqual(packaged, { descriptionSha256: table.descriptionSha256, operations: table.supported });
-  assert.equal(table.supported.length, 124); assert.equal(table.unsupported.length, 11);
-  assert.equal(new Set(Object.values(names)).size, 124);
+  assert.equal(table.supported.length, 118); assert.equal(table.unsupported.length, 11);
+  assert.equal(new Set(Object.values(names)).size, 118);
   const rendered = renderApiClient(table.supported);
   const provenance = JSON.parse(await read('./generated/api-provenance.json'));
-  assert.equal(provenance.operationCount, 124); assert.equal(provenance.unsupportedOperationCount, 11);
+  assert.equal(provenance.operationCount, 118); assert.equal(provenance.unsupportedOperationCount, 11);
   assert.equal(provenance.description.sha256, table.descriptionSha256);
   for (const [property, file] of Object.entries({ schemaSha256: 'api-schema.d.ts', operationsSha256: 'api-operations.json', clientSourceSha256: 'api-client.ts' })) {
     assert.equal(provenance[property], digest(await read(`./generated/${file}`)), property);
