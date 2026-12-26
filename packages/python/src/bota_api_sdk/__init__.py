@@ -1,10 +1,12 @@
-"""Experimental async Bota API client for reviewed reads and ordinary end-user writes."""
+"""Beta async Bota API client: generated methods for the customer API."""
 
 from .generated import models
 from .client import BotaApiClient
+from .generated.api import models as api_models
 from .generated.mutations import models as mutation_models
 from .runtime import (
     UNSET,
+    ApiCall,
     BotaApiError,
     BotaMutationError,
     BotaMutationCancelledError,
@@ -12,6 +14,7 @@ from .runtime import (
     ReadResult,
     MutationRequestOptions,
     Request,
+    RequestOptions,
     Response,
     Transport,
     UnsetType,
@@ -19,6 +22,6 @@ from .runtime import (
 
 __version__ = "0.1.0b0"
 __all__ = [
-    "BotaApiClient", "BotaApiError", "BotaMutationError", "BotaMutationCancelledError", "CredentialContext", "ReadResult", "Request", "MutationRequestOptions",
-    "Response", "Transport", "UNSET", "UnsetType", "models", "mutation_models", "__version__",
+    "ApiCall", "BotaApiClient", "BotaApiError", "BotaMutationError", "BotaMutationCancelledError", "CredentialContext", "ReadResult", "Request", "RequestOptions", "MutationRequestOptions",
+    "Response", "Transport", "UNSET", "UnsetType", "api_models", "models", "mutation_models", "__version__",
 ]

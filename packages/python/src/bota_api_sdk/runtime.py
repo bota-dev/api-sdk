@@ -1,4 +1,4 @@
-"""Maintained async policy for admitted reads and ordinary end-user mutations.
+"""Maintained async policy for the generated customer operations.
 
 Generated types describe responses; this module does not validate full response
 schemas. Caller-injected transports/providers must cooperate with task cancellation.
@@ -14,11 +14,13 @@ import re
 import time
 from collections.abc import AsyncIterator, Awaitable, Callable, Mapping
 from dataclasses import dataclass, field
+from decimal import Decimal
 from email.utils import format_datetime, parsedate_to_datetime
 from types import MappingProxyType
 from typing import Literal, Protocol, Self, TypeAlias, TypeVar, Generic, TypedDict, NotRequired, cast, override
 from urllib.parse import quote, quote_plus, urlsplit
 
+from .generated.api.operations import API_OPERATIONS
 from .generated.models import JsonValue
 from .generated.operations import BASE_URL, OPERATIONS, OPERATION_IDS
 
@@ -113,6 +115,13 @@ class MutationRequestOptions(TypedDict, total=False):
 class PageOptions(RequestOptions, total=False):
     max_pages: int
     max_items: int
+
+
+class ApiCall(Protocol):
+    """The runtime's general call, as the generated group objects receive it."""
+
+    def __call__(self, operation_id: str, input: object = UNSET,
+                 options: RequestOptions | MutationRequestOptions | UnsetType = UNSET, /) -> Awaitable[ReadResult[JsonValue]]: ...
 
 
 @dataclass(slots=True)
@@ -229,8 +238,19 @@ class _MutationDefinition(_Definition):
     success_status: int
 
 
+class _ApiDefinition(_Definition):
+    method: str
+    body: str
+    success: Mapping[str, str]
+    retry: bool
+
+
 # Generated metadata has this reviewed container shape, not a second API schema.
 _DEFINITIONS = cast(Mapping[str, _Definition], cast(object, OPERATIONS))
+# The generated table of the pinned customer description. An operation outside it has no route.
+_API = cast(Mapping[str, _ApiDefinition], cast(object, API_OPERATIONS))
+# URL, method, serialized body and declared success answers of one write.
+_Prepared: TypeAlias = tuple[str, str, bytes | None, Mapping[str, str]]
 
 
 def _now() -> float:
@@ -393,6 +413,122 @@ def _defined_request_url(root: str, operation: object, input: object,
     if invalid or not route.startswith("/"):
         raise BotaApiError("invalid_input")
     return root + route + ("?" + "&".join(search) if search else "")
+
+
+def _same(left: object, right: object) -> bool:
+    # JavaScript strict equality between scalars: True is not 1.
+    return isinstance(left, bool) == isinstance(right, bool) and isinstance(left, str) == isinstance(right, str) and left == right
+
+
+def _parameter_matches(schema: Mapping[str, object], value: object, depth: int = 0) -> bool:
+    """_scalar_matches with the number, boolean and multi-type parameters of the
+    customer description. None is not a sendable value."""
+    if depth > 8 or not isinstance(value, (str, int, float)):
+        return False
+    number = not isinstance(value, (str, bool))
+    integral = False
+    if isinstance(value, str):
+        if _utf16_length(value) > 16384:
+            return False
+    elif number:
+        if isinstance(value, float) and not math.isfinite(value):
+            return False
+        integral = isinstance(value, int) or value.is_integer()
+        if integral and abs(value) > _SAFE_INTEGER:
+            return False
+    kinds = schema.get("type", UNSET)
+    if kinds is not UNSET and not any(
+            kind == "string" and isinstance(value, str) or kind == "integer" and integral
+            or kind == "number" and number or kind == "boolean" and isinstance(value, bool)
+            for kind in (cast(list[object], kinds) if isinstance(kinds, list) else [kinds])):
+        return False
+    if "enum" in schema and not any(_same(value, item) for item in cast(list[object], schema["enum"])):
+        return False
+    if "const" in schema and not _same(value, schema["const"]):
+        return False
+    if isinstance(value, str):
+        length = _utf16_length(value)
+        if length < cast(int, schema.get("minLength", 0)) or length > cast(float, schema.get("maxLength", math.inf)):
+            return False
+        pattern = schema.get("pattern")
+        if isinstance(pattern, str) and not re.search(pattern, value, re.ASCII):
+            return False
+    elif number and (value < cast(float, schema.get("minimum", -math.inf)) or value > cast(float, schema.get("maximum", math.inf))):
+        return False
+    all_of = schema.get("allOf")
+    any_of = schema.get("anyOf")
+    if isinstance(all_of, list) and not all(_parameter_matches(part, value, depth + 1) for part in all_of):
+        return False
+    if isinstance(any_of, list) and not any(_parameter_matches(part, value, depth + 1) for part in any_of):
+        return False
+    return True
+
+
+def _parameter_text(value: str | int | float) -> str:
+    """JavaScript's String(value), so both clients send the same characters."""
+    if isinstance(value, str):
+        return value
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, int) or value.is_integer():
+        return str(int(value))
+    text = repr(value)
+    if "e" not in text:
+        return text
+    mantissa, exponent = text.split("e")
+    return format(Decimal(text), "f") if int(exponent) >= -6 else mantissa + "e" + str(int(exponent))
+
+
+def _form(text: str) -> str:
+    # application/x-www-form-urlencoded, as URLSearchParams serializes it.
+    return quote_plus(text, safe="*").replace("~", "%7E")
+
+
+def _plain(value: object) -> dict[str, object]:
+    if type(value) is not dict or any(type(name) is not str for name in value):
+        raise BotaApiError("invalid_input")
+    return cast(dict[str, object], value)
+
+
+def _api_target(root: str, definition: _ApiDefinition, input: object) -> tuple[str, object]:
+    """The request URL and the body (UNSET when none) of one generated operation."""
+    supplied = {} if input is UNSET else _plain(input)
+    if any(name not in ("path", "query", "body") for name in supplied):
+        raise BotaApiError("invalid_input")
+    path = _plain(supplied["path"]) if "path" in supplied else {}
+    query = _plain(supplied["query"]) if "query" in supplied else {}
+    parameters = definition["parameters"]
+    for place, values in (("path", path), ("query", query)):
+        if any(not any(p["in"] == place and p["name"] == key for p in parameters) for key in values):
+            raise BotaApiError("invalid_input")
+    route = definition["path"]
+    search: list[str] = []
+    invalid = False
+    try:
+        for parameter in parameters:
+            values = path if parameter["in"] == "path" else query
+            name = parameter["name"]
+            if name not in values:
+                if parameter.get("required") is True:
+                    raise ValueError("required_parameter")
+                continue
+            if not _parameter_matches(parameter["schema"], values[name]):
+                raise ValueError("invalid_parameter")
+            text = _parameter_text(cast(str | int | float, values[name]))
+            text.encode("utf-8", errors="strict")
+            if parameter["in"] == "path":
+                if text in ("", ".", ".."):
+                    raise ValueError("invalid_path")
+                route = route.replace("{" + name + "}", quote(text, safe="~!*'()"))
+            else:
+                search.append(_form(name) + "=" + _form(text))
+    except (ValueError, TypeError, UnicodeError, re.error):
+        invalid = True
+    if invalid or not route.startswith("/"):
+        raise BotaApiError("invalid_input")
+    if "body" in supplied if definition["body"] == "none" else definition["body"] == "required" and "body" not in supplied:
+        raise BotaApiError("invalid_input")
+    return root + route + ("?" + "&".join(search) if search else ""), supplied.get("body", UNSET)
 
 
 def _mutation_body(value: object, scope: _Scope) -> bytes:
@@ -786,7 +922,8 @@ class ReadRuntime:
 
     async def _attempt(self, url: str, scope: _Scope, secrets: set[str], advice: _AttemptAdvice,
                        *, method: str = "GET", body_bytes: bytes | None = None,
-                       success_status: int = 200, submission: _Submission | None = None) -> ReadResult[JsonValue]:
+                       success: Mapping[str, str] | None = None, submission: _Submission | None = None) -> ReadResult[JsonValue]:
+        # `success` is an operation's declared answers; without it this is a first-beta read.
         response: Response | None = None
         safe_headers: Mapping[str, str] = MappingProxyType[str, str]({})
         failure: BotaApiError | None = None
@@ -848,8 +985,8 @@ class ReadRuntime:
             if raw_headers.get("content-encoding", "").strip().lower() not in ("", "identity"):
                 advice.retry_blocked = True
                 raise BotaApiError("invalid_response", status=response.status, headers=safe_headers)
-            if response.status == 204 and method == "GET":
-                result = ReadResult[JsonValue](204, None, safe_headers)
+            if response.status == 204 if success is None else success.get(str(response.status)) == "empty":
+                result = ReadResult[JsonValue](response.status, None, safe_headers)
             else:
                 content_type = raw_headers.get("content-type", "").split(";", 1)[0].strip().lower()
                 if content_type != "application/json" and not content_type.endswith("+json"):
@@ -858,9 +995,9 @@ class ReadRuntime:
                 scope.check()
                 if not 200 <= response.status < 300:
                     raise BotaApiError("http", status=response.status, headers=safe_headers, body=_scrub_body(body, secrets))
-                if response.status != success_status:
+                if response.status != 200 if success is None else success.get(str(response.status)) != "json":
                     raise BotaApiError("invalid_response", status=response.status, headers=safe_headers)
-                result = ReadResult[JsonValue](success_status, body, safe_headers)
+                result = ReadResult[JsonValue](response.status, body, safe_headers)
         except BotaApiError as error:
             failure = BotaApiError(error.kind, status=response.status if response else error.status,
                                    headers=safe_headers if response else error.headers, body=error.body)
@@ -886,25 +1023,26 @@ class ReadRuntime:
         return result
 
     async def _request(self, operation: str, input: object, options: Mapping[str, object], scope: _Scope,
-                       secrets: set[str]) -> ReadResult[JsonValue]:
+                       secrets: set[str], target: tuple[str, Mapping[str, str]] | None = None) -> ReadResult[JsonValue]:
         done = asyncio.Event()
         self._requests.add(done)
         try:
-            return await self._request_loop(operation, input, options, scope, secrets)
+            return await self._request_loop(operation, input, options, scope, secrets, target)
         finally:
             self._requests.discard(done)
             done.set()
 
     async def _request_loop(self, operation: str, input: object, options: Mapping[str, object], scope: _Scope,
-                            secrets: set[str]) -> ReadResult[JsonValue]:
+                            secrets: set[str], target: tuple[str, Mapping[str, str]] | None) -> ReadResult[JsonValue]:
+        # `target` is the checked URL and declared answers of a generated operation.
         retries = _integer(options.get("max_retries", UNSET), self._retries, 2, 0)
-        url = _request_url(self._root, operation, input)
+        url = _request_url(self._root, operation, input) if target is None else target[0]
         attempt = 0
         while True:
             scope.check()
             advice = _AttemptAdvice()
             try:
-                return await self._attempt(url, scope, secrets, advice)
+                return await self._attempt(url, scope, secrets, advice, success=None if target is None else target[1])
             except BotaApiError as error:
                 if error.kind in ("aborted", "deadline"):
                     raise
@@ -942,6 +1080,32 @@ class ReadRuntime:
         from .generated.mutations.operations import MUTATIONS
 
         mutations = cast(Mapping[str, _MutationDefinition], cast(object, MUTATIONS))
+
+        def prepare(scope: _Scope) -> _Prepared:
+            if type(operation_id) is not str or operation_id not in mutations:
+                raise BotaApiError("invalid_input")
+            if type(input) is not dict or any(type(name) is not str for name in input):
+                raise BotaApiError("invalid_input")
+            if any(name not in ("path", "body") for name in input) or "body" not in input:
+                raise BotaApiError("invalid_input")
+            values = cast(dict[str, object], input)
+            if "path" in values:
+                path = values["path"]
+                if type(path) is not dict or any(type(name) is not str for name in path):
+                    raise BotaApiError("invalid_input")
+                plain_path = cast(dict[str, object], cast(object, path))
+                if "id" in plain_path and type(plain_path["id"]) is not str:
+                    raise BotaApiError("invalid_input")
+            definition = mutations[operation_id]
+            url = _defined_request_url(self._root, operation_id,
+                {name: value for name, value in values.items() if name != "body"},
+                mutations)
+            return url, definition["method"], _mutation_body(values["body"], scope), {str(definition["success_status"]): "json"}
+
+        return await self._write(options, prepare)
+
+    async def _write(self, options: object, prepare: Callable[[_Scope], _Prepared]) -> ReadResult[JsonValue]:
+        """One attempt of one write. A failure says whether the request was sent."""
         submission = _Submission()
         scope: _Scope | None = None
         done = asyncio.Event()
@@ -968,29 +1132,10 @@ class ReadRuntime:
             self._scopes.add(scope)
             self._requests.add(done)
             scope.check()
-            if type(operation_id) is not str or operation_id not in mutations:
-                raise BotaApiError("invalid_input")
-            if type(input) is not dict or any(type(name) is not str for name in input):
-                raise BotaApiError("invalid_input")
-            if any(name not in ("path", "body") for name in input) or "body" not in input:
-                raise BotaApiError("invalid_input")
-            values = cast(dict[str, object], input)
-            if "path" in values:
-                path = values["path"]
-                if type(path) is not dict or any(type(name) is not str for name in path):
-                    raise BotaApiError("invalid_input")
-                plain_path = cast(dict[str, object], cast(object, path))
-                if "id" in plain_path and type(plain_path["id"]) is not str:
-                    raise BotaApiError("invalid_input")
-            definition = mutations[operation_id]
-            url = _defined_request_url(self._root, operation_id,
-                {name: value for name, value in values.items() if name != "body"},
-                mutations)
-            payload = _mutation_body(values["body"], scope)
+            url, method, payload, success = prepare(scope)
             scope.check()
             result = await self._attempt(url, scope, secrets, _AttemptAdvice(),
-                method=definition["method"], body_bytes=payload,
-                success_status=definition["success_status"], submission=submission)
+                method=method, body_bytes=payload, success=success, submission=submission)
         except asyncio.CancelledError:
             failure = BotaMutationCancelledError(request_outcome="unknown" if submission.invoked else "not_submitted")
         except BotaApiError as error:
@@ -1008,6 +1153,34 @@ class ReadRuntime:
             raise failure from None
         assert result is not None
         return result
+
+    async def call(self, operation_id: str, input: object = UNSET,
+                   options: RequestOptions | MutationRequestOptions | UnsetType = UNSET) -> ReadResult[JsonValue]:
+        """Any operation of the generated table. Only the certified reads are retried; every other
+        operation gets one attempt, and a write that was sent has an unknown outcome when it fails."""
+        definition = _API.get(operation_id) if type(operation_id) is str else None
+        if definition is not None and definition["method"] != "GET":
+            write: _ApiDefinition = definition
+
+            def prepare(scope: _Scope) -> _Prepared:
+                url, body = _api_target(self._root, write, input)
+                return url, write["method"], None if body is UNSET else _mutation_body(body, scope), write["success"]
+
+            return await self._write(options, prepare)
+        if self._closed or definition is None:
+            raise BotaApiError("invalid_input")
+        checked = _checked_options(options)
+        retried = definition["retry"] and operation_id in _RETRY_OPERATIONS
+        retries = _integer(checked.get("max_retries", UNSET), self._retries if retried else 0, 2 if retried else 0, 0)
+        url, _ = _api_target(self._root, definition, input)
+        scope = _Scope(_integer(checked.get("timeout_ms", UNSET), self._timeout, 120000), cast(asyncio.Event | None, checked.get("cancel_event")))
+        self._scopes.add(scope)
+        secrets: set[str] = set()
+        try:
+            return await self._request(operation_id, UNSET, {"max_retries": retries}, scope, secrets, (url, definition["success"]))
+        finally:
+            self._scopes.discard(scope)
+            secrets.clear()
 
     async def pages(self, operation_id: str, input: object = UNSET, options: PageOptions | UnsetType = UNSET) -> AsyncIterator[JsonValue]:
         if self._closed or not isinstance(operation_id, str) or operation_id not in _LIST_OPERATIONS:
