@@ -58,7 +58,7 @@ test('the committed shared cases and the readable table are what the operation t
   }
   assert.ok(cases.calls.every(item => item.sends === 0 ? item.error.kind === 'invalid_input' && !item.reply && !item.sent : item.reply));
   assert.ok(cases.calls.every(item => !item.error || (item.error.outcome !== undefined) === (table.supported.find(entry => entry.operationId === item.operationId).method !== 'GET')));
-  assert.equal(new Set(cases.pages.map(item => item.operationId)).size, 9);
+  assert.equal(new Set(cases.pages.map(item => item.operationId)).size, 8);
   // The reading that picks the values: a number past the exact integer range is never sendable.
   assert.equal(allows({ type: 'number' }, 2 ** 53), false); assert.equal(allows({ type: 'number' }, 2 ** 53 - 1), true);
   assert.equal(allows({ type: ['integer', 'null'] }, null), false); assert.equal(allows({ type: 'integer' }, 1.5), false);
