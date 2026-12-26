@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "status": "python-customer-operations-generated-beta",
+  "inputs": {
+    "customer-openapi.json": "c8d8859b9207f9adc218248e7101ed4fb5f047e9f723eb31814b4bd85dbfd4c4",
+    "pin.json": "82eb84e92c1115a53c53f207774979849337640ece256ad4e47031146146a4c0",
+    "operations.json": "21e29d498b1beee8fa2abe7f090af32fa2b12f0b10b3ace045c2b5ab6a8af3a0"
+  },
+  "generatorSha256": "040f7edf36520f333fa3aca6c021b777ad736749aa9eb8af811a82710d802067",
+  "rendererSha256": "75312d6148d5928741bb3d363f42ba92bce8857c6a46a63ef61751cdf5e31533",
+  "operationCount": 118,
+  "unsupportedOperationCount": 11,
+  "outputs": {
+    "__init__.py": "af533df52381ed5ca9e22d9d869ffab47e2d82b938625463380273ffde555287",
+    "models.py": "08b3afd044fc5690bb6beacca8140de666abd4ff6fa1ca15b7dfe19f2dca8a69",
+    "client.py": "2ed33c9a0d39670dabfe02e2413235fc665fc8a372d213850cc01d6676718d51",
+    "operations.py": "13ca25463bbe3491eeffc6a5d9ce5086d65b5a52da5d5074cc692d60a6088d61",
+    "methods.json": "1eab7f38246e2c77d540aa8be75c9a20f670cc059c9da163df55dec805eb980b"
+  },
+  "limitations": "Annotation generation only; no runtime response validation and no live backend acceptance."
+}

@@ -5,7 +5,7 @@ build-backend = "flit_core.buildapi"
 [project]
 name = "bota-api-sdk"
 version = "0.1.0b0"
-description = "Experimental async Bota API client for the reviewed eleven-read cohort"
+description = "Beta async Bota API client: generated methods for the customer API"
 readme = "README.md"
 requires-python = ">=3.12,<3.16"
 license = "MIT"
