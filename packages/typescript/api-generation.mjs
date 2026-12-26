@@ -65,5 +65,6 @@ import type { ApiCall, ApiInput, ApiOptions, ApiResult } from '../api-contract.t
 export type ApiOperation =
 ${supported.map(entry => `  | '${entry.operationId}'`).join('\n')};
 ${classes}`;
-  return { client, groups: groups.get('').children.map(identifier) };
+  // The entry file re-exports these by name: `export type *` is newer than some analysis tools read.
+  return { client, groups: groups.get('').children.map(identifier), types: ['ApiOperation', ...[...groups.values()].map(type)] };
 }

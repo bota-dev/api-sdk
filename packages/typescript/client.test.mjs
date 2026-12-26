@@ -17,7 +17,7 @@ const input = JSON.parse(await readFile(new URL('./input.json', import.meta.url)
 const methods = JSON.parse(await readFile(new URL('./generated/client-methods.json', import.meta.url)));
 const mutations = JSON.parse(await readFile(new URL('./mutation-cohort.json', import.meta.url)));
 const supported = JSON.parse(await readFile(new URL('./generated/api-operations.json', import.meta.url))).operations;
-const api = { groups: renderApiClient(supported).groups, names: clientNames(supported) };
+const api = { ...renderApiClient(supported), names: clientNames(supported) };
 const key = 'synthetic_named_client_key';
 const jsonResponse = (body, options = {}) => new Response(JSON.stringify(body), { ...options,
   headers: { 'content-type': 'application/json', ...options.headers } });

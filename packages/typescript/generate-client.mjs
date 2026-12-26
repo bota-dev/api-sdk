@@ -24,7 +24,7 @@ const mutations = await verifyMutationProjection();
 const apiOperationBytes = await read('generated/api-operations.json');
 const supported = JSON.parse(apiOperationBytes).operations;
 const { client, entry, methods } = renderReadClient(input, cohort.paths, mutations.cohort.operations,
-  { groups: renderApiClient(supported).groups, names: clientNames(supported) });
+  { ...renderApiClient(supported), names: clientNames(supported) });
 assert.deepEqual(JSON.parse(operationBytes).map(operation => ({ operationId: operation.operationId, method: operation.method, path: operation.path })),
   methods.map(method => ({ operationId: method.operationId, method: method.httpMethod, path: method.path })), 'named_client_operation_index');
 const methodBytes = json(methods);
