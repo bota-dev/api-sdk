@@ -41,5 +41,18 @@ async function consumer() {
   await client.endUsers.get({ path: { id: 'eu_opaque' }, body: {} });
   // @ts-expect-error query keeps its numeric type
   await client.devices.list({ query: { limit: '1' } });
+  for await (const page of client.endUsers.listPages({ query: { limit: 50 } }, { maxPages: 3, maxRetries: 1 })) {
+    const rows: apiComponents['schemas']['EndUser'][] = page.data; const more: boolean = page.has_more; void rows; void more;
+  }
+  for await (const page of client.endUserErasures.listPages(undefined, { maxItems: 10, maxRetries: 0 })) void page.next_cursor;
+  for await (const page of client.endUsers.terms.listEventsPages({ path: { id: 'eu_opaque' } })) void page;
+  // @ts-expect-error a list outside the certified eleven cannot ask for a retry
+  client.endUserErasures.listPages(undefined, { maxRetries: 1 });
+  // @ts-expect-error a required path cannot be omitted
+  client.endUsers.terms.listEventsPages();
+  // @ts-expect-error only a list with a cursor has a paging method
+  client.integrations.listPages();
+  // @ts-expect-error a marker list continues by sequence, not by cursor
+  client.recordings.listMarkersPages({ path: { id: 'rec_opaque' } });
 }
 void consumer; void BotaMutationError;

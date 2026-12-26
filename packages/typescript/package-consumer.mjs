@@ -36,6 +36,15 @@ assert.equal((await grouped.recordings.highlights.list({ path: { id: 'rec/packed
 assert.equal((await grouped.endUsers.delete({ path: { id: 'eu_packed' } })).data, undefined);
 assert.deepEqual(groupedCalls.map(call => [call.init.method, call.url.pathname + call.url.search]),
   [['GET', '/v1/end-users?limit=1'], ['GET', '/v1/recordings/rec%2Fpacked/highlights'], ['DELETE', '/v1/end-users/eu_packed']]);
+const groupedPageCalls = [];
+const groupedPages = new BotaApiClient({ credentials: 'synthetic_packed_grouped_page', fetch: async url => {
+  groupedPageCalls.push(new URL(url).search);
+  return new Response(JSON.stringify(groupedPageCalls.length === 1 ? { data: [{ id: 'era_packed' }], has_more: true, next_cursor: 'next/page' }
+    : { data: [], has_more: false }), { headers: { 'content-type': 'application/json' } });
+} });
+let groupedPageItems = 0;
+for await (const page of groupedPages.endUserErasures.listPages({ query: { limit: 1 } }, { maxPages: 2 })) groupedPageItems += page.data.length;
+assert.equal(groupedPageItems, 1); assert.deepEqual(groupedPageCalls, ['?limit=1', '?limit=1&cursor=next%2Fpage']);
 await assert.rejects(grouped.endUsers.delete({ path: { id: 'eu_packed' } }, { maxRetries: 1 }), { name: 'BotaMutationError', requestOutcome: 'not_submitted' });
 await assert.rejects(lostWrite.devices.unbind({ path: { id: 'dev_packed' } }), { name: 'BotaMutationError', requestOutcome: 'unknown' });
 assert.equal(mutationLossCalls, 3);
@@ -119,4 +128,4 @@ assert.equal(pageCalls[1].searchParams.get('cursor'), 'opaque/+=cursor');
 for (const call of pageCalls) { assert.equal(call.searchParams.get('serial_number'), 'serial exact'); assert.equal(call.searchParams.get('limit'), '1'); }
 assert.equal(ambientCalls, 0);
 console.log(JSON.stringify({ node: process.version, imported: 'dist/index.js', nativeTypeScript: false, operationCalls: 11, namedOperationCalls: 11,
-  mutationOperationCalls: mutationCalls.length, mutationLossCalls, groupedOperationCalls: groupedCalls.length, deniedCalls, pageCalls: 2, ambientCalls, passed: true }));
+  mutationOperationCalls: mutationCalls.length, mutationLossCalls, groupedOperationCalls: groupedCalls.length, groupedPageCalls: groupedPageCalls.length, deniedCalls, pageCalls: 2, ambientCalls, passed: true }));

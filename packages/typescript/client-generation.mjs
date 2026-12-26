@@ -45,7 +45,7 @@ export class BotaApiClient {
 ${api.groups.length ? '  readonly #api: BotaApi;\n' : ''}
   constructor(options: PrototypeOptions) {
     this.#runtime = createReadPrototype(options);
-${api.groups.length ? '    this.#api = new BotaApi(this.#runtime.call);\n' : ''}  }
+${api.groups.length ? '    this.#api = new BotaApi(this.#runtime.call, this.#runtime.callPages);\n' : ''}  }
 ${api.groups.map(name => `
   get ${name}(): BotaApi['${name}'] { return this.#api.${name}; }
 `).join('')}${methods.map(m => `
@@ -72,7 +72,7 @@ ${replaced(m.operationId)}  ${m.operationId}(input: MutationInput<'${m.operation
 export * from './runtime.ts';
 export type { components, operations, paths } from './generated/schema.d.ts';
 ${mutations.length ? "export type { MutationOperation, MutationInput, MutationData, MutationResult, MutationRequestOptions } from './mutation-contract.ts';\nexport type { components as mutationComponents, operations as mutationOperations, paths as mutationPaths } from './generated/mutations-schema.d.ts';" : ''}
-${api.groups.length ? `export type { ${api.types.join(', ')} } from './generated/api-client.ts';\n` + "export type { ApiCall, ApiInput, ApiOptions, ApiResult } from './api-contract.ts';\nexport type { components as apiComponents, operations as apiOperations, paths as apiPaths } from './generated/api-schema.d.ts';" : ''}
+${api.groups.length ? `export type { ${api.types.join(', ')} } from './generated/api-client.ts';\n` + "export type { ApiCall, ApiInput, ApiOptions, ApiPage, ApiPageOptions, ApiPages, ApiResult } from './api-contract.ts';\nexport type { components as apiComponents, operations as apiOperations, paths as apiPaths } from './generated/api-schema.d.ts';" : ''}
 `.trimEnd() + '\n';
   return { client, entry, methods };
 }

@@ -6,11 +6,11 @@
     "commit": "f1bef992a1fc90143cc0137afcaa11c47ad7f416"
   },
   "lineageSha256": "48ab655ced7ec3fe167f1b225224e022ca916063dbbaeadcf23ad538cfb4180c",
-  "reason": "Add one call for the generated customer operations through the maintained HTTP attempt and retry loop, and grouped methods on the client; retain the original read and write inputs and both shared corpora.",
+  "reason": "Add one call for the generated customer operations through the maintained HTTP attempt and retry loop, grouped methods on the client, and paging for the lists that the description marks with a cursor; retain the original read and write inputs and both shared corpora.",
   "files": {
-    "runtime.ts": "f56909d08921ccd7ec7d70a1ecf49082c277dfed9e12a588783d10a23f40a005",
-    "index.ts": "f86a25b08f5a02683d989dd315e1b31e3ad4c67d12a6dfc1f37ee5dbaf1ce848",
-    "generated/client.ts": "9949c3c0e8a2f5b3cdd7abfa7f7866cd922edb2150d954a203665830d9f0252b",
-    "client-generation.mjs": "46059f300f9378551520d533416588f8d909cd1698d81c5b54868e056ff6bb24"
+    "runtime.ts": "3467313c847646ca15f38f921b0c667f0b7c61f513919a15b3550dbda8290a02",
+    "index.ts": "ee5e02d3654a7ed250f9bb4f0b6241795c20c7271e0c7a25995954b411e07467",
+    "generated/client.ts": "660f4fc30446df1a1f30dac82ea83c745471afc5d8a78c22fc5d4c1e7071429e",
+    "client-generation.mjs": "6acac2cfeb01a7958c512147a5247472294546a18c158099b505669e10e42bbc"
   }
 }

@@ -18,6 +18,10 @@ through an async-only client, and the same 124 grouped methods, such as
 `client.end_users.list()`. It has its own maintained asyncio/aiohttp runtime,
 generated models, shared contract cases and wheel/sdist qualification.
 
+In both packages the nine lists that the description marks with a cursor also
+have a paging method, such as `client.endUsers.listPages()` and
+`client.end_users.list_pages()`, which follows the cursor to the last page.
+
 **Stage: beta.** Names and behavior can change between versions. Both packages share
 one version and are released together. A version is public only when it is on the
 [releases page](https://github.com/bota-dev/api-sdk/releases); install that exact

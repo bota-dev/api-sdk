@@ -18,7 +18,7 @@ class BotaApiClient(GeneratedReadClient, BotaApi):
 
     def __init__(self, options: ClientOptions) -> None:
         GeneratedReadClient.__init__(self, options)
-        BotaApi.__init__(self, self.call)
+        BotaApi.__init__(self, self.call, self.call_pages)
 
     async def post_end_users(self, input: models.PostEndUsersInput,
                              options: MutationRequestOptions | UnsetType = UNSET) -> ReadResult[models.PostEndUsersResponse]:

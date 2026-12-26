@@ -52,6 +52,22 @@ schemas.
   with `requestOutcome` `not_submitted` or `unknown`.
 - Path and query values are checked against the pinned description before
   anything is sent. Body fields are checked by the API, not by the client.
+- A list that the description marks with a cursor also has a paging method,
+  such as `client.endUsers.listPages()`. It yields each page and follows the
+  cursor until the last one:
+
+  ```ts
+  for await (const page of client.endUsers.listPages({ query: { limit: 100 } })) {
+    for (const user of page.data) console.log(user.id);
+  }
+  ```
+
+  Nine lists have one: end users, their terms events, devices, recordings,
+  transcriptions, summaries, Ask sessions, Ask messages and end-user
+  erasures. Paging stops with a `pagination` error after 100 pages or 10000
+  items unless you set `maxPages` or `maxItems`, and when a cursor is missing
+  or repeats. Each page follows the retry rule of its list. Marker lists
+  continue by sequence number and have no paging method yet.
 - 11 customer operations have no method yet: the four Ask operations that
   stream an answer, the three that send or return a file (relay upload,
   encrypted chunk upload, highlight image), the three encrypted-upload

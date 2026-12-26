@@ -205,6 +205,80 @@ test('path and query values are checked against the pinned parameters before any
   assert.equal(calls.length, sent);
 });
 
+const drain = async iterable => { const seen = []; for await (const page of iterable) seen.push(page); return seen; };
+const pager = (client, operationId) => {
+  const parts = `${names[operationId]}Pages`.split('.');
+  const owner = parts.slice(0, -1).reduce((value, part) => value[part], client);
+  return owner[parts.at(-1)]?.bind(owner);
+};
+
+test('a list marked with a cursor pages by its mark, and no other operation has a paging method', async () => {
+  const paged = table.supported.filter(entry => entry.pagination?.style === 'cursor');
+  assert.equal(paged.length, 9);
+  const factory = createReadPrototype({ credentials: key, fetch: async () => assert.fail('unexpected transport') });
+  for (const entry of table.supported.filter(item => !paged.includes(item))) {
+    assert.equal(pager(new BotaApiClient({ credentials: key }), entry.operationId), undefined, entry.operationId);
+    await assert.rejects(drain(factory.callPages(entry.operationId, input(entry, false))), { name: 'ReadPrototypeError', kind: 'invalid_input' });
+  }
+  for (const name of ['postAskSessions', 'missing', 'constructor']) await assert.rejects(drain(factory.callPages(name)), { kind: 'invalid_input' });
+  for (const entry of paged) {
+    const mark = entry.pagination;
+    const answers = [{ [mark.items_field]: [1, 2], [mark.has_more_field]: true, [mark.next_cursor_field]: 'second page/?', extra: 'kept' },
+      { [mark.items_field]: [3], [mark.has_more_field]: true, [mark.next_cursor_field]: 'third' }, { [mark.items_field]: [], [mark.has_more_field]: false }];
+    const urls = [];
+    const client = new BotaApiClient({ credentials: key, fetch: async (url, init) => { urls.push(new URL(url)); assert.equal(init.method, 'GET');
+      return new Response(JSON.stringify(answers[urls.length - 1]), { headers: { 'content-type': 'application/json' } }); } });
+    const required = input(entry, false);
+    const start = { ...required, query: { ...required.query, [mark.limit_param]: 2 } };
+    assert.deepEqual(await drain(pager(client, entry.operationId)(start)), answers, entry.operationId);
+    assert.deepEqual(urls.map(url => url.searchParams.get(mark.cursor_param)), [null, 'second page/?', 'third']);
+    assert.ok(urls.every(url => url.searchParams.get(mark.limit_param) === '2' && url.pathname === urls[0].pathname));
+    assert.deepEqual(start.query, { ...required.query, [mark.limit_param]: 2 }, 'the caller input is left as given');
+    // The same retry rule as a single call: only a certified list repeats a failed page.
+    let sent = 0;
+    const failing = new BotaApiClient({ credentials: key, fetch: async () => (++sent === 1 ? unavailable()
+      : new Response(JSON.stringify(answers[2]), { headers: { 'content-type': 'application/json' } })) });
+    if (entry.retry) assert.deepEqual(await drain(pager(failing, entry.operationId)(required)), [answers[2]]);
+    else {
+      await assert.rejects(drain(pager(failing, entry.operationId)(required)), { name: 'ReadPrototypeError', kind: 'http', status: 503 });
+      await assert.rejects(drain(pager(failing, entry.operationId)(required, { maxRetries: 1 })), { kind: 'invalid_input' });
+    }
+    assert.equal(sent, entry.retry ? 2 : 1, entry.operationId);
+  }
+});
+
+test('paging stops with a pagination error at a bound or an unusable cursor', async () => {
+  const serving = (...answers) => { let index = 0; const calls = [];
+    const client = new BotaApiClient({ credentials: key, fetch: async url => { calls.push(new URL(url));
+      return new Response(JSON.stringify(answers[Math.min(index++, answers.length - 1)]), { headers: { 'content-type': 'application/json' } }); } });
+    return { client, calls }; };
+  const more = { data: [{ id: 'a' }, { id: 'b' }], has_more: true, next_cursor: 'next' };
+  for (const [answers, options, query, yielded, sent] of [
+    [[{ data: [], has_more: true }], undefined, undefined, 0, 1], [[{ data: [], has_more: true, next_cursor: '' }], undefined, undefined, 0, 1],
+    [[{ data: [], has_more: true, next_cursor: 7 }], undefined, undefined, 0, 1], [[{ data: {}, has_more: false }], undefined, undefined, 0, 1],
+    [[{ data: [], has_more: 'no' }], undefined, undefined, 0, 1], [[[]], undefined, undefined, 0, 1],
+    [[more], undefined, { cursor: 'next' }, 0, 1], [[more, more], undefined, undefined, 1, 2],
+    [[more], { maxPages: 1 }, undefined, 1, 1], [[more], { maxItems: 1 }, undefined, 0, 1], [[more], { maxItems: 2 }, undefined, 1, 1],
+  ]) {
+    for (const list of ['devices', 'endUserErasures']) {
+      const { client, calls } = serving(...answers);
+      let count = 0;
+      await assert.rejects(async () => { for await (const page of client[list].listPages(query && { query }, options)) { void page; count++; } },
+        { name: 'ReadPrototypeError', kind: 'pagination' }, JSON.stringify([answers, options, query]));
+      assert.equal(count, yielded); assert.equal(calls.length, sent);
+    }
+  }
+  const { client, calls } = serving({ data: [], has_more: false });
+  for (const attempt of [() => client.devices.listPages({ query: { limit: 0 } }), () => client.devices.listPages({ body: {} }),
+    () => client.devices.listPages(undefined, { maxPages: 0 }), () => client.devices.listPages(undefined, { maxItems: 1.5 }),
+    () => client.devices.listPages(undefined, { pageSize: 1 }), () => client.endUsers.terms.listEventsPages({})]) {
+    await assert.rejects(drain(attempt()), { name: 'ReadPrototypeError', kind: 'invalid_input' });
+  }
+  const cancelled = new AbortController(); cancelled.abort();
+  await assert.rejects(drain(client.endUserErasures.listPages(undefined, { signal: cancelled.signal })), { kind: 'aborted' });
+  assert.equal(calls.length, 0);
+});
+
 test('each first-beta name still works and sends what its grouped replacement sends', async () => {
   const calls = [];
   const client = new BotaApiClient({ credentials: key, fetch: async (url, init) => {
@@ -233,5 +307,7 @@ test('the renderer refuses names that are unsafe, reserved or taken', () => {
     const changed = structuredClone(table.supported); Object.assign(changed.find(item => item.operationId === 'getEndUsers'), change);
     assert.throws(() => renderApiClient(changed), JSON.stringify(change));
   }
+  const taken = structuredClone(table.supported); taken.find(item => item.operationId === 'getEndUsersById').name = 'list_pages';
+  assert.throws(() => renderApiClient(taken), /api_client_member_collision/);
   assert.ok(renderApiClient([entry], { getEndUsers: 'Ends a comment */ early.\nSecond line' }).client.includes('/** Ends a comment * / early. Second line. `GET /end-users` */'));
 });

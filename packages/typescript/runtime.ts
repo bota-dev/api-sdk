@@ -6,8 +6,8 @@ import { types as nodeTypes } from 'node:util';
 import { mutationOperation } from './mutation-contract.ts';
 import type { MutationOperation, MutationInput, MutationResult, MutationRequestOptions } from './mutation-contract.ts';
 import api from './generated/api-operations.json' with { type: 'json' };
-import type { ApiOperation } from './generated/api-client.ts';
-import type { ApiInput, ApiOptions, ApiResult } from './api-contract.ts';
+import type { ApiOperation, ApiPageOperation } from './generated/api-client.ts';
+import type { ApiInput, ApiOptions, ApiPage, ApiPageOptions, ApiResult } from './api-contract.ts';
 
 /** Private Node-only prototype. Generated types are assertions, not response validation. */
 export type ReadOperation = keyof operations;
@@ -427,6 +427,7 @@ type ApiDefinition = {
   operationId: string; method: string; path: string; body: string; retry: boolean;
   parameters: readonly { in: string; name: string; required: boolean; schema: ParameterSchema }[];
   success: Readonly<Record<string, string>>;
+  pagination?: { style: string; cursor_param?: string; next_cursor_field?: string; has_more_field?: string; items_field: string };
 };
 // The generated table of the pinned customer description. An operation outside it has no route.
 const apiDefinitions = new Map<string, ApiDefinition>(api.operations.map(entry => [entry.operationId, entry]));
@@ -717,5 +718,52 @@ export function createReadPrototype(options: PrototypeOptions) {
       }
     } finally { active.close(); active.signal.removeEventListener('abort', forget); secrets.clear(); }
   }
-  return Object.freeze({ read, pages, mutate, call });
+  /** Every page of a list whose pinned description marks a cursor, under the retry rule of `call`.
+   * It stops after the last page, and fails with `pagination` at a bound or an unusable cursor. */
+  async function* callPages<O extends ApiPageOperation>(operation: O, input?: ApiInput<O>, pageOptions?: ApiPageOptions<O>): AsyncGenerator<ApiPage<O>, void, unknown> {
+    const definition = apiDefinitions.get(operation);
+    const mark = definition?.pagination;
+    if (!definition || definition.method !== 'GET' || mark?.style !== 'cursor' || !mark.cursor_param || !mark.next_cursor_field || !mark.has_more_field) fail('invalid_input');
+    const { cursor_param: cursor, next_cursor_field: nextField, has_more_field: moreField, items_field: itemsField } = mark;
+    const checked = pageOptions === undefined ? {} : mutationProperties(pageOptions);
+    if (checked.signal !== undefined && nodeTypes.isProxy(checked.signal)) fail('invalid_input');
+    checkedOptions(checked, true);
+    const retried = definition.retry && retryOperations.has(operation);
+    if (!retried && checked.maxRetries !== undefined && checked.maxRetries !== 0) fail('invalid_input');
+    const count = retried ? retryCount(checked.maxRetries, retries) : 0;
+    const supplied = input === undefined ? {} : mutationProperties(input);
+    const query = supplied.query === undefined ? {} : mutationProperties(supplied.query);
+    apiTarget(root, definition, { ...supplied, query });
+    const maxPages = boundedInteger(checked.maxPages, 100, 10000);
+    const maxItems = boundedInteger(checked.maxItems, 10000, 1000000);
+    const active = scope((checked as PageOptions).signal, boundedInteger(checked.timeoutMs, timeout, 120000));
+    const seen = new Set<unknown>();
+    if (query[cursor] !== undefined) seen.add(query[cursor]);
+    let items = 0;
+    const secrets = new Set<string>();
+    const forget = () => secrets.clear();
+    active.signal.addEventListener('abort', forget, { once: true });
+    try {
+      for (let page = 0; page < maxPages; page++) {
+        aborted(active.signal);
+        const { url } = apiTarget(root, definition, { ...supplied, query });
+        const result = await retrying(operation, url, { signal: active.signal }, count, secrets,
+          { method: 'GET', success: definition.success, submit() {} });
+        const data = result.data;
+        if (!record(data) || !Array.isArray(data[itemsField]) || typeof data[moreField] !== 'boolean') fail('pagination');
+        items += data[itemsField].length;
+        if (items > maxItems) fail('pagination');
+        const next = data[nextField];
+        if (data[moreField]) {
+          if (typeof next !== 'string' || !next || seen.has(next)) fail('pagination');
+          seen.add(next);
+        }
+        yield data as ApiPage<O>;
+        if (!data[moreField]) return;
+        if (page + 1 === maxPages || items >= maxItems) fail('pagination');
+        query[cursor] = next;
+      }
+    } finally { active.close(); active.signal.removeEventListener('abort', forget); secrets.clear(); }
+  }
+  return Object.freeze({ read, pages, mutate, call, callPages });
 }

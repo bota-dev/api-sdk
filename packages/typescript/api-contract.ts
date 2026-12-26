@@ -1,5 +1,5 @@
 import type { operations } from './generated/api-schema.d.ts';
-import type { ApiOperation } from './generated/api-client.ts';
+import type { ApiOperation, ApiPageOperation } from './generated/api-client.ts';
 import type { ReadOperation, RequestOptions } from './runtime.ts';
 import type { MutationRequestOptions } from './mutation-contract.ts';
 
@@ -19,4 +19,9 @@ export type ApiResult<O extends ApiOperation> = { [S in SuccessStatus<O>]: {
 } }[SuccessStatus<O>];
 /** Only the eleven certified reads may be retried. Every other operation gets one attempt. */
 export type ApiOptions<O extends ApiOperation> = O extends ReadOperation ? RequestOptions : MutationRequestOptions;
+/** One page of a list: the body of its answer. */
+export type ApiPage<O extends ApiPageOperation> = Extract<ApiResult<O>, { status: 200 }>['data'];
+/** Paging stops with a `pagination` error at either bound: 100 pages and 10000 items unless set. */
+export type ApiPageOptions<O extends ApiPageOperation> = ApiOptions<O> & { maxPages?: number; maxItems?: number };
+export type ApiPages = <O extends ApiPageOperation>(operation: O, input?: ApiInput<O>, options?: ApiPageOptions<O>) => AsyncGenerator<ApiPage<O>, void, unknown>;
 export type ApiCall = <O extends ApiOperation>(operation: O, input?: ApiInput<O>, options?: ApiOptions<O>) => Promise<ApiResult<O>>;

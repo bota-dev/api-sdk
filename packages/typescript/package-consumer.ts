@@ -48,6 +48,9 @@ async function consumer() {
   const removedStatus: 204 = removed.status; void removedStatus;
   // @ts-expect-error a grouped write cannot ask for a retry
   await named.endUsers.delete({ path: { id: 'eu_packed' } }, { maxRetries: 1 });
+  for await (const page of named.endUsers.listPages({ query: { limit: 20 } }, { maxPages: 2 })) { const pageRows: apiComponents['schemas']['EndUser'][] = page.data; void pageRows; }
+  // @ts-expect-error only a list with a cursor has a paging method
+  named.integrations.listPages();
   // @ts-expect-error a streamed operation has no generated method
   await named.ask.messages.send({ path: { id: 'ask_opaque' }, body: {} });
   const result = await client.read('getRecordingsById', { path: { id: 'rec_opaque' } });

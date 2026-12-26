@@ -14,6 +14,8 @@ only when it is on the repository's releases page.
   `get_end_users` and `post_end_users` in Python, still work and are deprecated. Each one has a grouped method
   that replaces it.
 - Python: models for the grouped methods are in `bota_api_sdk.api_models`.
+- Automatic paging for the nine lists that the API description marks with a cursor: `client.endUsers.listPages()`
+  in TypeScript and `client.end_users.list_pages()` in Python yield each page until the last one.
 - Only the eleven reads of the first beta are retried. Every other operation, including the new reads, is sent
   once. A write that was sent and then failed still reports an unknown result.
 
