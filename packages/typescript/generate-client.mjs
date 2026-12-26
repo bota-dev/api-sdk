@@ -4,6 +4,7 @@ import { gunzipSync } from 'node:zlib';
 import { cohort, digest, json, project } from './project.mjs';
 import { renderReadClient } from './client-generation.mjs';
 import { verifyMutationProjection } from './mutation-project.mjs';
+import { clientNames, renderApiClient } from './api-generation.mjs';
 
 const check = process.argv.includes('--check');
 const read = file => readFile(new URL(`./${file}`, import.meta.url));
@@ -19,7 +20,11 @@ assert.equal(schemaProvenance.schemaSha256, digest(schemaBytes), 'named_client_s
 assert.equal(schemaProvenance.projectionSha256, digest(inputBytes), 'named_client_schema_projection');
 assert.deepEqual(schemaProvenance.source, cohort.source, 'named_client_schema_source');
 const mutations = await verifyMutationProjection();
-const { client, entry, methods } = renderReadClient(input, cohort.paths, mutations.cohort.operations);
+// generate-api.mjs writes and verifies the grouped methods; run it first.
+const apiOperationBytes = await read('generated/api-operations.json');
+const supported = JSON.parse(apiOperationBytes).operations;
+const { client, entry, methods } = renderReadClient(input, cohort.paths, mutations.cohort.operations,
+  { groups: renderApiClient(supported).groups, names: clientNames(supported) });
 assert.deepEqual(JSON.parse(operationBytes).map(operation => ({ operationId: operation.operationId, method: operation.method, path: operation.path })),
   methods.map(method => ({ operationId: method.operationId, method: method.httpMethod, path: method.path })), 'named_client_operation_index');
 const methodBytes = json(methods);
@@ -35,6 +40,8 @@ const provenance = {
   mutationSchemaSha256: digest(await read('generated/mutations-schema.d.ts')),
   mutationSchemaProvenanceSha256: digest(await read('generated/mutations-provenance.json')),
   mutationOperationCount: mutations.cohort.operations.length,
+  apiOperationsSha256: digest(apiOperationBytes), apiOperationCount: supported.length,
+  apiRendererScriptSha256: digest(await read('api-generation.mjs')),
 };
 for (const [name, content] of [['generated/client.ts', client], ['index.ts', entry],
   ['generated/client-methods.json', methodBytes], ['generated/client-provenance.json', json(provenance)]]) {

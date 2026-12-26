@@ -8,7 +8,9 @@ communicate with physical Bota devices are the separate Bota App SDK family.
 The TypeScript package identity is `@bota.dev/api-sdk`. Its initial scope is
 the eleven reviewed GET operations for credential identity and reading end
 users, devices, recordings, transcriptions, and summaries, plus the separately
-certified ordinary end-user creation/update cohort. It is Node-only.
+certified ordinary end-user creation/update cohort. It now also generates
+grouped methods, such as `client.endUsers.list()`, for 124 of the 135 customer
+operations in the pinned description; the Python package follows. It is Node-only.
 Repository qualification does not establish a deployed-service acceptance result.
 
 The Python candidate, `bota-api-sdk`, implements the same eleven reads and two writes

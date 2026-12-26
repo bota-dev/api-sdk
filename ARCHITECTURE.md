@@ -23,7 +23,7 @@ not by themselves validate arbitrary server response bodies.
 
 | Package | Registry identity | Scope |
 | --- | --- | --- |
-| `packages/typescript/` | npm `@bota.dev/api-sdk` | Node-only eleven reads and ordinary end-user creation/update |
+| `packages/typescript/` | npm `@bota.dev/api-sdk` | Node-only grouped methods for 124 customer operations, plus the first beta's eleven reads and two end-user writes under their old names |
 | `packages/python/` | PyPI `bota-api-sdk` | Async eleven reads and the same two writes; independent qualification |
 
 The root npm workspace is private. It owns the dependency lock, governance and
@@ -54,8 +54,19 @@ credentials within the request budget; the SDK has no browser login, CLI-store
 access or authority to issue credentials. Origin binding and redirect refusal
 keep credentials on the configured API destination.
 
+`contract/operations.json` is the one table of what the clients generate from
+the pinned customer description: 124 operations with their method, path,
+parameters, body and success answers, and 11 left out with a reason (a
+streamed answer, a body that is not JSON, a request header, or no success
+answer). The TypeScript generator renders grouped methods from that table and
+the runtime sends them through one general call over the same HTTP attempt.
+A new operation gets a method only when the table can describe it; it never
+gets retries by being a GET.
+
 Only the eleven reviewed GET operations are eligible for automatic retry.
-Retries share a bounded total deadline with cancellation and server wait
+Every other generated operation, read or write, makes one attempt, and a
+generated write reports the same `not_submitted` or `unknown` outcome as the
+end-user writes below. Retries share a bounded total deadline with cancellation and server wait
 handling. Each attempt repeats current backend admission and may consume rate
 capacity and request accounting. Retried reads and pages can observe changed
 state; they do not provide a snapshot or a deduplication guarantee.
@@ -83,7 +94,8 @@ New write schemas have a separate pinned public source and projection rather
 than rewriting that historical input. Generated provenance binds both. The
 immutable private-import lineage records the original migration; an explicit
 post-migration evolution record identifies the four changed runtime/client
-files. Read fixtures remain regression evidence, not proof of unchanged
+files; it was renewed when the general call for the generated customer
+operations was added. Read fixtures remain regression evidence, not proof of unchanged
 runtime source after adding writes.
 
 ## Qualification and delivery

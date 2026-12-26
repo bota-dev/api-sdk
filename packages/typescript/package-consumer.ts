@@ -1,4 +1,4 @@
-import { BotaApiClient, createReadPrototype, ReadPrototypeError, type ReadData, type ReadResult, type components } from '@bota.dev/api-sdk';
+import { BotaApiClient, createReadPrototype, ReadPrototypeError, type ReadData, type ReadResult, type components, type ApiInput, type apiComponents } from '@bota.dev/api-sdk';
 
 const client = createReadPrototype({ credentials: async ({ signal, baseUrl }) => {
   const apiRoot: string = baseUrl;
@@ -40,6 +40,16 @@ async function consumer() {
   await named.createRecording();
   // @ts-expect-error explicit constructor options remain required
   new BotaApiClient();
+  const groupedList = await named.endUsers.list({ query: { limit: 20 } }, { maxRetries: 1 });
+  const groupedRows: apiComponents['schemas']['EndUser'][] = groupedList.data.data; void groupedRows;
+  const groupedInput: ApiInput<'getRecordingsByIdHighlights'> = { path: { id: 'rec_opaque' } };
+  await named.recordings.highlights.list(groupedInput);
+  const removed = await named.endUsers.delete({ path: { id: 'eu_packed' } });
+  const removedStatus: 204 = removed.status; void removedStatus;
+  // @ts-expect-error a grouped write cannot ask for a retry
+  await named.endUsers.delete({ path: { id: 'eu_packed' } }, { maxRetries: 1 });
+  // @ts-expect-error a streamed operation has no generated method
+  await named.ask.messages.send({ path: { id: 'ask_opaque' }, body: {} });
   const result = await client.read('getRecordingsById', { path: { id: 'rec_opaque' } });
   if (result.status === 200) {
     const audio: string | null = result.data.audio_url;
