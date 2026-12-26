@@ -1,6 +1,7 @@
 import { workspaceHashes } from './workspace.mjs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { cohort, digest, json } from './project.mjs';
+import api from './generated/api-operations.json' with { type: 'json' };
 
 const files = ['runtime.ts', 'runtime.test.mjs', 'retry.test.mjs', 'runtime-consumer.ts', 'runtime-provenance.mjs',
   'index.ts', 'generated/client.ts', 'generated/client-methods.json', 'generated/client-provenance.json',
@@ -13,7 +14,9 @@ const files = ['runtime.ts', 'runtime.test.mjs', 'retry.test.mjs', 'runtime-cons
   'mutation-contract.ts', 'mutation-consumer.ts', 'mutation-runtime.test.mjs', 'mutation-generation.test.mjs', 'mutation-project.mjs', 'generate-mutations.mjs',
   'mutation-cohort.json', 'mutation-input.json', 'mutation-source-openapi.json.gz', 'generated/mutations-schema.d.ts',
   'generated/mutations-provenance.json', 'mutations/corpus.json', 'mutations/policy.json', 'mutations/validate.mjs',
-  'mutations/runner.test.mjs', 'mutations/provenance.mjs', 'mutations/provenance.json'];
+  'mutations/runner.test.mjs', 'mutations/provenance.mjs', 'mutations/provenance.json',
+  'api-contract.ts', 'api-consumer.ts', 'api-generation.mjs', 'generate-api.mjs', 'api.test.mjs',
+  'generated/api-client.ts', 'generated/api-schema.d.ts', 'generated/api-operations.json', 'generated/api-provenance.json'];
 const hashes = {};
 for (const file of files) hashes[file] = digest(await readFile(new URL(`./${file}`, import.meta.url)));
 const provenance = json({
@@ -22,6 +25,7 @@ const provenance = json({
   source: cohort.source,
   operationCount: 11,
   mutationOperationCount: 2,
+  apiOperationCount: api.operations.length,
   typescript: cohort.typescript,
   supportedNode: ['22.23.2', '24.19.0'],
   files: hashes,

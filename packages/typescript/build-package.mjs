@@ -12,6 +12,7 @@ assertManifest(manifest);
 run(process.execPath, ['migration-provenance.mjs', '--check'], root);
 run(process.execPath, ['generate.mjs', '--check'], root);
 run(process.execPath, ['generate-mutations.mjs', '--check'], root);
+run(process.execPath, ['generate-api.mjs', '--check'], root);
 run(process.execPath, ['generate-client.mjs', '--check'], root);
 run(process.execPath, ['conformance/provenance.mjs', '--check'], root);
 run(process.execPath, ['mutations/provenance.mjs', '--check'], root);

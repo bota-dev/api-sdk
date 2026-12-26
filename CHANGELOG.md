@@ -6,6 +6,14 @@ only when it is on the repository's releases page.
 
 ## Unreleased
 
+- TypeScript: methods for 124 of the 135 customer operations of the API, grouped by resource, such as
+  `client.endUsers.list()`, `client.devices.commands.create()` and `client.recordings.highlights.list()`.
+  Operations that stream an answer, send or return a file, or need a request header are not included yet.
+- TypeScript: the thirteen method names of the first beta, such as `getEndUsers` and `postEndUsers`, still work
+  and are marked deprecated. Each one names the grouped method that replaces it.
+- Only the eleven reads of the first beta are retried. Every other operation, including the new reads, is sent
+  once. A write that was sent and then failed still reports an unknown result.
+
 ## 0.1.0-beta.0 (2026-12-26)
 
 First beta. Names and behavior can still change between beta versions, so install an exact version.

@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { inspect } from 'node:util';
 import test from 'node:test';
 import { renderReadClient } from './client-generation.mjs';
+import { clientNames, renderApiClient } from './api-generation.mjs';
 import { cohort, digest, json } from './project.mjs';
 
 const originalFetch = globalThis.fetch;
@@ -15,6 +16,8 @@ const { BotaApiClient } = entry;
 const input = JSON.parse(await readFile(new URL('./input.json', import.meta.url)));
 const methods = JSON.parse(await readFile(new URL('./generated/client-methods.json', import.meta.url)));
 const mutations = JSON.parse(await readFile(new URL('./mutation-cohort.json', import.meta.url)));
+const supported = JSON.parse(await readFile(new URL('./generated/api-operations.json', import.meta.url))).operations;
+const api = { ...renderApiClient(supported), names: clientNames(supported) };
 const key = 'synthetic_named_client_key';
 const jsonResponse = (body, options = {}) => new Response(JSON.stringify(body), { ...options,
   headers: { 'content-type': 'application/json', ...options.headers } });
@@ -29,7 +32,7 @@ test('root adds BotaApiClient while preserving every factory/runtime export with
   assert.deepEqual(Object.keys(client), []);
   assert.equal(JSON.stringify(client), '{}');
   assert.ok(!inspect(client).includes(key));
-  assert.deepEqual(Object.getOwnPropertyNames(BotaApiClient.prototype).sort(), ['constructor', 'pages', 'mutate', ...methods.map(m => m.method), ...mutations.operations.map(m => m.operationId)].sort());
+  assert.deepEqual(Object.getOwnPropertyNames(BotaApiClient.prototype).sort(), ['constructor', 'pages', 'mutate', ...methods.map(m => m.method), ...mutations.operations.map(m => m.operationId), ...api.groups].sort());
 });
 
 test('all eleven generated methods delegate their exact operation, inputs, response fields and headers', async () => {
@@ -113,7 +116,7 @@ test('generator derives required inputs from contract parameters and refuses ide
 });
 
 test('named-client generation and separate provenance bind exact source, schema, renderer, entry and method inventory', async () => {
-  const rendered = renderReadClient(input, cohort.paths, mutations.operations);
+  const rendered = renderReadClient(input, cohort.paths, mutations.operations, api);
   const read = name => readFile(new URL(`./${name}`, import.meta.url));
   assert.equal((await read('generated/client.ts')).toString(), rendered.client);
   assert.equal((await read('index.ts')).toString(), rendered.entry);
@@ -127,6 +130,9 @@ test('named-client generation and separate provenance bind exact source, schema,
     clientSourceSha256: 'generated/client.ts', entrySourceSha256: 'index.ts' })) assert.equal(provenance[property], digest(await read(file)), property);
   assert.equal(provenance.methodsSha256, digest(json(methods)));
   assert.equal(provenance.mutationOperationCount, 2);
+  assert.equal(provenance.apiOperationCount, 124);
+  assert.equal(provenance.apiOperationsSha256, digest(await read('generated/api-operations.json')));
+  assert.equal(provenance.apiRendererScriptSha256, digest(await read('api-generation.mjs')));
   assert.deepEqual(provenance.mutationSource, mutations.source);
   for (const [property, file] of Object.entries({ mutationProjectionSha256: 'mutation-input.json',
     mutationSchemaSha256: 'generated/mutations-schema.d.ts', mutationSchemaProvenanceSha256: 'generated/mutations-provenance.json' }))
@@ -149,4 +155,8 @@ test('generated write methods use the existing client runtime and preserve singl
     const wrong = structuredClone(mutations.operations); Object.assign(wrong[0], change);
     assert.throws(() => renderReadClient(input, cohort.paths, wrong), /named_client_mutation_cohort/);
   }
+  for (const groups of [['pages'], ['getDevices'], ['postEndUsers'], ['constructor'], ['bad-name'], ['auth', 'auth']]) {
+    assert.throws(() => renderReadClient(input, cohort.paths, mutations.operations, { ...api, groups }), /named_client_group_collision/);
+  }
+  assert.throws(() => renderReadClient(input, cohort.paths, mutations.operations, { ...api, names: {} }), /named_client_replacement/);
 });

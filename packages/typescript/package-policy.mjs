@@ -10,8 +10,11 @@ export const emittedFiles = ['cohort.json', 'generated/operations.json', 'genera
   'generated/runtime-provenance.json', 'generated/schema.d.ts', 'generated/client.js', 'generated/client.d.ts',
   'generated/client-methods.json', 'generated/client-provenance.json', 'input.json', 'runtime.d.ts', 'runtime.js', 'index.js', 'index.d.ts',
   'mutation-contract.js', 'mutation-contract.d.ts', 'mutation-cohort.json', 'mutation-input.json',
-  'generated/mutations-schema.d.ts', 'generated/mutations-provenance.json'];
-export const compiledFiles = ['runtime.js', 'runtime.d.ts', 'index.js', 'index.d.ts', 'generated/client.js', 'generated/client.d.ts', 'mutation-contract.js', 'mutation-contract.d.ts'];
+  'generated/mutations-schema.d.ts', 'generated/mutations-provenance.json',
+  'api-contract.js', 'api-contract.d.ts', 'generated/api-client.js', 'generated/api-client.d.ts',
+  'generated/api-schema.d.ts', 'generated/api-operations.json', 'generated/api-provenance.json'];
+export const compiledFiles = ['runtime.js', 'runtime.d.ts', 'index.js', 'index.d.ts', 'generated/client.js', 'generated/client.d.ts', 'mutation-contract.js', 'mutation-contract.d.ts',
+  'api-contract.js', 'api-contract.d.ts', 'generated/api-client.js', 'generated/api-client.d.ts'];
 export const packedFiles = ['LICENSE', 'README.md', 'package.json', 'dist/package-provenance.json', ...emittedFiles.map(name => `dist/${name}`)].sort();
 export const buildInputs = ['runtime.ts', 'index.ts', 'generated/client.ts', 'generated/client-methods.json', 'generated/client-provenance.json',
   'generate-client.mjs', 'client-generation.mjs', 'client.test.mjs', 'client-consumer.ts', 'package.json', 'workspace.mjs', 'workspace.test.mjs', 'lineage.json', 'migration-provenance.mjs', 'generated/migration-provenance.json', 'LICENSE', 'README.md',
@@ -26,7 +29,9 @@ export const buildInputs = ['runtime.ts', 'index.ts', 'generated/client.ts', 'ge
   'mutation-cohort.json', 'mutation-input.json', 'mutation-source-openapi.json.gz',
   'generated/mutations-schema.d.ts', 'generated/mutations-provenance.json',
   'mutations/corpus.json', 'mutations/policy.json', 'mutations/validate.mjs', 'mutations/runner.test.mjs',
-  'mutations/provenance.mjs', 'mutations/provenance.json'];
+  'mutations/provenance.mjs', 'mutations/provenance.json',
+  'api-contract.ts', 'api-consumer.ts', 'api-generation.mjs', 'generate-api.mjs', 'api.test.mjs',
+  'generated/api-client.ts', 'generated/api-schema.d.ts', 'generated/api-operations.json', 'generated/api-provenance.json'];
 export const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 export const json = value => `${JSON.stringify(value, null, 2)}\n`;
 export function childEnvironment() {

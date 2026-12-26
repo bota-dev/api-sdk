@@ -1,0 +1,3549 @@
+{
+  "version": 1,
+  "descriptionSha256": "39560ee7bddafae29dd24fcd4ca25dc882aa67c7ad31df63297306de8490cc21",
+  "supported": [
+    {
+      "operationId": "getAuthIdentity",
+      "group": "auth",
+      "name": "get_identity",
+      "method": "GET",
+      "path": "/auth/identity",
+      "parameters": [],
+      "body": "none",
+      "success": {
+        "200": "json"
+      },
+      "retry": true
+    },
+    {
+      "operationId": "getConfigSchema",
+      "group": "config",
+      "name": "list_section_definitions",
+      "method": "GET",
+      "path": "/config/schema",
+      "parameters": [],
+      "body": "none",
+      "success": {
+        "200": "json"
+      },
+      "retry": false,
+      "pagination": {
+        "style": "none",
+        "items_field": "data"
+      }
+    },
+    {
+      "operationId": "getConfigSchemaBySection",
+      "group": "config",
+      "name": "get_section_definition",
+      "method": "GET",
+      "path": "/config/schema/{section}",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "section",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "getConfigProcessing",
+      "group": "config",
+      "name": "get_processing",
+      "method": "GET",
+      "path": "/config/processing",
+      "parameters": [],
+      "body": "none",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "putConfigProcessing",
+      "group": "config",
+      "name": "set_processing",
+      "method": "PUT",
+      "path": "/config/processing",
+      "parameters": [],
+      "body": "optional",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "deleteConfigProcessing",
+      "group": "config",
+      "name": "delete_processing",
+      "method": "DELETE",
+      "path": "/config/processing",
+      "parameters": [],
+      "body": "none",
+      "success": {
+        "204": "empty"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "getConfig",
+      "group": "config",
+      "name": "get",
+      "method": "GET",
+      "path": "/config",
+      "parameters": [],
+      "body": "none",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "putConfig",
+      "group": "config",
+      "name": "set",
+      "method": "PUT",
+      "path": "/config",
+      "parameters": [],
+      "body": "required",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "getConfigBySection",
+      "group": "config",
+      "name": "get_section",
+      "method": "GET",
+      "path": "/config/{section}",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "section",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "putConfigBySection",
+      "group": "config",
+      "name": "set_section",
+      "method": "PUT",
+      "path": "/config/{section}",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "section",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "required",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "deleteConfigBySection",
+      "group": "config",
+      "name": "delete_section",
+      "method": "DELETE",
+      "path": "/config/{section}",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "section",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "204": "empty"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "getEndUsersByIdConfig",
+      "group": "end_users.config",
+      "name": "get",
+      "method": "GET",
+      "path": "/end-users/{id}/config",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "putEndUsersByIdConfig",
+      "group": "end_users.config",
+      "name": "set",
+      "method": "PUT",
+      "path": "/end-users/{id}/config",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "required",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "getEndUsersByIdConfigBySection",
+      "group": "end_users.config",
+      "name": "get_section",
+      "method": "GET",
+      "path": "/end-users/{id}/config/{section}",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "in": "path",
+          "name": "section",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "putEndUsersByIdConfigBySection",
+      "group": "end_users.config",
+      "name": "set_section",
+      "method": "PUT",
+      "path": "/end-users/{id}/config/{section}",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "in": "path",
+          "name": "section",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "required",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "deleteEndUsersByIdConfigBySection",
+      "group": "end_users.config",
+      "name": "delete_section",
+      "method": "DELETE",
+      "path": "/end-users/{id}/config/{section}",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "in": "path",
+          "name": "section",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "204": "empty"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "getEndUsersByIdTerms",
+      "group": "end_users.terms",
+      "name": "get",
+      "method": "GET",
+      "path": "/end-users/{id}/terms",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "postEndUsersByIdTermsNotices",
+      "group": "end_users.terms",
+      "name": "record_notice",
+      "method": "POST",
+      "path": "/end-users/{id}/terms/notices",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "optional",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "postEndUsersByIdTermsAcceptances",
+      "group": "end_users.terms",
+      "name": "record_acceptance",
+      "method": "POST",
+      "path": "/end-users/{id}/terms/acceptances",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "optional",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "getEndUsersByIdTermsEvents",
+      "group": "end_users.terms",
+      "name": "list_events",
+      "method": "GET",
+      "path": "/end-users/{id}/terms/events",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "limit",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        {
+          "in": "query",
+          "name": "cursor",
+          "required": false,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "200": "json"
+      },
+      "retry": false,
+      "pagination": {
+        "style": "cursor",
+        "cursor_param": "cursor",
+        "next_cursor_field": "next_cursor",
+        "has_more_field": "has_more",
+        "items_field": "data",
+        "limit_param": "limit"
+      }
+    },
+    {
+      "operationId": "getEndUsersByIdTermsDocumentsByVersion",
+      "group": "end_users.terms",
+      "name": "get_document",
+      "method": "GET",
+      "path": "/end-users/{id}/terms/documents/{version}",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "in": "path",
+          "name": "version",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "getEndUsers",
+      "group": "end_users",
+      "name": "list",
+      "method": "GET",
+      "path": "/end-users",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "limit",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        {
+          "in": "query",
+          "name": "cursor",
+          "required": false,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "external_id",
+          "required": false,
+          "schema": {
+            "allOf": [
+              {
+                "type": "string",
+                "maxLength": 255
+              },
+              {
+                "type": "string",
+                "pattern": "^[^\\0]*$"
+              }
+            ]
+          }
+        },
+        {
+          "in": "query",
+          "name": "email",
+          "required": false,
+          "schema": {
+            "allOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      ""
+                    ]
+                  },
+                  {
+                    "type": "string",
+                    "maxLength": 255
+                  }
+                ]
+              },
+              {
+                "type": "string",
+                "pattern": "^[^\\0]*$"
+              }
+            ]
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "200": "json"
+      },
+      "retry": true,
+      "pagination": {
+        "style": "cursor",
+        "cursor_param": "cursor",
+        "next_cursor_field": "next_cursor",
+        "has_more_field": "has_more",
+        "items_field": "data",
+        "limit_param": "limit"
+      }
+    },
+    {
+      "operationId": "postEndUsers",
+      "group": "end_users",
+      "name": "create",
+      "method": "POST",
+      "path": "/end-users",
+      "parameters": [],
+      "body": "required",
+      "success": {
+        "201": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "getEndUsersById",
+      "group": "end_users",
+      "name": "get",
+      "method": "GET",
+      "path": "/end-users/{id}",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "200": "json"
+      },
+      "retry": true
+    },
+    {
+      "operationId": "deleteEndUsersById",
+      "group": "end_users",
+      "name": "delete",
+      "method": "DELETE",
+      "path": "/end-users/{id}",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "204": "empty"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "patchEndUsersById",
+      "group": "end_users",
+      "name": "update",
+      "method": "PATCH",
+      "path": "/end-users/{id}",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "required",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "getDevicesByIdConfig",
+      "group": "devices.config",
+      "name": "get",
+      "method": "GET",
+      "path": "/devices/{id}/config",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "putDevicesByIdConfig",
+      "group": "devices.config",
+      "name": "set",
+      "method": "PUT",
+      "path": "/devices/{id}/config",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "required",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "getDevicesByIdConfigBySection",
+      "group": "devices.config",
+      "name": "get_section",
+      "method": "GET",
+      "path": "/devices/{id}/config/{section}",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "in": "path",
+          "name": "section",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "putDevicesByIdConfigBySection",
+      "group": "devices.config",
+      "name": "set_section",
+      "method": "PUT",
+      "path": "/devices/{id}/config/{section}",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "in": "path",
+          "name": "section",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "required",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "deleteDevicesByIdConfigBySection",
+      "group": "devices.config",
+      "name": "delete_section",
+      "method": "DELETE",
+      "path": "/devices/{id}/config/{section}",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "in": "path",
+          "name": "section",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "204": "empty"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "getDevices",
+      "group": "devices",
+      "name": "list",
+      "method": "GET",
+      "path": "/devices",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "limit",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        {
+          "in": "query",
+          "name": "cursor",
+          "required": false,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "end_user_id",
+          "required": false,
+          "schema": {
+            "allOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "string",
+                "pattern": "^[^\\0]*$"
+              }
+            ]
+          }
+        },
+        {
+          "in": "query",
+          "name": "serial_number",
+          "required": false,
+          "schema": {
+            "allOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              {
+                "type": "string",
+                "pattern": "^[^\\0]*$"
+              }
+            ]
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "200": "json"
+      },
+      "retry": true,
+      "pagination": {
+        "style": "cursor",
+        "cursor_param": "cursor",
+        "next_cursor_field": "next_cursor",
+        "has_more_field": "has_more",
+        "items_field": "data",
+        "limit_param": "limit"
+      }
+    },
+    {
+      "operationId": "postDevices",
+      "group": "devices",
+      "name": "create",
+      "method": "POST",
+      "path": "/devices",
+      "parameters": [],
+      "body": "optional",
+      "success": {
+        "201": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "getDevicesById",
+      "group": "devices",
+      "name": "get",
+      "method": "GET",
+      "path": "/devices/{id}",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "200": "json"
+      },
+      "retry": true
+    },
+    {
+      "operationId": "deleteDevicesById",
+      "group": "devices",
+      "name": "delete",
+      "method": "DELETE",
+      "path": "/devices/{id}",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "204": "empty"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "patchDevicesById",
+      "group": "devices",
+      "name": "update",
+      "method": "PATCH",
+      "path": "/devices/{id}",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "optional",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "getDevicesByIdState",
+      "group": "devices",
+      "name": "get_state",
+      "method": "GET",
+      "path": "/devices/{id}/state",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "postDevicesByIdBind",
+      "group": "devices",
+      "name": "bind",
+      "method": "POST",
+      "path": "/devices/{id}/bind",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "optional",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "postDevicesByIdBindByBindingAttemptIdConfirm",
+      "group": "devices",
+      "name": "confirm_binding",
+      "method": "POST",
+      "path": "/devices/{id}/bind/{bindingAttemptId}/confirm",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "in": "path",
+          "name": "bindingAttemptId",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "optional",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "postDevicesByIdBindByBindingAttemptIdAbort",
+      "group": "devices",
+      "name": "abort_binding",
+      "method": "POST",
+      "path": "/devices/{id}/bind/{bindingAttemptId}/abort",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "in": "path",
+          "name": "bindingAttemptId",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "204": "empty"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "postDevicesByIdUnbind",
+      "group": "devices",
+      "name": "unbind",
+      "method": "POST",
+      "path": "/devices/{id}/unbind",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "postDevicesByIdReset",
+      "group": "devices",
+      "name": "reset",
+      "method": "POST",
+      "path": "/devices/{id}/reset",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "202": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "postDevicesByIdHeartbeat",
+      "group": "devices",
+      "name": "send_heartbeat",
+      "method": "POST",
+      "path": "/devices/{id}/heartbeat",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "optional",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "postDevicesByIdWifiConfigGrant",
+      "group": "devices",
+      "name": "create_wifi_config_grant",
+      "method": "POST",
+      "path": "/devices/{id}/wifi-config/grant",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "optional",
+      "success": {
+        "201": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "postDevicesByIdFindBinding",
+      "group": "devices",
+      "name": "create_find_binding",
+      "method": "POST",
+      "path": "/devices/{id}/find-binding",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "optional",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "postDevicesByIdFindBindingAck",
+      "group": "devices",
+      "name": "acknowledge_find_binding",
+      "method": "POST",
+      "path": "/devices/{id}/find-binding/ack",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "optional",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "postDevicesByIdFindGrant",
+      "group": "devices",
+      "name": "create_find_grant",
+      "method": "POST",
+      "path": "/devices/{id}/find-grant",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "optional",
+      "success": {
+        "201": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "postDevicesByIdFactoryResetGrant",
+      "group": "devices",
+      "name": "create_factory_reset_grant",
+      "method": "POST",
+      "path": "/devices/{id}/factory-reset-grant",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "optional",
+      "success": {
+        "201": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "postDevicesByIdDeprovisionGrant",
+      "group": "devices",
+      "name": "create_deprovision_grant",
+      "method": "POST",
+      "path": "/devices/{id}/deprovision-grant",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "optional",
+      "success": {
+        "201": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "postDevicesByIdCommandsByCommandIdAck",
+      "group": "devices.commands",
+      "name": "acknowledge",
+      "method": "POST",
+      "path": "/devices/{id}/commands/{commandId}/ack",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "in": "path",
+          "name": "commandId",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "optional",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "getDevicesByIdCommands",
+      "group": "devices.commands",
+      "name": "list",
+      "method": "GET",
+      "path": "/devices/{id}/commands",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "limit",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "200": "json"
+      },
+      "retry": false,
+      "pagination": {
+        "style": "limit",
+        "items_field": "data",
+        "limit_param": "limit"
+      }
+    },
+    {
+      "operationId": "postDevicesByIdCommands",
+      "group": "devices.commands",
+      "name": "create",
+      "method": "POST",
+      "path": "/devices/{id}/commands",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "optional",
+      "success": {
+        "202": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "getDevicesByIdCommandsByCommandId",
+      "group": "devices.commands",
+      "name": "get",
+      "method": "GET",
+      "path": "/devices/{id}/commands/{commandId}",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "in": "path",
+          "name": "commandId",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "deleteDevicesByIdCommandsByCommandId",
+      "group": "devices.commands",
+      "name": "cancel",
+      "method": "DELETE",
+      "path": "/devices/{id}/commands/{commandId}",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "in": "path",
+          "name": "commandId",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "getRecordings",
+      "group": "recordings",
+      "name": "list",
+      "method": "GET",
+      "path": "/recordings",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "limit",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        {
+          "in": "query",
+          "name": "cursor",
+          "required": false,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "end_user_id",
+          "required": false,
+          "schema": {
+            "allOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "string",
+                "pattern": "^[^\\0]*$"
+              }
+            ]
+          }
+        },
+        {
+          "in": "query",
+          "name": "device_id",
+          "required": false,
+          "schema": {
+            "allOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "string",
+                "pattern": "^[^\\0]*$"
+              }
+            ]
+          }
+        },
+        {
+          "in": "query",
+          "name": "status",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "streaming",
+              "uploaded",
+              "processing",
+              "completed",
+              "failed",
+              "integrity_failure"
+            ]
+          }
+        },
+        {
+          "in": "query",
+          "name": "start_date",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^(?!0000)(\\d{4})-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])[Tt]([01]\\d|2[0-3]):([0-5]\\d):([0-5]\\d)(?:\\.(\\d{1,6}))?([Zz]|([+-])(0\\d|1[0-5]):([0-5]\\d))$"
+          }
+        },
+        {
+          "in": "query",
+          "name": "end_date",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^(?!0000)(\\d{4})-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])[Tt]([01]\\d|2[0-3]):([0-5]\\d):([0-5]\\d)(?:\\.(\\d{1,6}))?([Zz]|([+-])(0\\d|1[0-5]):([0-5]\\d))$"
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "200": "json"
+      },
+      "retry": true,
+      "pagination": {
+        "style": "cursor",
+        "cursor_param": "cursor",
+        "next_cursor_field": "next_cursor",
+        "has_more_field": "has_more",
+        "items_field": "data",
+        "limit_param": "limit"
+      }
+    },
+    {
+      "operationId": "postRecordings",
+      "group": "recordings",
+      "name": "create",
+      "method": "POST",
+      "path": "/recordings",
+      "parameters": [],
+      "body": "optional",
+      "success": {
+        "201": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "getRecordingsById",
+      "group": "recordings",
+      "name": "get",
+      "method": "GET",
+      "path": "/recordings/{id}",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "200": "json"
+      },
+      "retry": true
+    },
+    {
+      "operationId": "deleteRecordingsById",
+      "group": "recordings",
+      "name": "delete",
+      "method": "DELETE",
+      "path": "/recordings/{id}",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "204": "empty"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "postRecordingsByIdFinalize",
+      "group": "recordings",
+      "name": "finalize",
+      "method": "POST",
+      "path": "/recordings/{id}/finalize",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "optional",
+      "success": {
+        "200": "json",
+        "202": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "postRecordingsByIdUploadUrl",
+      "group": "recordings",
+      "name": "get_upload_url",
+      "method": "POST",
+      "path": "/recordings/{id}/upload-url",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "optional",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "postRecordingsByIdChunksByChunkNumberUploadUrl",
+      "group": "recordings",
+      "name": "get_chunk_upload_url",
+      "method": "POST",
+      "path": "/recordings/{id}/chunks/{chunk_number}/upload-url",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "in": "path",
+          "name": "chunk_number",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "body": "optional",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "getRecordingsByIdDownloadUrl",
+      "group": "recordings",
+      "name": "get_download_url",
+      "method": "GET",
+      "path": "/recordings/{id}/download-url",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "format",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "enum": [
+              "wav",
+              "mp3",
+              "opus",
+              "m4a",
+              "flac"
+            ]
+          }
+        },
+        {
+          "in": "query",
+          "name": "use_enhanced",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "postRecordingsByIdUploadComplete",
+      "group": "recordings",
+      "name": "complete_upload",
+      "method": "POST",
+      "path": "/recordings/{id}/upload-complete",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "optional",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "postDevicesByIdEncryptedUploadV2Contexts",
+      "group": "devices.upload_contexts",
+      "name": "create",
+      "method": "POST",
+      "path": "/devices/{id}/encrypted-upload-v2/contexts",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "optional",
+      "success": {
+        "201": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "postDevicesByIdEncryptedUploadV2ContextsByContextIdProof",
+      "group": "devices.upload_contexts",
+      "name": "submit_proof",
+      "method": "POST",
+      "path": "/devices/{id}/encrypted-upload-v2/contexts/{contextId}/proof",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "in": "path",
+          "name": "contextId",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "optional",
+      "success": {
+        "200": "json",
+        "202": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "getDevicesByIdEncryptedUploadV2ContextsByContextId",
+      "group": "devices.upload_contexts",
+      "name": "get",
+      "method": "GET",
+      "path": "/devices/{id}/encrypted-upload-v2/contexts/{contextId}",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "in": "path",
+          "name": "contextId",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "postRecordingsByIdEncryptedUploadV2Sessions",
+      "group": "recordings.encrypted_uploads",
+      "name": "create",
+      "method": "POST",
+      "path": "/recordings/{id}/encrypted-upload-v2/sessions",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "optional",
+      "success": {
+        "201": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "postRecordingsByIdEncryptedUploadV2SessionsBySessionIdStagingUrl",
+      "group": "recordings.encrypted_uploads",
+      "name": "renew_staging_url",
+      "method": "POST",
+      "path": "/recordings/{id}/encrypted-upload-v2/sessions/{session_id}/staging-url",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "in": "path",
+          "name": "session_id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "optional",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "getRecordingsByIdEncryptedUploadV2SessionsBySessionId",
+      "group": "recordings.encrypted_uploads",
+      "name": "get",
+      "method": "GET",
+      "path": "/recordings/{id}/encrypted-upload-v2/sessions/{session_id}",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "in": "path",
+          "name": "session_id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "getRecordingsByIdEncryptedUploadV2SessionsBySessionIdMarkersAuthorization",
+      "group": "recordings.encrypted_uploads",
+      "name": "get_marker_authorization",
+      "method": "GET",
+      "path": "/recordings/{id}/encrypted-upload-v2/sessions/{session_id}/markers/authorization",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "in": "path",
+          "name": "session_id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "owner_revision",
+          "required": true,
+          "schema": {
+            "type": "number"
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "postRecordingsByIdEncryptedUploadV2SessionsBySessionIdMarkersAuthorization",
+      "group": "recordings.encrypted_uploads",
+      "name": "authorize_markers",
+      "method": "POST",
+      "path": "/recordings/{id}/encrypted-upload-v2/sessions/{session_id}/markers/authorization",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "in": "path",
+          "name": "session_id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "optional",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "postRecordingsByIdEncryptedUploadV2SessionsBySessionIdMarkersBatch",
+      "group": "recordings.encrypted_uploads",
+      "name": "submit_markers",
+      "method": "POST",
+      "path": "/recordings/{id}/encrypted-upload-v2/sessions/{session_id}/markers/batch",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "in": "path",
+          "name": "session_id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "optional",
+      "success": {
+        "200": "json",
+        "202": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "getRecordingsByIdEncryptedUploadV2SessionsBySessionIdMarkers",
+      "group": "recordings.encrypted_uploads",
+      "name": "list_markers",
+      "method": "GET",
+      "path": "/recordings/{id}/encrypted-upload-v2/sessions/{session_id}/markers",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "in": "path",
+          "name": "session_id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "owner_revision",
+          "required": true,
+          "schema": {
+            "type": "number"
+          }
+        },
+        {
+          "in": "query",
+          "name": "revision",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$"
+          }
+        },
+        {
+          "in": "query",
+          "name": "after_sequence",
+          "required": false,
+          "schema": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        {
+          "in": "query",
+          "name": "limit",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "200": "json"
+      },
+      "retry": false,
+      "pagination": {
+        "style": "after",
+        "cursor_param": "after_sequence",
+        "next_cursor_field": "next_after_sequence",
+        "items_field": "markers",
+        "limit_param": "limit",
+        "carry": [
+          "revision"
+        ]
+      }
+    },
+    {
+      "operationId": "getRecordingsByIdMarkers",
+      "group": "recordings",
+      "name": "list_markers",
+      "method": "GET",
+      "path": "/recordings/{id}/markers",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "revision",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$"
+          }
+        },
+        {
+          "in": "query",
+          "name": "after_sequence",
+          "required": false,
+          "schema": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        {
+          "in": "query",
+          "name": "limit",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "200": "json"
+      },
+      "retry": false,
+      "pagination": {
+        "style": "after",
+        "cursor_param": "after_sequence",
+        "next_cursor_field": "next_after_sequence",
+        "items_field": "markers",
+        "limit_param": "limit",
+        "carry": [
+          "revision"
+        ]
+      }
+    },
+    {
+      "operationId": "getRecordingsByIdStreamingStatus",
+      "group": "recordings",
+      "name": "get_streaming_status",
+      "method": "GET",
+      "path": "/recordings/{id}/streaming-status",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "session_id",
+          "required": false,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "getTranscriptions",
+      "group": "transcriptions",
+      "name": "list",
+      "method": "GET",
+      "path": "/transcriptions",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "limit",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        {
+          "in": "query",
+          "name": "cursor",
+          "required": false,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "recording_id",
+          "required": false,
+          "schema": {
+            "allOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "string",
+                "pattern": "^[^\\0]*$"
+              }
+            ]
+          }
+        },
+        {
+          "in": "query",
+          "name": "start_date",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^(?!0000)(\\d{4})-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])[Tt]([01]\\d|2[0-3]):([0-5]\\d):([0-5]\\d)(?:\\.(\\d{1,6}))?([Zz]|([+-])(0\\d|1[0-5]):([0-5]\\d))$"
+          }
+        },
+        {
+          "in": "query",
+          "name": "end_date",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^(?!0000)(\\d{4})-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])[Tt]([01]\\d|2[0-3]):([0-5]\\d):([0-5]\\d)(?:\\.(\\d{1,6}))?([Zz]|([+-])(0\\d|1[0-5]):([0-5]\\d))$"
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "200": "json"
+      },
+      "retry": true,
+      "pagination": {
+        "style": "cursor",
+        "cursor_param": "cursor",
+        "next_cursor_field": "next_cursor",
+        "has_more_field": "has_more",
+        "items_field": "data",
+        "limit_param": "limit"
+      }
+    },
+    {
+      "operationId": "postTranscriptions",
+      "group": "transcriptions",
+      "name": "create",
+      "method": "POST",
+      "path": "/transcriptions",
+      "parameters": [],
+      "body": "optional",
+      "success": {
+        "201": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "getTranscriptionsById",
+      "group": "transcriptions",
+      "name": "get",
+      "method": "GET",
+      "path": "/transcriptions/{id}",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "200": "json"
+      },
+      "retry": true
+    },
+    {
+      "operationId": "getSummaries",
+      "group": "summaries",
+      "name": "list",
+      "method": "GET",
+      "path": "/summaries",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "limit",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        {
+          "in": "query",
+          "name": "cursor",
+          "required": false,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "transcription_id",
+          "required": false,
+          "schema": {
+            "allOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "string",
+                "pattern": "^[^\\0]*$"
+              }
+            ]
+          }
+        },
+        {
+          "in": "query",
+          "name": "start_date",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^(?!0000)(\\d{4})-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])[Tt]([01]\\d|2[0-3]):([0-5]\\d):([0-5]\\d)(?:\\.(\\d{1,6}))?([Zz]|([+-])(0\\d|1[0-5]):([0-5]\\d))$"
+          }
+        },
+        {
+          "in": "query",
+          "name": "end_date",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^(?!0000)(\\d{4})-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])[Tt]([01]\\d|2[0-3]):([0-5]\\d):([0-5]\\d)(?:\\.(\\d{1,6}))?([Zz]|([+-])(0\\d|1[0-5]):([0-5]\\d))$"
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "200": "json"
+      },
+      "retry": true,
+      "pagination": {
+        "style": "cursor",
+        "cursor_param": "cursor",
+        "next_cursor_field": "next_cursor",
+        "has_more_field": "has_more",
+        "items_field": "data",
+        "limit_param": "limit"
+      }
+    },
+    {
+      "operationId": "postSummaries",
+      "group": "summaries",
+      "name": "create",
+      "method": "POST",
+      "path": "/summaries",
+      "parameters": [],
+      "body": "optional",
+      "success": {
+        "201": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "getSummariesById",
+      "group": "summaries",
+      "name": "get",
+      "method": "GET",
+      "path": "/summaries/{id}",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "200": "json"
+      },
+      "retry": true
+    },
+    {
+      "operationId": "postRecordingsSearch",
+      "group": "recordings",
+      "name": "search",
+      "method": "POST",
+      "path": "/recordings/search",
+      "parameters": [],
+      "body": "optional",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "getAskSessions",
+      "group": "ask.sessions",
+      "name": "list",
+      "method": "GET",
+      "path": "/ask/sessions",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "limit",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        {
+          "in": "query",
+          "name": "cursor",
+          "required": false,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "end_user_id",
+          "required": false,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "scope_type",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "enum": [
+              "recording",
+              "library",
+              "selected",
+              "folder"
+            ]
+          }
+        },
+        {
+          "in": "query",
+          "name": "recording_id",
+          "required": false,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "q",
+          "required": false,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "200": "json"
+      },
+      "retry": false,
+      "pagination": {
+        "style": "cursor",
+        "cursor_param": "cursor",
+        "next_cursor_field": "next_cursor",
+        "has_more_field": "has_more",
+        "items_field": "data",
+        "limit_param": "limit"
+      }
+    },
+    {
+      "operationId": "getAskSessionsById",
+      "group": "ask.sessions",
+      "name": "get",
+      "method": "GET",
+      "path": "/ask/sessions/{id}",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "deleteAskSessionsById",
+      "group": "ask.sessions",
+      "name": "delete",
+      "method": "DELETE",
+      "path": "/ask/sessions/{id}",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "204": "empty"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "patchAskSessionsById",
+      "group": "ask.sessions",
+      "name": "update",
+      "method": "PATCH",
+      "path": "/ask/sessions/{id}",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "optional",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "getAskSessionsByIdMessages",
+      "group": "ask.messages",
+      "name": "list",
+      "method": "GET",
+      "path": "/ask/sessions/{id}/messages",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "limit",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        {
+          "in": "query",
+          "name": "cursor",
+          "required": false,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "200": "json"
+      },
+      "retry": false,
+      "pagination": {
+        "style": "cursor",
+        "cursor_param": "cursor",
+        "next_cursor_field": "next_cursor",
+        "has_more_field": "has_more",
+        "items_field": "data",
+        "limit_param": "limit"
+      }
+    },
+    {
+      "operationId": "postEndUsersByIdUserToken",
+      "group": "end_users",
+      "name": "create_user_token",
+      "method": "POST",
+      "path": "/end-users/{id}/user-token",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "201": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "deleteEndUsersByIdUserToken",
+      "group": "end_users",
+      "name": "revoke_user_token",
+      "method": "DELETE",
+      "path": "/end-users/{id}/user-token",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "204": "empty"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "getDevicesStats",
+      "group": "devices",
+      "name": "get_stats",
+      "method": "GET",
+      "path": "/devices/stats",
+      "parameters": [],
+      "body": "none",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "getDevicesByIdCommandsPending",
+      "group": "devices.commands",
+      "name": "list_pending",
+      "method": "GET",
+      "path": "/devices/{id}/commands/pending",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "200": "json"
+      },
+      "retry": false,
+      "pagination": {
+        "style": "none",
+        "items_field": "data"
+      }
+    },
+    {
+      "operationId": "postDevicesByIdCommandsPending",
+      "group": "devices.commands",
+      "name": "discover_offers",
+      "method": "POST",
+      "path": "/devices/{id}/commands/pending",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "required",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "postDevicesByIdGrant",
+      "group": "devices",
+      "name": "create_recording_grant",
+      "method": "POST",
+      "path": "/devices/{id}/grant",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "optional",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "postAskSessionsByIdActiveLeaf",
+      "group": "ask.sessions",
+      "name": "select_branch",
+      "method": "POST",
+      "path": "/ask/sessions/{id}/active-leaf",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "required",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "postAskSessionsByIdStop",
+      "group": "ask.sessions",
+      "name": "stop",
+      "method": "POST",
+      "path": "/ask/sessions/{id}/stop",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "required",
+      "success": {
+        "202": "empty"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "getIntegrations",
+      "group": "integrations",
+      "name": "list",
+      "method": "GET",
+      "path": "/integrations",
+      "parameters": [],
+      "body": "none",
+      "success": {
+        "200": "json"
+      },
+      "retry": false,
+      "pagination": {
+        "style": "none",
+        "items_field": "data"
+      }
+    },
+    {
+      "operationId": "postIntegrations",
+      "group": "integrations",
+      "name": "create",
+      "method": "POST",
+      "path": "/integrations",
+      "parameters": [],
+      "body": "required",
+      "success": {
+        "201": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "getIntegrationsByProviderTypeByProviderName",
+      "group": "integrations",
+      "name": "get",
+      "method": "GET",
+      "path": "/integrations/{providerType}/{providerName}",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "providerType",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "enum": [
+              "asr",
+              "llm"
+            ]
+          }
+        },
+        {
+          "in": "path",
+          "name": "providerName",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "deleteIntegrationsByProviderTypeByProviderName",
+      "group": "integrations",
+      "name": "delete",
+      "method": "DELETE",
+      "path": "/integrations/{providerType}/{providerName}",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "providerType",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "enum": [
+              "asr",
+              "llm"
+            ]
+          }
+        },
+        {
+          "in": "path",
+          "name": "providerName",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "204": "empty"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "deleteIntegrationsById",
+      "group": "integrations",
+      "name": "delete_by_id",
+      "method": "DELETE",
+      "path": "/integrations/{id}",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "204": "empty"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "patchIntegrationsById",
+      "group": "integrations",
+      "name": "update",
+      "method": "PATCH",
+      "path": "/integrations/{id}",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "required",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "postIntegrationsByProviderTypeByProviderNameTest",
+      "group": "integrations",
+      "name": "test",
+      "method": "POST",
+      "path": "/integrations/{providerType}/{providerName}/test",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "providerType",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "enum": [
+              "asr",
+              "llm"
+            ]
+          }
+        },
+        {
+          "in": "path",
+          "name": "providerName",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "required",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "getSummaryTemplates",
+      "group": "summary_templates",
+      "name": "list",
+      "method": "GET",
+      "path": "/summary-templates",
+      "parameters": [],
+      "body": "none",
+      "success": {
+        "200": "json"
+      },
+      "retry": false,
+      "pagination": {
+        "style": "none",
+        "items_field": "data"
+      }
+    },
+    {
+      "operationId": "postSummaryTemplates",
+      "group": "summary_templates",
+      "name": "create",
+      "method": "POST",
+      "path": "/summary-templates",
+      "parameters": [],
+      "body": "required",
+      "success": {
+        "201": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "getSummaryTemplatesById",
+      "group": "summary_templates",
+      "name": "get",
+      "method": "GET",
+      "path": "/summary-templates/{id}",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "deleteSummaryTemplatesById",
+      "group": "summary_templates",
+      "name": "delete",
+      "method": "DELETE",
+      "path": "/summary-templates/{id}",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "204": "empty"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "patchSummaryTemplatesById",
+      "group": "summary_templates",
+      "name": "update",
+      "method": "PATCH",
+      "path": "/summary-templates/{id}",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "required",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "getFirmwareReleases",
+      "group": "firmware_releases",
+      "name": "list",
+      "method": "GET",
+      "path": "/firmware-releases",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "device_id",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "200": "json"
+      },
+      "retry": false,
+      "pagination": {
+        "style": "none",
+        "items_field": "data"
+      }
+    },
+    {
+      "operationId": "getFirmwareReleasesById",
+      "group": "firmware_releases",
+      "name": "get",
+      "method": "GET",
+      "path": "/firmware-releases/{id}",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "getFirmwareReleasesByIdDownloadUrl",
+      "group": "firmware_releases",
+      "name": "get_download_url",
+      "method": "GET",
+      "path": "/firmware-releases/{id}/download-url",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "type",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "enum": [
+              "bin",
+              "ufw"
+            ]
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "postDevicesByIdOtaGrant",
+      "group": "devices.ota",
+      "name": "create_grant",
+      "method": "POST",
+      "path": "/devices/{id}/ota-grant",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "optional",
+      "success": {
+        "201": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "getDevicesByIdOta",
+      "group": "devices.ota",
+      "name": "get",
+      "method": "GET",
+      "path": "/devices/{id}/ota",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "postDevicesByIdOta",
+      "group": "devices.ota",
+      "name": "assign",
+      "method": "POST",
+      "path": "/devices/{id}/ota",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "optional",
+      "success": {
+        "201": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "deleteDevicesByIdOta",
+      "group": "devices.ota",
+      "name": "cancel",
+      "method": "DELETE",
+      "path": "/devices/{id}/ota",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "getDevicesByIdOtaHistory",
+      "group": "devices.ota",
+      "name": "list_history",
+      "method": "GET",
+      "path": "/devices/{id}/ota/history",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "limit",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "200": "json"
+      },
+      "retry": false,
+      "pagination": {
+        "style": "limit",
+        "items_field": "data",
+        "limit_param": "limit"
+      }
+    },
+    {
+      "operationId": "getRecordingsByIdHighlights",
+      "group": "recordings.highlights",
+      "name": "list",
+      "method": "GET",
+      "path": "/recordings/{id}/highlights",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "200": "json"
+      },
+      "retry": false,
+      "pagination": {
+        "style": "none",
+        "items_field": "highlights"
+      }
+    },
+    {
+      "operationId": "putRecordingsByIdHighlightsByHighlightId",
+      "group": "recordings.highlights",
+      "name": "save",
+      "method": "PUT",
+      "path": "/recordings/{id}/highlights/{highlightId}",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "in": "path",
+          "name": "highlightId",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^(?:device-)?[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+          }
+        }
+      ],
+      "body": "required",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "putRecordingsByIdHighlightsByHighlightIdAttachmentsByAttachmentId",
+      "group": "recordings.highlights",
+      "name": "attach_image",
+      "method": "PUT",
+      "path": "/recordings/{id}/highlights/{highlightId}/attachments/{attachmentId}",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "in": "path",
+          "name": "highlightId",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^(?:device-)?[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+          }
+        },
+        {
+          "in": "path",
+          "name": "attachmentId",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+          }
+        }
+      ],
+      "body": "required",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "deleteRecordingsByIdHighlightsByHighlightIdAttachmentsByAttachmentId",
+      "group": "recordings.highlights",
+      "name": "delete_image",
+      "method": "DELETE",
+      "path": "/recordings/{id}/highlights/{highlightId}/attachments/{attachmentId}",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "in": "path",
+          "name": "highlightId",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^(?:device-)?[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+          }
+        },
+        {
+          "in": "path",
+          "name": "attachmentId",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "204": "empty"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "getEndUserErasures",
+      "group": "end_user_erasures",
+      "name": "list",
+      "method": "GET",
+      "path": "/end-user-erasures",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "limit",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        {
+          "in": "query",
+          "name": "cursor",
+          "required": false,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "end_user_id",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "maxLength": 64
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "200": "json"
+      },
+      "retry": false,
+      "pagination": {
+        "style": "cursor",
+        "cursor_param": "cursor",
+        "next_cursor_field": "next_cursor",
+        "has_more_field": "has_more",
+        "items_field": "data",
+        "limit_param": "limit"
+      }
+    },
+    {
+      "operationId": "postEndUserErasures",
+      "group": "end_user_erasures",
+      "name": "create",
+      "method": "POST",
+      "path": "/end-user-erasures",
+      "parameters": [],
+      "body": "required",
+      "success": {
+        "202": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "getEndUserErasuresById",
+      "group": "end_user_erasures",
+      "name": "get",
+      "method": "GET",
+      "path": "/end-user-erasures/{id}",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "getEndUserErasuresByIdReceipt",
+      "group": "end_user_erasures",
+      "name": "get_receipt",
+      "method": "GET",
+      "path": "/end-user-erasures/{id}/receipt",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "postEndUserErasuresByIdCancel",
+      "group": "end_user_erasures",
+      "name": "cancel",
+      "method": "POST",
+      "path": "/end-user-erasures/{id}/cancel",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    }
+  ],
+  "unsupported": [
+    {
+      "operationId": "postRecordingsByIdUploadRelay",
+      "group": "recordings",
+      "name": "relay_upload",
+      "method": "POST",
+      "path": "/recordings/{id}/upload-relay",
+      "reason": "binary_request_body"
+    },
+    {
+      "operationId": "postRecordingsByIdEncryptedUploadV2SessionsBySessionIdUpload",
+      "group": "recordings.encrypted_uploads",
+      "name": "upload_chunk",
+      "method": "POST",
+      "path": "/recordings/{id}/encrypted-upload-v2/sessions/{session_id}/upload",
+      "reason": "binary_request_body"
+    },
+    {
+      "operationId": "postRecordingsByIdEncryptedUploadV2SessionsBySessionIdRecover",
+      "group": "recordings.encrypted_uploads",
+      "name": "recover",
+      "method": "POST",
+      "path": "/recordings/{id}/encrypted-upload-v2/sessions/{session_id}/recover",
+      "reason": "request_headers"
+    },
+    {
+      "operationId": "postRecordingsByIdEncryptedUploadV2SessionsBySessionIdManifest",
+      "group": "recordings.encrypted_uploads",
+      "name": "submit_manifest",
+      "method": "POST",
+      "path": "/recordings/{id}/encrypted-upload-v2/sessions/{session_id}/manifest",
+      "reason": "request_headers"
+    },
+    {
+      "operationId": "deleteRecordingsByIdEncryptedUploadV2SessionsBySessionId",
+      "group": "recordings.encrypted_uploads",
+      "name": "cancel",
+      "method": "DELETE",
+      "path": "/recordings/{id}/encrypted-upload-v2/sessions/{session_id}",
+      "reason": "request_headers"
+    },
+    {
+      "operationId": "postAskSessions",
+      "group": "ask.sessions",
+      "name": "create",
+      "method": "POST",
+      "path": "/ask/sessions",
+      "reason": "streamed_answer"
+    },
+    {
+      "operationId": "postAskSessionsByIdMessages",
+      "group": "ask.messages",
+      "name": "send",
+      "method": "POST",
+      "path": "/ask/sessions/{id}/messages",
+      "reason": "streamed_answer"
+    },
+    {
+      "operationId": "postAskSessionsByIdMessagesByMessageIdRegenerate",
+      "group": "ask.messages",
+      "name": "regenerate",
+      "method": "POST",
+      "path": "/ask/sessions/{id}/messages/{messageId}/regenerate",
+      "reason": "streamed_answer"
+    },
+    {
+      "operationId": "postAskSessionsByIdMessagesByMessageIdEdit",
+      "group": "ask.messages",
+      "name": "edit",
+      "method": "POST",
+      "path": "/ask/sessions/{id}/messages/{messageId}/edit",
+      "reason": "streamed_answer"
+    },
+    {
+      "operationId": "postDevicesClaim",
+      "group": "devices",
+      "name": "claim",
+      "method": "POST",
+      "path": "/devices/claim",
+      "reason": "no_success_response"
+    },
+    {
+      "operationId": "getRecordingsByIdHighlightsByHighlightIdAttachmentsByAttachmentId",
+      "group": "recordings.highlights",
+      "name": "get_image",
+      "method": "GET",
+      "path": "/recordings/{id}/highlights/{highlightId}/attachments/{attachmentId}",
+      "reason": "binary_response_body"
+    }
+  ]
+}

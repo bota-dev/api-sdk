@@ -4,8 +4,8 @@ export const evolvedFiles = ['runtime.ts', 'index.ts', 'generated/client.ts', 'c
 export function verifyEvolution(lineage, evolution, current) {
   assert.equal(lineage.source.commit, 'b2541c789f83b8bbc5510244dd803a2284197982');
   assert.equal(evolution.version, 1);
-  assert.equal(evolution.baseline.commit, '5eef804afb984c1af0453e6a224a61716fc381b5');
-  assert.equal(evolution.cohort, 'ordinary-end-user-writes-v1');
+  assert.equal(evolution.baseline.commit, 'f1bef992a1fc90143cc0137afcaa11c47ad7f416');
+  assert.equal(evolution.cohort, 'customer-operations-v1');
   assert.deepEqual(Object.keys(evolution.files).sort(), [...evolvedFiles].sort(), 'evolution_file_cohort');
   const unchanged = {}; const evolved = {};
   for (const [name, hash] of Object.entries(current)) {
