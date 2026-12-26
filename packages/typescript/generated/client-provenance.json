@@ -13,8 +13,8 @@
   "schemaProvenanceSha256": "8d7373d0b90967ed0fc7c9b4c4c5ad477d808e59b1685e40e341bbdcc214fa53",
   "generatorScriptSha256": "4f83a13804427ff5a53d6398cf5ecbb4584c240265705583eda4e2eec77f7a20",
   "rendererScriptSha256": "46059f300f9378551520d533416588f8d909cd1698d81c5b54868e056ff6bb24",
-  "clientSourceSha256": "9949c3c0e8a2f5b3cdd7abfa7f7866cd922edb2150d954a203665830d9f0252b",
-  "entrySourceSha256": "f86a25b08f5a02683d989dd315e1b31e3ad4c67d12a6dfc1f37ee5dbaf1ce848",
+  "clientSourceSha256": "8efbdf9edba16dc0cbc666a545de3d0ea3cab4944c246b4f3012097a91b3166e",
+  "entrySourceSha256": "5a593442232d06c921d86eb3a72a55f436d06e7090ef62c753d4acc6538c590e",
   "methodsSha256": "8baecde6e89fcfd2531a7b0fab1c8b491b15a91fde1b0c9476e703095530a3f8",
   "operationCount": 11,
   "typescript": "5.9.3",
@@ -28,7 +28,7 @@
   "mutationSchemaSha256": "caefc0d8dcd4a77b9624e2085b0c6467685143c1696c6445b72fb33cfe0e95cf",
   "mutationSchemaProvenanceSha256": "7927575bebb32d7187230e9801b3f84b3028ee6c8b810caa7d24d099d8365358",
   "mutationOperationCount": 2,
-  "apiOperationsSha256": "76074aeb71d7319c2553522a13dcdb7a4ba032875c3002f14f13fb0a666603b3",
-  "apiOperationCount": 124,
+  "apiOperationsSha256": "3f67594a1f5c6550c65834e90151c8882c51d824c76e19bb1484e76b2d395a85",
+  "apiOperationCount": 118,
   "apiRendererScriptSha256": "198997f6c62395288ce6e0977796a3821e5020de387bbe6a4015adc105b10d3e"
 }

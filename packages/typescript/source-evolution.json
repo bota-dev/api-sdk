@@ -9,8 +9,8 @@
   "reason": "Add one call for the generated customer operations through the maintained HTTP attempt and retry loop, and grouped methods on the client; retain the original read and write inputs and both shared corpora.",
   "files": {
     "runtime.ts": "f56909d08921ccd7ec7d70a1ecf49082c277dfed9e12a588783d10a23f40a005",
-    "index.ts": "f86a25b08f5a02683d989dd315e1b31e3ad4c67d12a6dfc1f37ee5dbaf1ce848",
-    "generated/client.ts": "9949c3c0e8a2f5b3cdd7abfa7f7866cd922edb2150d954a203665830d9f0252b",
+    "index.ts": "5a593442232d06c921d86eb3a72a55f436d06e7090ef62c753d4acc6538c590e",
+    "generated/client.ts": "8efbdf9edba16dc0cbc666a545de3d0ea3cab4944c246b4f3012097a91b3166e",
     "client-generation.mjs": "46059f300f9378551520d533416588f8d909cd1698d81c5b54868e056ff6bb24"
   }
 }
