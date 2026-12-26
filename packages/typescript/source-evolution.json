@@ -1,16 +1,16 @@
 {
   "version": 1,
-  "cohort": "ordinary-end-user-writes-v1",
+  "cohort": "customer-operations-v1",
   "baseline": {
     "repository": "bota-dev/api-sdk",
-    "commit": "5eef804afb984c1af0453e6a224a61716fc381b5"
+    "commit": "f1bef992a1fc90143cc0137afcaa11c47ad7f416"
   },
   "lineageSha256": "48ab655ced7ec3fe167f1b225224e022ca916063dbbaeadcf23ad538cfb4180c",
-  "reason": "Add two source-certified end-user mutations through the maintained HTTP attempt; retain original read inputs and shared corpus.",
+  "reason": "Add one call for the generated customer operations through the maintained HTTP attempt and retry loop, and grouped methods on the client; retain the original read and write inputs and both shared corpora.",
   "files": {
-    "runtime.ts": "c79491af9d8d248d32e7249a6a388ac0bdfc3e069b70342620d989e42aa14bdb",
-    "index.ts": "0e8fa872e823fd3804373cc8040c8d45f503980826733c42bff5210dab5535bd",
-    "generated/client.ts": "67467d874dd89e1e29f8b925b3505822d4a5df6197095ac9894dacea462e2080",
-    "client-generation.mjs": "b03f9a6707a8802b505abfe26f56fb89f9dda05a4dead07f95e236d11e50991b"
+    "runtime.ts": "f56909d08921ccd7ec7d70a1ecf49082c277dfed9e12a588783d10a23f40a005",
+    "index.ts": "f86a25b08f5a02683d989dd315e1b31e3ad4c67d12a6dfc1f37ee5dbaf1ce848",
+    "generated/client.ts": "9949c3c0e8a2f5b3cdd7abfa7f7866cd922edb2150d954a203665830d9f0252b",
+    "client-generation.mjs": "46059f300f9378551520d533416588f8d909cd1698d81c5b54868e056ff6bb24"
   }
 }
