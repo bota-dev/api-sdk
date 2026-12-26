@@ -13,7 +13,7 @@ synchronous client is outside this first cohort.
 
 ## Grouped methods
 
-The client has one async method for each of 124 customer operations of the API,
+The client has one async method for each of 118 customer operations of the API,
 grouped by resource. They are generated from the customer API description
 pinned in this repository.
 
@@ -50,9 +50,8 @@ models are in `bota_api_sdk.api_models`, named after the operation, such as
           print(user["id"])
   ```
 
-  Nine lists have one: end users, their terms events, devices, recordings,
-  transcriptions, summaries, Ask sessions, Ask messages and end-user
-  erasures. Paging stops with a `pagination` error after 100 pages or 10000
+  Eight lists have one: end users, their terms events, devices, recordings,
+  transcriptions, summaries, Ask sessions and Ask messages. Paging stops with a `pagination` error after 100 pages or 10000
   items unless you set `max_pages` or `max_items`, and when a cursor is
   missing or repeats. Each page follows the retry rule of its list. Marker
   lists continue by sequence number and have no paging method yet.

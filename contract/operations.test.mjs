@@ -7,13 +7,13 @@ import { allows, casesText, planCases } from './cases.mjs';
 const { document, expected, table } = await verifyOperations();
 const change = edit => { const changed = structuredClone(document); edit(changed); return changed; };
 
-test('the committed table is what the pinned description gives: 124 generated, 11 left out with a reason', async () => {
+test('the committed table is what the pinned description gives: 118 generated, 11 left out with a reason', async () => {
   assert.equal(await readFile(new URL('./operations.json', import.meta.url), 'utf8'), expected);
-  assert.equal(table.supported.length, 124); assert.equal(table.unsupported.length, 11);
+  assert.equal(table.supported.length, 118); assert.equal(table.unsupported.length, 11);
   assert.ok(table.unsupported.every(entry => reasons[entry.reason]));
   assert.deepEqual(Object.fromEntries(Object.keys(reasons).map(reason => [reason, table.unsupported.filter(entry => entry.reason === reason).length])),
     { streamed_answer: 4, binary_request_body: 2, binary_response_body: 1, request_headers: 3, no_success_response: 1 });
-  assert.equal(new Set([...table.supported, ...table.unsupported].map(entry => `${entry.group}.${entry.name}`)).size, 135);
+  assert.equal(new Set([...table.supported, ...table.unsupported].map(entry => `${entry.group}.${entry.name}`)).size, 129);
 });
 
 test('only the eleven certified reads are marked for retries, and no write is', () => {

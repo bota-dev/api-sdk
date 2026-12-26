@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { verifyAgainstSource, verifyDescription, verifyPin } from './refresh.mjs';
+import { notAvailableYet, operations, verifyAgainstSource, verifyDescription, verifyPin, withoutUnavailable } from './refresh.mjs';
 
 const { pin, document } = await verifyPin();
 const copy = () => structuredClone(document);
 
 test('the pin is the customer part only, with a name for every operation', () => {
-  assert.equal(pin.operationCount, 135);
+  assert.equal(pin.operationCount, 129);
   const list = verifyDescription(document);
   assert.ok(list.every(entry => entry.operation['x-bota-audience'] === 'customer' && entry.operation['x-bota-sdk']));
   assert.equal(new Set(list.map(entry => entry.operation.operationId)).size, list.length);
@@ -50,4 +50,31 @@ test('a refresh accepts only an exact copy of the customer part of the docs desc
   const promoted = structuredClone(published);
   promoted.paths['/preview-only'].get['x-bota-audience'] = 'customer';
   assert.throws(() => verifyAgainstSource(document, promoted), /contract_source_operations/);
+});
+
+// A complete description again: the pin plus a small stand-in for each operation that is not available yet.
+function complete() {
+  const document = copy();
+  notAvailableYet.operations.forEach((operationId, index) => {
+    document.paths[`/not-available-${index}`] = { post: { operationId, 'x-bota-audience': 'customer', 'x-bota-sdk': { group: 'not_available', method: `call_${index}` },
+      responses: { 200: { description: 'OK', content: { 'application/json': { schema: { $ref: '#/components/schemas/NotAvailableYet' } } } } } } };
+  });
+  document.components.schemas.NotAvailableYet = { type: 'object', properties: { nested: { $ref: '#/components/schemas/NotAvailableNested' } } };
+  document.components.schemas.NotAvailableNested = { type: 'object' };
+  const byId = new Map(operations(document).map(entry => [entry.operation.operationId, entry.operation]));
+  for (const [operationId, sentence] of Object.entries(notAvailableYet.sentences)) byId.get(operationId).description += sentence;
+  return document;
+}
+
+test('operations that are not available yet are left out by an explicit list, and nothing else changes', () => {
+  const whole = complete();
+  assert.equal(verifyDescription(whole).length, 129 + notAvailableYet.operations.length);
+  assert.deepEqual(withoutUnavailable(whole), document);
+  assert.equal(verifyDescription(whole).length, 129 + notAvailableYet.operations.length, 'the input is left as given');
+  assert.ok(!operations(document).some(entry => notAvailableYet.operations.includes(entry.operation.operationId)));
+  // An entry that no longer matches stops the refresh, so the list cannot go stale.
+  assert.throws(() => withoutUnavailable(document), /contract_unavailable_sentence/);
+  const renamed = complete();
+  renamed.paths['/not-available-0'].post.operationId = 'renamedOperation';
+  assert.throws(() => withoutUnavailable(renamed), /contract_unavailable_operation/);
 });

@@ -8,6 +8,6 @@
   },
   "audience": "customer",
   "baseUrl": "https://api.bota.dev/v1",
-  "sha256": "39560ee7bddafae29dd24fcd4ca25dc882aa67c7ad31df63297306de8490cc21",
-  "operationCount": 135
+  "sha256": "c8d8859b9207f9adc218248e7101ed4fb5f047e9f723eb31814b4bd85dbfd4c4",
+  "operationCount": 129
 }

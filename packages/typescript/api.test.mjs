@@ -51,11 +51,11 @@ const unavailable = () => new Response(JSON.stringify({ error: { code: 'provider
 
 test('the packaged table is the contract table, and every supported operation has one grouped method', async () => {
   assert.deepEqual(packaged, { descriptionSha256: table.descriptionSha256, operations: table.supported });
-  assert.equal(table.supported.length, 124); assert.equal(table.unsupported.length, 11);
-  assert.equal(new Set(Object.values(names)).size, 124);
+  assert.equal(table.supported.length, 118); assert.equal(table.unsupported.length, 11);
+  assert.equal(new Set(Object.values(names)).size, 118);
   const rendered = renderApiClient(table.supported);
   const provenance = JSON.parse(await read('./generated/api-provenance.json'));
-  assert.equal(provenance.operationCount, 124); assert.equal(provenance.unsupportedOperationCount, 11);
+  assert.equal(provenance.operationCount, 118); assert.equal(provenance.unsupportedOperationCount, 11);
   assert.equal(provenance.description.sha256, table.descriptionSha256);
   for (const [property, file] of Object.entries({ schemaSha256: 'api-schema.d.ts', operationsSha256: 'api-operations.json', clientSourceSha256: 'api-client.ts' })) {
     assert.equal(provenance[property], digest(await read(`./generated/${file}`)), property);
@@ -269,7 +269,7 @@ const pager = (client, operationId) => {
 
 test('a list marked with a cursor pages by its mark, and no other operation has a paging method', async () => {
   const paged = table.supported.filter(entry => entry.pagination?.style === 'cursor');
-  assert.equal(paged.length, 9);
+  assert.equal(paged.length, 8);
   const factory = createReadPrototype({ credentials: key, fetch: async () => assert.fail('unexpected transport') });
   for (const entry of table.supported.filter(item => !paged.includes(item))) {
     assert.equal(pager(new BotaApiClient({ credentials: key }), entry.operationId), undefined, entry.operationId);
@@ -315,10 +315,10 @@ test('paging stops with a pagination error at a bound or an unusable cursor', as
     [[more], undefined, { cursor: 'next' }, 0, 1], [[more, more], undefined, undefined, 1, 2],
     [[more], { maxPages: 1 }, undefined, 1, 1], [[more], { maxItems: 1 }, undefined, 0, 1], [[more], { maxItems: 2 }, undefined, 1, 1],
   ]) {
-    for (const list of ['devices', 'endUserErasures']) {
+    for (const list of [api => api.devices, api => api.ask.sessions]) {
       const { client, calls } = serving(...answers);
       let count = 0;
-      await assert.rejects(async () => { for await (const page of client[list].listPages(query && { query }, options)) { void page; count++; } },
+      await assert.rejects(async () => { for await (const page of list(client).listPages(query && { query }, options)) { void page; count++; } },
         { name: 'ReadPrototypeError', kind: 'pagination' }, JSON.stringify([answers, options, query]));
       assert.equal(count, yielded); assert.equal(calls.length, sent);
     }
@@ -330,7 +330,7 @@ test('paging stops with a pagination error at a bound or an unusable cursor', as
     await assert.rejects(drain(attempt()), { name: 'ReadPrototypeError', kind: 'invalid_input' });
   }
   const cancelled = new AbortController(); cancelled.abort();
-  await assert.rejects(drain(client.endUserErasures.listPages(undefined, { signal: cancelled.signal })), { kind: 'aborted' });
+  await assert.rejects(drain(client.ask.sessions.listPages(undefined, { signal: cancelled.signal })), { kind: 'aborted' });
   assert.equal(calls.length, 0);
 });
 

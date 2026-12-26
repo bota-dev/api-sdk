@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "descriptionSha256": "39560ee7bddafae29dd24fcd4ca25dc882aa67c7ad31df63297306de8490cc21",
+  "descriptionSha256": "c8d8859b9207f9adc218248e7101ed4fb5f047e9f723eb31814b4bd85dbfd4c4",
   "supported": [
     {
       "operationId": "getAuthIdentity",
@@ -2623,28 +2623,6 @@
       }
     },
     {
-      "operationId": "postDevicesByIdCommandsPending",
-      "group": "devices.commands",
-      "name": "discover_offers",
-      "method": "POST",
-      "path": "/devices/{id}/commands/pending",
-      "parameters": [
-        {
-          "in": "path",
-          "name": "id",
-          "required": true,
-          "schema": {
-            "type": "string"
-          }
-        }
-      ],
-      "body": "required",
-      "success": {
-        "200": "json"
-      },
-      "retry": false
-    },
-    {
       "operationId": "postDevicesByIdGrant",
       "group": "devices",
       "name": "create_recording_grant",
@@ -3324,134 +3302,6 @@
       "body": "none",
       "success": {
         "204": "empty"
-      },
-      "retry": false
-    },
-    {
-      "operationId": "getEndUserErasures",
-      "group": "end_user_erasures",
-      "name": "list",
-      "method": "GET",
-      "path": "/end-user-erasures",
-      "parameters": [
-        {
-          "in": "query",
-          "name": "limit",
-          "required": false,
-          "schema": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 100
-          }
-        },
-        {
-          "in": "query",
-          "name": "cursor",
-          "required": false,
-          "schema": {
-            "type": "string"
-          }
-        },
-        {
-          "in": "query",
-          "name": "end_user_id",
-          "required": false,
-          "schema": {
-            "type": "string",
-            "maxLength": 64
-          }
-        }
-      ],
-      "body": "none",
-      "success": {
-        "200": "json"
-      },
-      "retry": false,
-      "pagination": {
-        "style": "cursor",
-        "cursor_param": "cursor",
-        "next_cursor_field": "next_cursor",
-        "has_more_field": "has_more",
-        "items_field": "data",
-        "limit_param": "limit"
-      }
-    },
-    {
-      "operationId": "postEndUserErasures",
-      "group": "end_user_erasures",
-      "name": "create",
-      "method": "POST",
-      "path": "/end-user-erasures",
-      "parameters": [],
-      "body": "required",
-      "success": {
-        "202": "json"
-      },
-      "retry": false
-    },
-    {
-      "operationId": "getEndUserErasuresById",
-      "group": "end_user_erasures",
-      "name": "get",
-      "method": "GET",
-      "path": "/end-user-erasures/{id}",
-      "parameters": [
-        {
-          "in": "path",
-          "name": "id",
-          "required": true,
-          "schema": {
-            "type": "string"
-          }
-        }
-      ],
-      "body": "none",
-      "success": {
-        "200": "json"
-      },
-      "retry": false
-    },
-    {
-      "operationId": "getEndUserErasuresByIdReceipt",
-      "group": "end_user_erasures",
-      "name": "get_receipt",
-      "method": "GET",
-      "path": "/end-user-erasures/{id}/receipt",
-      "parameters": [
-        {
-          "in": "path",
-          "name": "id",
-          "required": true,
-          "schema": {
-            "type": "string"
-          }
-        }
-      ],
-      "body": "none",
-      "success": {
-        "200": "json"
-      },
-      "retry": false
-    },
-    {
-      "operationId": "postEndUserErasuresByIdCancel",
-      "group": "end_user_erasures",
-      "name": "cancel",
-      "method": "POST",
-      "path": "/end-user-erasures/{id}/cancel",
-      "parameters": [
-        {
-          "in": "path",
-          "name": "id",
-          "required": true,
-          "schema": {
-            "type": "string"
-          }
-        }
-      ],
-      "body": "none",
-      "success": {
-        "200": "json"
       },
       "retry": false
     }

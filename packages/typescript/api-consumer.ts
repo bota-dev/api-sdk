@@ -12,8 +12,9 @@ async function consumer() {
   const nothing: undefined = removed.data; void nothing;
   const chunk: ApiInput<'postRecordingsByIdChunksByChunkNumberUploadUrl'> = { path: { id: 'rec_opaque', chunk_number: 1 } };
   await client.recordings.getChunkUploadUrl(chunk);
-  const erased: ApiResult<'postEndUserErasures'> = await client.endUserErasures.create({ body: { end_user_id: 'eu_opaque' } });
-  if (erased.status === 202) { const erasure: apiComponents['schemas']['EndUserErasure'] = erased.data; void erasure; }
+  const finalInput: ApiInput<'postRecordingsByIdFinalize'> = { path: { id: 'rec_opaque' } };
+  const finalized: ApiResult<'postRecordingsByIdFinalize'> = await client.recordings.finalize(finalInput);
+  if (finalized.status === 202) { const accepted: apiComponents['schemas']['RecordingFinalizeAcceptedResponse'] = finalized.data; void accepted; }
   await client.recordings.highlights.list({ path: { id: 'rec_opaque' } });
   await client.ask.sessions.list();
   await client.devices.bind({ path: { id: 'dev_opaque' } });
@@ -44,10 +45,10 @@ async function consumer() {
   for await (const page of client.endUsers.listPages({ query: { limit: 50 } }, { maxPages: 3, maxRetries: 1 })) {
     const rows: apiComponents['schemas']['EndUser'][] = page.data; const more: boolean = page.has_more; void rows; void more;
   }
-  for await (const page of client.endUserErasures.listPages(undefined, { maxItems: 10, maxRetries: 0 })) void page.next_cursor;
+  for await (const page of client.ask.sessions.listPages(undefined, { maxItems: 10, maxRetries: 0 })) void page.next_cursor;
   for await (const page of client.endUsers.terms.listEventsPages({ path: { id: 'eu_opaque' } })) void page;
   // @ts-expect-error a list outside the certified eleven cannot ask for a retry
-  client.endUserErasures.listPages(undefined, { maxRetries: 1 });
+  client.ask.sessions.listPages(undefined, { maxRetries: 1 });
   // @ts-expect-error a required path cannot be omitted
   client.endUsers.terms.listEventsPages();
   // @ts-expect-error only a list with a cursor has a paging method

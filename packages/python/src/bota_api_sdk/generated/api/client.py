@@ -232,10 +232,6 @@ class DevicesCommandsApi:
         """Get Pending Commands. ``GET /devices/{id}/commands/pending``. One attempt; never retried."""
         return cast('ReadResult[models.GetDevicesByIdCommandsPendingResponse]', cast(object, await self._call('getDevicesByIdCommandsPending', input, options)))
 
-    async def discover_offers(self, input: models.PostDevicesByIdCommandsPendingInput, options: MutationRequestOptions | UnsetType = UNSET) -> ReadResult[models.PostDevicesByIdCommandsPendingResponse]:
-        """Discover Signed BLE Command Offers. ``POST /devices/{id}/commands/pending``. One attempt; never retried."""
-        return cast('ReadResult[models.PostDevicesByIdCommandsPendingResponse]', cast(object, await self._call('postDevicesByIdCommandsPending', input, options)))
-
 
 class DevicesUploadContextsApi:
     """`devices.upload_contexts` operations of the customer API."""
@@ -697,38 +693,6 @@ class FirmwareReleasesApi:
         return cast('ReadResult[models.GetFirmwareReleasesByIdDownloadUrlResponse]', cast(object, await self._call('getFirmwareReleasesByIdDownloadUrl', input, options)))
 
 
-class EndUserErasuresApi:
-    """`end_user_erasures` operations of the customer API."""
-
-    def __init__(self, call: ApiCall, pages: ApiPages) -> None:
-        self._call = call
-        self._pages = pages
-
-    async def list(self, input: models.GetEndUserErasuresInput | UnsetType = UNSET, options: MutationRequestOptions | UnsetType = UNSET) -> ReadResult[models.GetEndUserErasuresResponse]:
-        """List end user erasures. ``GET /end-user-erasures``. One attempt; never retried."""
-        return cast('ReadResult[models.GetEndUserErasuresResponse]', cast(object, await self._call('getEndUserErasures', input, options)))
-
-    def list_pages(self, input: models.GetEndUserErasuresInput | UnsetType = UNSET, options: OneAttemptPageOptions | UnsetType = UNSET) -> AsyncIterator[models.GetEndUserErasuresResponse]:
-        """Every page of ``list``, following the cursor until the last page. One attempt for each page."""
-        return cast('AsyncIterator[models.GetEndUserErasuresResponse]', cast(object, self._pages('getEndUserErasures', input, options)))
-
-    async def create(self, input: models.PostEndUserErasuresInput, options: MutationRequestOptions | UnsetType = UNSET) -> ReadResult[models.PostEndUserErasuresResponse]:
-        """Erase an end user. ``POST /end-user-erasures``. One attempt; never retried."""
-        return cast('ReadResult[models.PostEndUserErasuresResponse]', cast(object, await self._call('postEndUserErasures', input, options)))
-
-    async def get(self, input: models.GetEndUserErasuresByIdInput, options: MutationRequestOptions | UnsetType = UNSET) -> ReadResult[models.GetEndUserErasuresByIdResponse]:
-        """Get an end user erasure. ``GET /end-user-erasures/{id}``. One attempt; never retried."""
-        return cast('ReadResult[models.GetEndUserErasuresByIdResponse]', cast(object, await self._call('getEndUserErasuresById', input, options)))
-
-    async def get_receipt(self, input: models.GetEndUserErasuresByIdReceiptInput, options: MutationRequestOptions | UnsetType = UNSET) -> ReadResult[models.GetEndUserErasuresByIdReceiptResponse]:
-        """Get the receipt of an end user erasure. ``GET /end-user-erasures/{id}/receipt``. One attempt; never retried."""
-        return cast('ReadResult[models.GetEndUserErasuresByIdReceiptResponse]', cast(object, await self._call('getEndUserErasuresByIdReceipt', input, options)))
-
-    async def cancel(self, input: models.PostEndUserErasuresByIdCancelInput, options: MutationRequestOptions | UnsetType = UNSET) -> ReadResult[models.PostEndUserErasuresByIdCancelResponse]:
-        """Cancel an end user erasure. ``POST /end-user-erasures/{id}/cancel``. One attempt; never retried."""
-        return cast('ReadResult[models.PostEndUserErasuresByIdCancelResponse]', cast(object, await self._call('postEndUserErasuresByIdCancel', input, options)))
-
-
 class BotaApi:
     """Every supported customer operation, grouped by resource."""
 
@@ -744,4 +708,3 @@ class BotaApi:
         self.integrations = IntegrationsApi(call, pages)
         self.summary_templates = SummaryTemplatesApi(call, pages)
         self.firmware_releases = FirmwareReleasesApi(call, pages)
-        self.end_user_erasures = EndUserErasuresApi(call, pages)

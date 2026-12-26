@@ -26,7 +26,7 @@ if (identity.status === 200 && devices.status === 200) {
 
 ## Grouped methods
 
-The client has one method for each of 124 customer operations of the API,
+The client has one method for each of 118 customer operations of the API,
 grouped by resource. They are generated from the customer API description
 pinned in this repository.
 
@@ -62,9 +62,8 @@ schemas.
   }
   ```
 
-  Nine lists have one: end users, their terms events, devices, recordings,
-  transcriptions, summaries, Ask sessions, Ask messages and end-user
-  erasures. Paging stops with a `pagination` error after 100 pages or 10000
+  Eight lists have one: end users, their terms events, devices, recordings,
+  transcriptions, summaries, Ask sessions and Ask messages. Paging stops with a `pagination` error after 100 pages or 10000
   items unless you set `maxPages` or `maxItems`, and when a cursor is missing
   or repeats. Each page follows the retry rule of its list. Marker lists
   continue by sequence number and have no paging method yet.
