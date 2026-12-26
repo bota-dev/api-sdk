@@ -30,7 +30,7 @@ SHARED_INPUTS = ("LICENSE", "package.json", "package-lock.json", "scripts/check-
     "packages/typescript/conformance/policy.json", "packages/typescript/mutation-cohort.json",
     "packages/typescript/mutation-input.json", "packages/typescript/mutation-source-openapi.json.gz",
     "packages/typescript/mutations/corpus.json", "packages/typescript/mutations/policy.json",
-    "contract/customer-openapi.json", "contract/pin.json", "contract/operations.json")
+    "contract/customer-openapi.json", "contract/pin.json", "contract/operations.json", "contract/cases.json")
 MAX_ARCHIVE = 8 * 1024 * 1024
 MAX_EXPANDED = 16 * 1024 * 1024
 SOURCE_FILES = (

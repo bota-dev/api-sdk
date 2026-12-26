@@ -12,7 +12,7 @@ const packaged = JSON.parse(await read('./generated/api-operations.json'));
 const names = clientNames(table.supported);
 const key = 'synthetic_grouped_client_key';
 const answer = { id: 'opaque', exact: '9223372036854775807', nullable: null, extra: { retained: true } };
-const candidates = ['opaque/?#value', '2026-01-02T03:04:05Z', '12', '01234567-89ab-cdef-0123-456789abcdef', 1, 1.5, true];
+const candidates = ['opaque/?#value*~', '2026-01-02T03:04:05Z', '12', '01234567-89ab-cdef-0123-456789abcdef', 1, 1.5, true];
 
 // An independent reading of the bounded parameter subset, used only to choose sample values.
 function matches(schema, value) {
@@ -203,6 +203,61 @@ test('path and query values are checked against the pinned parameters before any
     await assert.rejects(client.devices.list(wrong), { name: 'ReadPrototypeError', kind: 'invalid_input' });
   }
   assert.equal(calls.length, sent);
+});
+
+// The shared cases: the same file is run by every client. Option names are the only translation.
+const cases = JSON.parse(await read('../../contract/cases.json'));
+const options = given => given && Object.fromEntries(Object.entries(given).map(([name, value]) =>
+  [name.replace(/_([a-z])/g, (_, letter) => letter.toUpperCase()), value]));
+const served = body => new Response(body === undefined ? null : JSON.stringify(body), body === undefined ? {} : { headers: { 'content-type': 'application/json' } });
+
+test('the shared call cases: what each operation sends, refuses and accepts', async () => {
+  assert.equal(cases.descriptionSha256, table.descriptionSha256);
+  assert.deepEqual(new Set(cases.calls.map(item => item.operationId)), new Set(table.supported.map(entry => entry.operationId)));
+  const run = async (item, index) => {
+    const label = `call case ${index}: ${JSON.stringify(item).slice(0, 300)}`;
+    const sent = [];
+    const client = new BotaApiClient({ credentials: key, fetch: async (url, init) => {
+      sent.push({ url: String(url), init });
+      return new Response(item.reply.body === undefined ? null : JSON.stringify(cases.bodies[item.reply.body]),
+        { status: item.reply.status, ...(item.reply.body === undefined ? {} : { headers: { 'content-type': 'application/json' } }) });
+    } });
+    let outcome;
+    try { const result = await method(client, item.operationId)(item.input, options(item.options)); outcome = { result: { status: result.status, data: result.data } }; }
+    catch (error) {
+      assert.ok(error instanceof ReadPrototypeError, label);
+      outcome = { error: { kind: error.kind, ...(error.status === undefined ? {} : { status: error.status }),
+        ...(error instanceof BotaMutationError ? { outcome: error.requestOutcome } : {}) } };
+    }
+    assert.equal(sent.length, item.sends, label);
+    if (item.error) assert.deepEqual(outcome, { error: item.error }, label);
+    else assert.deepEqual(outcome, { result: { status: item.result.status, data: cases.bodies[item.result.data] } }, label);
+    if (!item.sent) return;
+    assert.equal(sent[0].url, item.sent.url, label); assert.equal(sent[0].init.method, item.sent.method, label);
+    assert.deepEqual(sent[0].init.body === undefined ? undefined : JSON.parse(sent[0].init.body), item.sent.body, label);
+    assert.equal('Content-Type' in sent[0].init.headers, item.sent.body !== undefined, label);
+  };
+  // A case that is sent again waits between attempts, so those run side by side.
+  for (const [index, item] of cases.calls.entries()) if (item.sends < 2) await run(item, index);
+  await Promise.all(cases.calls.map((item, index) => item.sends < 2 ? undefined : run(item, index)));
+});
+
+test('the shared paging cases: every page that is sent, and where paging stops', async () => {
+  assert.deepEqual(new Set(cases.pages.map(item => item.operationId)),
+    new Set(table.supported.filter(entry => entry.pagination?.style === 'cursor').map(entry => entry.operationId)));
+  for (const [index, item] of cases.pages.entries()) {
+    const label = `paging case ${index}: ${JSON.stringify(item).slice(0, 300)}`;
+    const urls = [];
+    const client = new BotaApiClient({ credentials: key, fetch: async url => { urls.push(String(url)); return served(item.replies[Math.min(urls.length, item.replies.length) - 1]); } });
+    const yielded = [];
+    let failed;
+    try { for await (const page of pager(client, item.operationId)(item.input, options(item.options))) yielded.push(page); }
+    catch (error) { assert.ok(error instanceof ReadPrototypeError, label); failed = error.kind; }
+    assert.equal(failed, item.error, label);
+    assert.deepEqual(yielded, item.replies.slice(0, item.yielded), label);
+    assert.equal(urls.length, item.sends, label);
+    if (item.urls) assert.deepEqual(urls, item.urls, label);
+  }
 });
 
 const drain = async iterable => { const seen = []; for await (const page of iterable) seen.push(page); return seen; };

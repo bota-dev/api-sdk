@@ -66,6 +66,16 @@ attempt as its first-beta methods.
 A new operation gets a method only when the table can describe it; it never
 gets retries by being a GET.
 
+`contract/cases.json` holds the shared cases for the grouped methods, derived
+from the same table: for every operation the exact request that is sent, the
+inputs and options that are refused before anything is sent, the answers that
+are accepted and the errors, and for every cursor list each page request and
+each stop. The TypeScript and Python test suites both run every case, so a
+difference between the clients in the path, query, body, retry count or
+error fails a check. Native tests cover what a shared file cannot say:
+cancellation, credentials, types and packaging.
+`contract/OPERATIONS.md` is the table for people.
+
 A list gets a paging method only when its `x-bota-pagination` mark in the
 pinned description has the style `cursor`. Each runtime reads the cursor
 parameter and the item, has-more and next-cursor fields from that mark, sends
