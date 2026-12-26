@@ -23,8 +23,8 @@ not by themselves validate arbitrary server response bodies.
 
 | Package | Registry identity | Scope |
 | --- | --- | --- |
-| `packages/typescript/` | npm `@bota.dev/api-sdk` | Node-only grouped methods for 124 customer operations, plus the first beta's eleven reads and two end-user writes under their old names |
-| `packages/python/` | PyPI `bota-api-sdk` | Async grouped methods for the same 124 customer operations, plus the first beta's eleven reads and two writes under their old names; independent qualification |
+| `packages/typescript/` | npm `@bota.dev/api-sdk` | Node-only grouped methods for 118 customer operations, plus the first beta's eleven reads and two end-user writes under their old names |
+| `packages/python/` | PyPI `bota-api-sdk` | Async grouped methods for the same 118 customer operations, plus the first beta's eleven reads and two writes under their old names; independent qualification |
 
 The root npm workspace is private. It owns the dependency lock, governance and
 qualification entry points. The TypeScript package owns generation, maintained
@@ -57,7 +57,7 @@ access or authority to issue credentials. Origin binding and redirect refusal
 keep credentials on the configured API destination.
 
 `contract/operations.json` is the one table of what the clients generate from
-the pinned customer description: 124 operations with their method, path,
+the pinned customer description: 118 operations with their method, path,
 parameters, body and success answers, and 11 left out with a reason (a
 streamed answer, a body that is not JSON, a request header, or no success
 answer). The TypeScript and Python generators render grouped methods from that

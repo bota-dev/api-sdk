@@ -63,8 +63,8 @@ class GroupedTransport:
             return Response(204, {}, None, request.url)
 
         async def body() -> AsyncIterator[bytes]:
-            if request.url.endswith("/end-user-erasures?limit=1"):
-                yield b'{"data":[{"id":"era_fixture"}],"has_more":true,"next_cursor":"next/page"}'
+            if request.url.endswith("/ask/sessions?limit=1"):
+                yield b'{"data":[{"id":"session_fixture"}],"has_more":true,"next_cursor":"next/page"}'
                 return
             yield b'{"data":[],"has_more":false,"id":"cmd_fixture","unknown":"9007199254740993"}'
 
@@ -81,16 +81,16 @@ async def typed_grouped() -> int:
         assert cast(dict[str, object], command.data)["unknown"] == "9007199254740993"
         removed: ReadResult[None] = await client.end_users.delete({"path": {"id": "eu_fixture"}})
         assert removed.status == 204 and removed.data is None
-        erasures: list[api_models.EndUserErasure] = []
-        async for page in client.end_user_erasures.list_pages({"query": {"limit": 1}}, {"max_pages": 2}):
-            erasures += page["data"]
-        assert len(erasures) == 1
+        sessions: list[api_models.Session] = []
+        async for page in client.ask.sessions.list_pages({"query": {"limit": 1}}, {"max_pages": 2}):
+            sessions += page["data"]
+        assert len(sessions) == 1
     root = "https://api.bota.dev/v1"
     assert transport.sent == [("GET", root + "/end-users?limit=1", None),
                               ("POST", root + "/devices/dev_fixture/commands", b'{"type":"start_recording"}'),
                               ("DELETE", root + "/end-users/eu_fixture", None),
-                              ("GET", root + "/end-user-erasures?limit=1", None),
-                              ("GET", root + "/end-user-erasures?limit=1&cursor=next%2Fpage", None)]
+                              ("GET", root + "/ask/sessions?limit=1", None),
+                              ("GET", root + "/ask/sessions?limit=1&cursor=next%2Fpage", None)]
     return len(transport.sent)
 
 

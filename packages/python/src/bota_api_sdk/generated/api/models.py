@@ -754,18 +754,6 @@ class RecordingHighlight(TypedDict):
     revision: 'int'
     attachments: 'list[RecordingHighlightAttachmentsItem]'
 
-class EndUserErasure(TypedDict):
-    id: 'str'
-    end_user_id: 'str'
-    status: "Literal['awaiting_confirmation', 'scheduled', 'in_progress', 'delayed', 'content_removed', 'completed', 'cancelled']"
-    grace_days: 'int'
-    requested_at: 'str'
-    grace_expires_at: 'str'
-    confirmation_required: 'bool'
-    confirmed_at: 'str | None'
-    cancelled_at: 'str | None'
-    completed_at: 'str | None'
-
 class EndUserConfigGetResponse(TypedDict):
     data: 'dict[str, JsonValue]'
 
@@ -1922,23 +1910,6 @@ class DeviceGetStatsResponse(TypedDict):
 class DeviceCommandListPendingResponse(TypedDict):
     data: 'list[Command]'
 
-class DeviceCommandDiscoverOffersRequest(TypedDict):
-    expected_end_user_id: 'str'
-    expected_binding_generation: 'int'
-    relay_profile: "Literal['command-grant-v1']"
-
-class DeviceCommandDiscoverOffersResponseDataItem(TypedDict):
-    profile: "Literal['command-grant-v1']"
-    project_id: 'str'
-    device_id: 'str'
-    end_user_id: 'str'
-    binding_generation: 'int'
-    command_id: 'str'
-    expires_at: 'str'
-
-class DeviceCommandDiscoverOffersResponse(TypedDict):
-    data: 'list[DeviceCommandDiscoverOffersResponseDataItem]'
-
 class DeviceCreateRecordingGrantRequestVariant1(TypedDict):
     expected_end_user_id: 'str'
     expected_binding_generation: 'int'
@@ -2826,15 +2797,6 @@ class GetDevicesByIdCommandsPendingInput(TypedDict):
 
 type GetDevicesByIdCommandsPendingResponse = DeviceCommandListPendingResponse
 
-class PostDevicesByIdCommandsPendingInputPath(TypedDict):
-    id: 'str'
-
-class PostDevicesByIdCommandsPendingInput(TypedDict):
-    path: 'PostDevicesByIdCommandsPendingInputPath'
-    body: 'DeviceCommandDiscoverOffersRequest'
-
-type PostDevicesByIdCommandsPendingResponse = DeviceCommandDiscoverOffersResponse
-
 class PostDevicesByIdGrantInputPath(TypedDict):
     id: 'str'
 
@@ -3108,131 +3070,3 @@ class DeleteRecordingsByIdHighlightsByHighlightIdAttachmentsByAttachmentIdInput(
     path: 'DeleteRecordingsByIdHighlightsByHighlightIdAttachmentsByAttachmentIdInputPath'
 
 type DeleteRecordingsByIdHighlightsByHighlightIdAttachmentsByAttachmentIdResponse = None
-
-class GetEndUserErasuresInputQuery(TypedDict):
-    limit: NotRequired['int']
-    cursor: NotRequired['str']
-    end_user_id: NotRequired['str']
-
-class GetEndUserErasuresInput(TypedDict):
-    query: NotRequired['GetEndUserErasuresInputQuery']
-
-class GetEndUserErasuresResponse(TypedDict):
-    data: 'list[EndUserErasure]'
-    has_more: 'bool'
-    next_cursor: NotRequired['str']
-
-class PostEndUserErasuresInputBody(TypedDict):
-    end_user_id: 'str'
-    grace_days: NotRequired['Literal[0] | Literal[7]']
-
-class PostEndUserErasuresInput(TypedDict):
-    body: 'PostEndUserErasuresInputBody'
-
-type PostEndUserErasuresResponse = EndUserErasure
-
-class GetEndUserErasuresByIdInputPath(TypedDict):
-    id: 'str'
-
-class GetEndUserErasuresByIdInput(TypedDict):
-    path: 'GetEndUserErasuresByIdInputPath'
-
-type GetEndUserErasuresByIdResponse = EndUserErasure
-
-class GetEndUserErasuresByIdReceiptInputPath(TypedDict):
-    id: 'str'
-
-class GetEndUserErasuresByIdReceiptInput(TypedDict):
-    path: 'GetEndUserErasuresByIdReceiptInputPath'
-
-class GetEndUserErasuresByIdReceiptResponseInventoryValue(TypedDict):
-    digest: 'str | None'
-    project_count: 'int'
-    late_writes_until: 'str'
-    active_copies_purged_at: 'str | None'
-
-class GetEndUserErasuresByIdReceiptResponseSystemsItem(TypedDict):
-    boundary: 'str'
-    state: 'str'
-    attempts: 'int'
-    retries: 'int'
-    next_attempt_at: 'str | None'
-    failure_code: 'str | None'
-    evidence_reference: 'str | None'
-    completed_at: 'str | None'
-    updated_at: 'str | None'
-
-class GetEndUserErasuresByIdReceiptResponseProviderCopyStatesItem(TypedDict):
-    state: 'str | None'
-    confirmation_kind: 'str | None'
-    count: 'int'
-
-class GetEndUserErasuresByIdReceiptResponseVendorsItem(TypedDict):
-    provider: 'str'
-    state: 'str | None'
-    confirmation_kind: 'str | None'
-    count: 'int'
-
-class GetEndUserErasuresByIdReceiptResponseRemovedItem(TypedDict):
-    kind: 'str'
-    count: 'int'
-
-class GetEndUserErasuresByIdReceiptResponseKeptItem(TypedDict):
-    item: 'str'
-    reason: 'str'
-
-class GetEndUserErasuresByIdReceiptResponseLegalHoldsItem(TypedDict):
-    id: 'str'
-    boundaries: 'list[str]'
-    state: 'str | None'
-    placed_at: 'str'
-    review_due_at: 'str'
-    released_at: 'str | None'
-
-GetEndUserErasuresByIdReceiptResponseEventsItem = TypedDict('GetEndUserErasuresByIdReceiptResponseEventsItem', {
-    'type': 'str | None',
-    'boundary': 'str | None',
-    'from': 'str | None',
-    'to': 'str | None',
-    'reason': 'str | None',
-    'occurred_at': 'str',
-})
-
-class GetEndUserErasuresByIdReceiptResponse(TypedDict):
-    version: "Literal['organization-deletion-receipt-v1', 'scoped-deletion-receipt-v1']"
-    request_id: 'str'
-    organization_id: 'str'
-    scope_kind: NotRequired["Literal['organization', 'project', 'end_user']"]
-    project_id: NotRequired['str']
-    end_user_id: NotRequired['str']
-    basis: NotRequired["Literal['request', 'restore']"]
-    requested_by_api_key_id: NotRequired['str | None']
-    scope_version: 'str'
-    policy_version: 'str'
-    requested_by_user_id: 'str | None'
-    approved_by_user_id: 'str | None'
-    requested_at: 'str'
-    approved_at: 'str'
-    grace_expires_at: 'str'
-    cancelled_at: 'str | None'
-    purge_started_at: 'str | None'
-    completed_at: 'str | None'
-    generated_at: 'str'
-    state: "Literal['pending', 'completed', 'cancelled']"
-    inventory: 'GetEndUserErasuresByIdReceiptResponseInventoryValue | None'
-    systems: 'list[GetEndUserErasuresByIdReceiptResponseSystemsItem]'
-    provider_copy_states: 'list[GetEndUserErasuresByIdReceiptResponseProviderCopyStatesItem]'
-    vendors: NotRequired['list[GetEndUserErasuresByIdReceiptResponseVendorsItem]']
-    removed: NotRequired['list[GetEndUserErasuresByIdReceiptResponseRemovedItem]']
-    kept: NotRequired['list[GetEndUserErasuresByIdReceiptResponseKeptItem]']
-    legal_holds: 'list[GetEndUserErasuresByIdReceiptResponseLegalHoldsItem]'
-    events: 'list[GetEndUserErasuresByIdReceiptResponseEventsItem]'
-    sha256: 'str'
-
-class PostEndUserErasuresByIdCancelInputPath(TypedDict):
-    id: 'str'
-
-class PostEndUserErasuresByIdCancelInput(TypedDict):
-    path: 'PostEndUserErasuresByIdCancelInputPath'
-
-type PostEndUserErasuresByIdCancelResponse = EndUserErasure

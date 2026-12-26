@@ -4,6 +4,11 @@
 the public Bota API description: the operations marked for customers and the data types they use. Preview and
 device-only operations are not in it.
 
+The list `notAvailableYet` in `refresh.mjs` names the few customer operations that are described but not
+available yet. A refresh leaves them out, with the data types only they use and the sentences that point to
+them, and refuses any other difference from the public description. Take an entry out of the list only when the
+operation is available in production; the next refresh then adds it to both clients.
+
 `pin.json` records where it came from (the docs repository commit and the SHA-256 of the full description
 there) and the SHA-256 of `customer-openapi.json`. `npm run check` fails when the file and the pin disagree,
 when an operation has another audience or no `x-bota-sdk` name, or when a data type is missing or unused.

@@ -39,11 +39,11 @@ assert.deepEqual(groupedCalls.map(call => [call.init.method, call.url.pathname +
 const groupedPageCalls = [];
 const groupedPages = new BotaApiClient({ credentials: 'synthetic_packed_grouped_page', fetch: async url => {
   groupedPageCalls.push(new URL(url).search);
-  return new Response(JSON.stringify(groupedPageCalls.length === 1 ? { data: [{ id: 'era_packed' }], has_more: true, next_cursor: 'next/page' }
+  return new Response(JSON.stringify(groupedPageCalls.length === 1 ? { data: [{ id: 'session_packed' }], has_more: true, next_cursor: 'next/page' }
     : { data: [], has_more: false }), { headers: { 'content-type': 'application/json' } });
 } });
 let groupedPageItems = 0;
-for await (const page of groupedPages.endUserErasures.listPages({ query: { limit: 1 } }, { maxPages: 2 })) groupedPageItems += page.data.length;
+for await (const page of groupedPages.ask.sessions.listPages({ query: { limit: 1 } }, { maxPages: 2 })) groupedPageItems += page.data.length;
 assert.equal(groupedPageItems, 1); assert.deepEqual(groupedPageCalls, ['?limit=1', '?limit=1&cursor=next%2Fpage']);
 await assert.rejects(grouped.endUsers.delete({ path: { id: 'eu_packed' } }, { maxRetries: 1 }), { name: 'BotaMutationError', requestOutcome: 'not_submitted' });
 await assert.rejects(lostWrite.devices.unbind({ path: { id: 'dev_packed' } }), { name: 'BotaMutationError', requestOutcome: 'unknown' });

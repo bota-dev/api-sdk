@@ -10,8 +10,7 @@
     "ask",
     "integrations",
     "summary_templates",
-    "firmware_releases",
-    "end_user_erasures"
+    "firmware_releases"
   ],
   "methods": [
     {
@@ -1016,17 +1015,6 @@
       "summary": "Get Pending Commands. ``GET /devices/{id}/commands/pending``. One attempt; never retried."
     },
     {
-      "group": "devices.commands",
-      "name": "discover_offers",
-      "operation_id": "postDevicesByIdCommandsPending",
-      "input": "PostDevicesByIdCommandsPendingInput",
-      "response": "PostDevicesByIdCommandsPendingResponse",
-      "input_required": true,
-      "retry": false,
-      "paged": false,
-      "summary": "Discover Signed BLE Command Offers. ``POST /devices/{id}/commands/pending``. One attempt; never retried."
-    },
-    {
       "group": "devices",
       "name": "create_recording_grant",
       "operation_id": "postDevicesByIdGrant",
@@ -1322,61 +1310,6 @@
       "retry": false,
       "paged": false,
       "summary": "Remove a Highlight image. ``DELETE /recordings/{id}/highlights/{highlightId}/attachments/{attachmentId}``. One attempt; never retried."
-    },
-    {
-      "group": "end_user_erasures",
-      "name": "list",
-      "operation_id": "getEndUserErasures",
-      "input": "GetEndUserErasuresInput",
-      "response": "GetEndUserErasuresResponse",
-      "input_required": false,
-      "retry": false,
-      "paged": true,
-      "summary": "List end user erasures. ``GET /end-user-erasures``. One attempt; never retried."
-    },
-    {
-      "group": "end_user_erasures",
-      "name": "create",
-      "operation_id": "postEndUserErasures",
-      "input": "PostEndUserErasuresInput",
-      "response": "PostEndUserErasuresResponse",
-      "input_required": true,
-      "retry": false,
-      "paged": false,
-      "summary": "Erase an end user. ``POST /end-user-erasures``. One attempt; never retried."
-    },
-    {
-      "group": "end_user_erasures",
-      "name": "get",
-      "operation_id": "getEndUserErasuresById",
-      "input": "GetEndUserErasuresByIdInput",
-      "response": "GetEndUserErasuresByIdResponse",
-      "input_required": true,
-      "retry": false,
-      "paged": false,
-      "summary": "Get an end user erasure. ``GET /end-user-erasures/{id}``. One attempt; never retried."
-    },
-    {
-      "group": "end_user_erasures",
-      "name": "get_receipt",
-      "operation_id": "getEndUserErasuresByIdReceipt",
-      "input": "GetEndUserErasuresByIdReceiptInput",
-      "response": "GetEndUserErasuresByIdReceiptResponse",
-      "input_required": true,
-      "retry": false,
-      "paged": false,
-      "summary": "Get the receipt of an end user erasure. ``GET /end-user-erasures/{id}/receipt``. One attempt; never retried."
-    },
-    {
-      "group": "end_user_erasures",
-      "name": "cancel",
-      "operation_id": "postEndUserErasuresByIdCancel",
-      "input": "PostEndUserErasuresByIdCancelInput",
-      "response": "PostEndUserErasuresByIdCancelResponse",
-      "input_required": true,
-      "retry": false,
-      "paged": false,
-      "summary": "Cancel an end user erasure. ``POST /end-user-erasures/{id}/cancel``. One attempt; never retried."
     }
   ]
 }

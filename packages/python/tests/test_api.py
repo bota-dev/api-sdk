@@ -152,7 +152,7 @@ class GroupedMethodTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(API_OPERATIONS, {entry["operationId"]: {name: entry[name] for name in fields if name in entry} for entry in SUPPORTED})
         self.assertEqual((len(SUPPORTED), len(TABLE["unsupported"])), (124, 11))
         provenance = json.loads((GENERATED / "api" / "provenance.json").read_bytes())
-        self.assertEqual((provenance["operationCount"], provenance["unsupportedOperationCount"]), (124, 11))
+        self.assertEqual((provenance["operationCount"], provenance["unsupportedOperationCount"]), (118, 11))
         self.assertEqual(provenance["inputs"]["customer-openapi.json"], TABLE["descriptionSha256"])
         for name, value in provenance["inputs"].items():
             self.assertEqual(generation.digest((generation.CONTRACT / name).read_bytes()), value)
@@ -161,7 +161,7 @@ class GroupedMethodTests(unittest.IsolatedAsyncioTestCase):
         packaged = json.loads((GENERATED / "api" / "methods.json").read_bytes())
         self.assertEqual([(item["group"], item["name"], item["operation_id"]) for item in packaged["methods"]],
                          [(entry["group"], entry["name"], entry["operationId"]) for entry in SUPPORTED])
-        self.assertEqual(len({(entry["group"], entry["name"]) for entry in SUPPORTED}), 124)
+        self.assertEqual(len({(entry["group"], entry["name"]) for entry in SUPPORTED}), 118)
         client, transport = client_for(refused)
         async with client:
             first_beta = [item["name"] for item in json.loads((GENERATED / "methods.json").read_bytes())]
@@ -408,12 +408,12 @@ class GroupedMethodTests(unittest.IsolatedAsyncioTestCase):
             ([more], rt.UNSET, {"cursor": "next"}, 0, 1), ([more, more], rt.UNSET, None, 1, 2),
             ([more], {"max_pages": 1}, None, 1, 1), ([more], {"max_items": 1}, None, 0, 1), ([more], {"max_items": 2}, None, 1, 1),
         ):
-            for group in ("devices", "end_user_erasures"):
+            for lists in (lambda api: api.devices, lambda api: api.ask.sessions):
                 client, transport = serving(*answers)
                 count = 0
                 async with client:
                     with self.assertRaises(BotaApiError, msg=str((answers, options, query))) as caught:
-                        async for _ in getattr(client, group).list_pages(rt.UNSET if query is None else {"query": query}, options):
+                        async for _ in lists(client).list_pages(rt.UNSET if query is None else {"query": query}, options):
                             count += 1
                 self.assertEqual((caught.exception.kind, count, len(transport.calls)), ("pagination", yielded, sent))
         client, transport = serving({"data": [], "has_more": False})
@@ -427,7 +427,7 @@ class GroupedMethodTests(unittest.IsolatedAsyncioTestCase):
                 lambda: client.devices.list_pages(MappingProxyType({})), lambda: client.devices.list_pages(None),
             ):
                 await self.assert_fails(drain(attempt()), "invalid_input")
-            await self.assert_fails(drain(client.end_user_erasures.list_pages(rt.UNSET, {"cancel_event": cancelled})), "aborted")
+            await self.assert_fails(drain(client.ask.sessions.list_pages(rt.UNSET, {"cancel_event": cancelled})), "aborted")
         await self.assert_fails(drain(client.devices.list_pages()), "invalid_input")
         self.assertEqual(transport.calls, [])
 

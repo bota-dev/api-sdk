@@ -94,7 +94,6 @@ export type ApiOperation =
   | 'deleteEndUsersByIdUserToken'
   | 'getDevicesStats'
   | 'getDevicesByIdCommandsPending'
-  | 'postDevicesByIdCommandsPending'
   | 'postDevicesByIdGrant'
   | 'postAskSessionsByIdActiveLeaf'
   | 'postAskSessionsByIdStop'
@@ -121,12 +120,7 @@ export type ApiOperation =
   | 'getRecordingsByIdHighlights'
   | 'putRecordingsByIdHighlightsByHighlightId'
   | 'putRecordingsByIdHighlightsByHighlightIdAttachmentsByAttachmentId'
-  | 'deleteRecordingsByIdHighlightsByHighlightIdAttachmentsByAttachmentId'
-  | 'getEndUserErasures'
-  | 'postEndUserErasures'
-  | 'getEndUserErasuresById'
-  | 'getEndUserErasuresByIdReceipt'
-  | 'postEndUserErasuresByIdCancel';
+  | 'deleteRecordingsByIdHighlightsByHighlightIdAttachmentsByAttachmentId';
 /** The lists whose pinned description marks a cursor. Only these have a paging method. */
 export type ApiPageOperation =
   | 'getEndUsersByIdTermsEvents'
@@ -136,8 +130,7 @@ export type ApiPageOperation =
   | 'getTranscriptions'
   | 'getSummaries'
   | 'getAskSessions'
-  | 'getAskSessionsByIdMessages'
-  | 'getEndUserErasures';
+  | 'getAskSessionsByIdMessages';
 
 export class EndUsersConfigApi {
   readonly #call: ApiCall;
@@ -280,11 +273,6 @@ export class DevicesCommandsApi {
   /** Get Pending Commands. `GET /devices/{id}/commands/pending` One attempt; never retried. */
   listPending(input: ApiInput<'getDevicesByIdCommandsPending'>, options?: ApiOptions<'getDevicesByIdCommandsPending'>): Promise<ApiResult<'getDevicesByIdCommandsPending'>> {
     return this.#call('getDevicesByIdCommandsPending', input, options);
-  }
-
-  /** Discover Signed BLE Command Offers. `POST /devices/{id}/commands/pending` One attempt; never retried. */
-  discoverOffers(input: ApiInput<'postDevicesByIdCommandsPending'>, options?: ApiOptions<'postDevicesByIdCommandsPending'>): Promise<ApiResult<'postDevicesByIdCommandsPending'>> {
-    return this.#call('postDevicesByIdCommandsPending', input, options);
   }
 }
 
@@ -976,46 +964,6 @@ export class FirmwareReleasesApi {
   }
 }
 
-export class EndUserErasuresApi {
-  readonly #call: ApiCall;
-  readonly #pages: ApiPages;
-
-  constructor(call: ApiCall, pages: ApiPages) {
-    this.#call = call;
-    this.#pages = pages;
-  }
-
-  /** List end user erasures. `GET /end-user-erasures` One attempt; never retried. */
-  list(input?: ApiInput<'getEndUserErasures'>, options?: ApiOptions<'getEndUserErasures'>): Promise<ApiResult<'getEndUserErasures'>> {
-    return this.#call('getEndUserErasures', input, options);
-  }
-
-  /** Every page of `list`, following the cursor until the last page. One attempt for each page. */
-  listPages(input?: ApiInput<'getEndUserErasures'>, options?: ApiPageOptions<'getEndUserErasures'>): AsyncGenerator<ApiPage<'getEndUserErasures'>, void, unknown> {
-    return this.#pages('getEndUserErasures', input, options);
-  }
-
-  /** Erase an end user. `POST /end-user-erasures` One attempt; never retried. */
-  create(input: ApiInput<'postEndUserErasures'>, options?: ApiOptions<'postEndUserErasures'>): Promise<ApiResult<'postEndUserErasures'>> {
-    return this.#call('postEndUserErasures', input, options);
-  }
-
-  /** Get an end user erasure. `GET /end-user-erasures/{id}` One attempt; never retried. */
-  get(input: ApiInput<'getEndUserErasuresById'>, options?: ApiOptions<'getEndUserErasuresById'>): Promise<ApiResult<'getEndUserErasuresById'>> {
-    return this.#call('getEndUserErasuresById', input, options);
-  }
-
-  /** Get the receipt of an end user erasure. `GET /end-user-erasures/{id}/receipt` One attempt; never retried. */
-  getReceipt(input: ApiInput<'getEndUserErasuresByIdReceipt'>, options?: ApiOptions<'getEndUserErasuresByIdReceipt'>): Promise<ApiResult<'getEndUserErasuresByIdReceipt'>> {
-    return this.#call('getEndUserErasuresByIdReceipt', input, options);
-  }
-
-  /** Cancel an end user erasure. `POST /end-user-erasures/{id}/cancel` One attempt; never retried. */
-  cancel(input: ApiInput<'postEndUserErasuresByIdCancel'>, options?: ApiOptions<'postEndUserErasuresByIdCancel'>): Promise<ApiResult<'postEndUserErasuresByIdCancel'>> {
-    return this.#call('postEndUserErasuresByIdCancel', input, options);
-  }
-}
-
 export class BotaApi {
   readonly auth: AuthApi;
   readonly config: ConfigApi;
@@ -1028,7 +976,6 @@ export class BotaApi {
   readonly integrations: IntegrationsApi;
   readonly summaryTemplates: SummaryTemplatesApi;
   readonly firmwareReleases: FirmwareReleasesApi;
-  readonly endUserErasures: EndUserErasuresApi;
 
   constructor(call: ApiCall, pages: ApiPages) {
     this.auth = new AuthApi(call, pages);
@@ -1042,6 +989,5 @@ export class BotaApi {
     this.integrations = new IntegrationsApi(call, pages);
     this.summaryTemplates = new SummaryTemplatesApi(call, pages);
     this.firmwareReleases = new FirmwareReleasesApi(call, pages);
-    this.endUserErasures = new EndUserErasuresApi(call, pages);
   }
 }

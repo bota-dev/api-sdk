@@ -130,7 +130,7 @@ test('named-client generation and separate provenance bind exact source, schema,
     clientSourceSha256: 'generated/client.ts', entrySourceSha256: 'index.ts' })) assert.equal(provenance[property], digest(await read(file)), property);
   assert.equal(provenance.methodsSha256, digest(json(methods)));
   assert.equal(provenance.mutationOperationCount, 2);
-  assert.equal(provenance.apiOperationCount, 124);
+  assert.equal(provenance.apiOperationCount, 118);
   assert.equal(provenance.apiOperationsSha256, digest(await read('generated/api-operations.json')));
   assert.equal(provenance.apiRendererScriptSha256, digest(await read('api-generation.mjs')));
   assert.deepEqual(provenance.mutationSource, mutations.source);
