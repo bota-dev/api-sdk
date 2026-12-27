@@ -49,14 +49,21 @@ export function assemble({ typescript, python, output, commit, root = repository
     copyFileSync(join(root, path), join(output, name));
     return { name, sha256: sha256(readFileSync(join(output, name))) };
   });
-  // Reads and writes are generated from two reviewed commits of the public API description.
+  // The first-beta reads and writes are generated from two reviewed commits of the public API description.
   const contract = (cohort, description) => {
     const { source } = readJson(join(root, 'packages/typescript', cohort));
     const bytes = gunzipSync(readFileSync(join(root, 'packages/typescript', description)));
     return { version: JSON.parse(bytes).info.version, sha256: source.sha256, commit: source.commit };
   };
+  // Every grouped method comes from the pinned customer description.
+  const customer = () => {
+    const pin = readJson(join(root, 'contract/pin.json'));
+    const bytes = readFileSync(join(root, 'contract/customer-openapi.json'));
+    assert.equal(sha256(bytes), pin.sha256, 'The customer API description is not the pinned one');
+    return { version: JSON.parse(bytes).info.version, sha256: pin.sha256, commit: pin.source.commit };
+  };
   const record = { format: 1, repository: 'bota-dev/api-sdk', commit, version: release.npm, pythonVersion: release.python, date: release.date,
-    apiContract: { reads: contract('cohort.json', 'source-openapi.json.gz'),
+    apiContract: { customer: customer(), reads: contract('cohort.json', 'source-openapi.json.gz'),
       writes: contract('mutation-cohort.json', 'mutation-source-openapi.json.gz') }, files, consumerChecks };
   writeFileSync(join(output, recordName), `${JSON.stringify(record, null, 2)}\n`);
   return record;

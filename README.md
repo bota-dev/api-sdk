@@ -213,8 +213,9 @@ Publishing is off while `enabled` is `false` in `config/production-approval.json
 6. **Finish.** If one registry fails, approve the same card again. A file that is already
    public with the same bytes is left alone; other bytes stop the release. No newer
    version can be released while an older one is only partly public.
-7. **Record.** A GitHub pre-release holds the files, their digests, the API description
-   digests and the read-back result.
+7. **Record.** A GitHub pre-release holds the files, their digests, the digests
+   of the customer API description and of the two first-beta descriptions, and the
+   read-back result.
 
 **Dry run.** Every pull request runs all steps up to the upload (`Release dry run`). To run
 them for `main`, start `Release candidate` by hand; that never asks for approval.
