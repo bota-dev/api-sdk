@@ -5,10 +5,14 @@ import asyncio
 from collections.abc import AsyncIterator, Callable, Awaitable
 from typing import TYPE_CHECKING
 
-from .runtime import Request, Response
+from .runtime import Request, RequestNotSent, Response
 
 if TYPE_CHECKING:
     import aiohttp
+
+
+# Every method of the operation table; tests/test_native.py sends each of them.
+METHODS = frozenset({"GET", "POST", "PUT", "PATCH", "DELETE"})
 
 
 class NativeTransportError(Exception):
@@ -28,12 +32,12 @@ class AiohttpTransport:
         import aiohttp
         from yarl import URL
 
+        loop = asyncio.get_running_loop()
+        if request.method not in METHODS or self._closed or self._loop is not None and self._loop is not loop:
+            raise RequestNotSent()
         failed = False
         result: Response | None = None
         try:
-            loop = asyncio.get_running_loop()
-            if request.method not in {"GET", "POST", "PATCH"} or self._closed or self._loop is not None and self._loop is not loop:
-                raise NativeTransportError()
             if self._session is None:
                 self._loop = loop
                 self._session = aiohttp.ClientSession(
@@ -48,7 +52,7 @@ class AiohttpTransport:
             async def one_handler(req: aiohttp.ClientRequest, handler: Callable[[aiohttp.ClientRequest], Awaitable[aiohttp.ClientResponse]]) -> aiohttp.ClientResponse:
                 nonlocal invocations
                 if invocations:
-                    # aiohttp may reconnect idempotent requests internally. Its
+                    # aiohttp may reconnect GET, PUT and DELETE internally. Its
                     # public per-request middleware runs again before the next
                     # handler invocation: refuse that implicit second send.
                     raise NativeTransportError()
@@ -59,6 +63,8 @@ class AiohttpTransport:
                 request.method, URL(request.url, encoded=True), headers=request.headers, data=request.body,
                 allow_redirects=False, middlewares=(one_handler,),
                 timeout=aiohttp.ClientTimeout(total=None), ssl=True, proxy=None, auto_decompress=False,
+                # Without this aiohttp adds a media type to a write that has no body.
+                skip_auto_headers=("Content-Type",),
             )
             headers: dict[str, str] = {}
             for name, value in received.headers.items():

@@ -22,6 +22,8 @@ only when it is on the repository's releases page.
   `~` as `%7E`). The API reads the same value as before.
 - Only the eleven reads of the first beta are retried. Every other operation, including the new reads, is sent
   once. A write that was sent and then failed still reports an unknown result.
+- Python: a write that the default transport refuses before sending, such as one from another event loop, now
+  reports `not_submitted` instead of `unknown`. A write without a body no longer sends a `Content-Type` header.
 
 ## 0.1.0-beta.0 (2026-12-26)
 
