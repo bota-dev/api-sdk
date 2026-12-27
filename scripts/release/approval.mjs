@@ -116,10 +116,11 @@ export async function createTag(record, api = github) {
 }
 
 export function notesFor(record, notes) {
-  const { reads, writes } = record.apiContract;
+  const { customer, reads, writes } = record.apiContract;
   return [notes, '', 'This is a beta. Install the exact version:', '', '```sh', `npm install --save-exact ${npmPackage}@${record.version}`,
     `python -m pip install ${pypiPackage}==${record.pythonVersion}`, '```', '',
-    `Public API description ${reads.version}: reads SHA-256 \`${reads.sha256}\`, writes SHA-256 \`${writes.sha256}\`.`, ''].join('\n');
+    `Customer API description ${customer.version}: SHA-256 \`${customer.sha256}\`.`, '',
+    `Public API description ${reads.version} for the method names of the first beta: reads SHA-256 \`${reads.sha256}\`, writes SHA-256 \`${writes.sha256}\`.`, ''].join('\n');
 }
 
 export function resultText(record, state, results) {

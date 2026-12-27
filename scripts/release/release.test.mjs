@@ -52,6 +52,11 @@ test('the candidate is exactly the qualified files, with the API contract on rec
   const { record, paths } = candidate();
   const { digest } = loadCandidate(paths.output);
   assert.deepEqual(record.files.map(file => file.name), Object.values(names));
+  const pin = JSON.parse(readFileSync(new URL('../../contract/pin.json', import.meta.url)));
+  assert.deepEqual(Object.keys(record.apiContract), ['customer', 'reads', 'writes']);
+  assert.equal(record.apiContract.customer.sha256, pin.sha256);
+  assert.equal(record.apiContract.customer.commit, pin.source.commit);
+  assert.match(record.apiContract.customer.version, /^\d+\.\d+\.\d+$/);
   assert.match(record.apiContract.reads.sha256, /^[0-9a-f]{64}$/);
   assert.match(record.apiContract.writes.version, /^\d+\.\d+\.\d+$/);
   assert.throws(() => loadCandidate(paths.output, 'b'.repeat(64)), /not the approved candidate/);
@@ -202,6 +207,8 @@ test('the result names what is public and what remains', async () => {
   const text = resultText(record, await look(record, { npm: true }), { npm: 'success', PyPI: 'failure' });
   assert.match(text, /Holds this version: npm\n- Remains: PyPI\n- Not finished: PyPI failure\. Approve the same release card again/);
   assert.match(notesFor(record, '- A change.'), new RegExp(`npm install --save-exact @bota\\.dev/api-sdk@${release.npm.replaceAll('.', '\\.')}`));
+  // The notes name the description of the grouped methods and the two of the first beta.
+  for (const { sha256: digest } of Object.values(record.apiContract)) assert.ok(notesFor(record, '- A change.').includes(`\`${digest}\``));
   if (release.date) assert.ok(planText(record, await look(record)).length <= 2400);
 });
 
