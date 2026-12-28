@@ -4,7 +4,7 @@
 Public versions are on the [releases page](https://github.com/bota-dev/api-sdk/releases).
 
 ```sh
-python -m pip install bota-api-sdk==0.1.0b0
+python -m pip install bota-api-sdk==0.1.0b1
 ```
 
 This MIT-licensed package implements an async-only `BotaApiClient` for CPython

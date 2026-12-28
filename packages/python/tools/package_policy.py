@@ -18,7 +18,7 @@ import tomllib
 import zipfile
 
 PACKAGE = "bota-api-sdk"
-VERSION = "0.1.0b0"
+VERSION = "0.1.0b1"
 DIST = f"bota_api_sdk-{VERSION}"
 DIST_INFO = f"{DIST}.dist-info"
 WHEEL_NAME = f"{DIST}-py3-none-any.whl"

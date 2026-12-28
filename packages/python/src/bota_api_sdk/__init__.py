@@ -23,7 +23,7 @@ from .runtime import (
     UnsetType,
 )
 
-__version__ = "0.1.0b0"
+__version__ = "0.1.0b1"
 __all__ = [
     "ApiCall", "ApiPages", "BotaApiClient", "BotaApiError", "BotaMutationError", "BotaMutationCancelledError", "CredentialContext", "ReadResult", "Request", "RequestOptions", "MutationRequestOptions", "OneAttemptPageOptions", "PageOptions",
     "Response", "Transport", "UNSET", "UnsetType", "api_models", "models", "mutation_models", "__version__",

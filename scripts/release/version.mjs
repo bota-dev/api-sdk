@@ -19,8 +19,8 @@ export const versionFiles = [
 // These may name any version: the source itself, the history, dated records and the locks' third-party entries.
 const otherVersions = /^(?:release\.json|CHANGELOG\.md|package-lock\.json|docs\/reviews\/.*|packages\/python\/requirements\/.*|scripts\/release\/.*\.test\.mjs)$/;
 // The provenance files record the lock and manifest digests, so they follow every version change, in this order.
-const generators = ['generate.mjs', 'generate-mutations.mjs', 'generate-client.mjs', 'conformance/provenance.mjs',
-  'mutations/provenance.mjs', 'runtime-provenance.mjs'];
+export const generators = ['generate.mjs', 'generate-mutations.mjs', 'generate-api.mjs', 'generate-client.mjs',
+  'conformance/provenance.mjs', 'mutations/provenance.mjs', 'runtime-provenance.mjs'];
 
 /** Only a beta may be written: leaving beta is the owner's decision, and changes more than a version. */
 export function parseVersion(npm) {

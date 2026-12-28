@@ -142,7 +142,7 @@ async def task_cancellation() -> None:
 async def main() -> None:
     installed = Path(bota_api_sdk.__file__).resolve()
     assert installed.is_relative_to(Path(sys.prefix).resolve()), "source_checkout_import"
-    assert bota_api_sdk.__version__ == importlib.metadata.version("bota-api-sdk") == "0.1.0b0"
+    assert bota_api_sdk.__version__ == importlib.metadata.version("bota-api-sdk") == "0.1.0b1"
     assert importlib.metadata.version("aiohttp") == "3.14.5"
     assert importlib.metadata.version("yarl") == "1.25.1"
     runtime_only = "--runtime-only" in sys.argv
