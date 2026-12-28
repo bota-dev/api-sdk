@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { changelogSection, checkVersion, compareVersions, parseVersion, readRelease, releaseNotes, repositoryRoot, setVersion, versionFiles } from './version.mjs';
+import { changelogSection, checkVersion, compareVersions, generators, parseVersion, readRelease, releaseNotes, repositoryRoot, setVersion, versionFiles } from './version.mjs';
 
 const { npm: current, python: currentPython, parts } = readRelease();
 const next = `${parts[0]}.${parts[1]}.${parts[2]}-beta.${parts[3] + 1}`;
@@ -23,6 +23,13 @@ function fixture() {
 }
 
 test('every file in this repository has the one version', () => { checkVersion(); });
+
+test('a version change renews every generated file that the package check compares', () => {
+  const { scripts } = JSON.parse(readFileSync(join(repositoryRoot, 'packages/typescript/package.json'), 'utf8'));
+  const compared = [...scripts.check.matchAll(/node (\S+\.mjs) --check/g)].map(match => match[1]);
+  // The reviewed migration record does not follow the version.
+  assert.deepEqual(generators, compared.filter(name => name !== 'migration-provenance.mjs'));
+});
 
 test('only beta versions are accepted and they map to one PyPI version', () => {
   assert.equal(parseVersion('1.20.3-beta.14').python, '1.20.3b14');
