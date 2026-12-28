@@ -4,18 +4,18 @@
   "inputs": {
     "customer-openapi.json": "c8d8859b9207f9adc218248e7101ed4fb5f047e9f723eb31814b4bd85dbfd4c4",
     "pin.json": "82eb84e92c1115a53c53f207774979849337640ece256ad4e47031146146a4c0",
-    "operations.json": "21e29d498b1beee8fa2abe7f090af32fa2b12f0b10b3ace045c2b5ab6a8af3a0"
+    "operations.json": "5eaf15cc5b0d867d108eab5e988f6c54c9ff7cfa6ade27e770b71636f6596ae4"
   },
-  "generatorSha256": "86eb5a651135ccf29c1f25d3429a3a0f89956fb9ced655e8cc9e1976c166afed",
+  "generatorSha256": "97d4b678ecf2559f1902ce34d11eb5a17ca08f06d242b03f4f52b5fe04e9f140",
   "rendererSha256": "75312d6148d5928741bb3d363f42ba92bce8857c6a46a63ef61751cdf5e31533",
   "operationCount": 118,
   "unsupportedOperationCount": 11,
   "outputs": {
     "__init__.py": "af533df52381ed5ca9e22d9d869ffab47e2d82b938625463380273ffde555287",
     "models.py": "08b3afd044fc5690bb6beacca8140de666abd4ff6fa1ca15b7dfe19f2dca8a69",
-    "client.py": "db3056b5cb66a3a2c2f1f0e2a3e8c28e75a5cf2e322c436273fb81881cf58aa1",
+    "client.py": "e7aef6f08460aafdf297cb32c901bcd473844dc962811171ce20647e395cadda",
     "operations.py": "f537cbdc7fbe10c96972a99146bec92cd0b7f2801198dcdb7818a36ba44a76b3",
-    "methods.json": "bcc1b14bdad75c7b3aef55775184a0c6cf2adbc64978c781e2f351269c694957"
+    "methods.json": "eeb42fc0d84a32d121e82413cf4002ba3defd6d25577e8c626719bea46660d9e"
   },
   "limitations": "Annotation generation only; no runtime response validation and no live backend acceptance."
 }

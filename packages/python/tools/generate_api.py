@@ -89,6 +89,8 @@ def summary(operation: dict, entry: dict) -> str:
     text = " ".join(str(operation.get("summary") or entry["operationId"]).split())
     text = re.sub(r"[^ -~]", "", text).replace("\\", "").replace('"', "'").rstrip(".")
     note = "" if entry["retry"] else " One attempt; never retried."
+    if "note" in entry:
+        note += f" {entry['note']}"
     return f"{text}. ``{entry['method']} {entry['path']}``.{note}"
 
 

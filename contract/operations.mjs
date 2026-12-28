@@ -10,6 +10,14 @@ import { casesText, planCases } from './cases.mjs';
 /** The reads certified for automatic retries. Deliberate admission: a new GET is not retried. */
 export const certifiedReads = ['getAuthIdentity', 'getEndUsers', 'getEndUsersById', 'getDevices', 'getDevicesById',
   'getRecordings', 'getRecordingsById', 'getTranscriptions', 'getTranscriptionsById', 'getSummaries', 'getSummariesById'];
+/** Operations that do nothing useful until the device runs software with the feature: find device and recording marks. */
+export const needsDeviceSoftware = ['postDevicesByIdFindBinding', 'postDevicesByIdFindBindingAck', 'postDevicesByIdFindGrant',
+  'getRecordingsByIdEncryptedUploadV2SessionsBySessionIdMarkersAuthorization',
+  'postRecordingsByIdEncryptedUploadV2SessionsBySessionIdMarkersAuthorization',
+  'postRecordingsByIdEncryptedUploadV2SessionsBySessionIdMarkersBatch',
+  'getRecordingsByIdEncryptedUploadV2SessionsBySessionIdMarkers',
+  'getRecordingsByIdMarkers', 'getRecordingsByIdStreamingStatus'];
+export const deviceSoftwareNote = 'Needs device software that supports this feature.';
 export const reasons = {
   streamed_answer: 'The answer can be an event stream. It needs maintained code and its own recovery rules.',
   binary_request_body: 'The request body is not JSON. The runtime sends JSON only.',
@@ -114,6 +122,7 @@ export function planOperations(document) {
       })),
       retry,
       ...(mark ? { pagination: mark } : {}),
+      ...(needsDeviceSoftware.includes(operation.operationId) ? { note: deviceSoftwareNote } : {}),
     });
     // Automatic paging needs an optional string cursor in the query and one JSON answer.
     if (mark?.style === 'cursor') {
@@ -123,6 +132,7 @@ export function planOperations(document) {
     }
   }
   assert.deepEqual(supported.filter(entry => entry.retry).map(entry => entry.operationId).sort(), [...certifiedReads].sort(), 'operations_certified_reads');
+  assert.deepEqual(supported.filter(entry => entry.note).map(entry => entry.operationId).sort(), [...needsDeviceSoftware].sort(), 'operations_device_software');
   return { supported, unsupported };
 }
 
@@ -153,9 +163,9 @@ Each method is on the client object, for example \`client.endUsers.list()\` in T
 \`client.end_users.list()\` in Python. Only the operations marked "yes" under Retried are sent again
 after a failure that may be temporary. Every other operation is sent once.
 
-| Operation | TypeScript | Python | Retried | Paging methods |
-|---|---|---|---|---|
-${table.supported.map(entry => `| ${call(entry)} | \`${typescript(entry)}\` | \`${python(entry)}\` | ${entry.retry ? 'yes' : 'no'} | ${paging(entry)} |`).join('\n')}
+| Operation | TypeScript | Python | Retried | Paging methods | Note |
+|---|---|---|---|---|---|
+${table.supported.map(entry => `| ${call(entry)} | \`${typescript(entry)}\` | \`${python(entry)}\` | ${entry.retry ? 'yes' : 'no'} | ${paging(entry)} | ${entry.note ?? ''} |`).join('\n')}
 
 ## Operations without a method
 

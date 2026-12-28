@@ -349,15 +349,15 @@ class DevicesApi:
         return cast('ReadResult[models.PostDevicesByIdWifiConfigGrantResponse]', cast(object, await self._call('postDevicesByIdWifiConfigGrant', input, options)))
 
     async def create_find_binding(self, input: models.PostDevicesByIdFindBindingInput, options: MutationRequestOptions | UnsetType = UNSET) -> ReadResult[models.PostDevicesByIdFindBindingResponse]:
-        """Create current Find binding confirmation. ``POST /devices/{id}/find-binding``. One attempt; never retried."""
+        """Create current Find binding confirmation. ``POST /devices/{id}/find-binding``. One attempt; never retried. Needs device software that supports this feature."""
         return cast('ReadResult[models.PostDevicesByIdFindBindingResponse]', cast(object, await self._call('postDevicesByIdFindBinding', input, options)))
 
     async def acknowledge_find_binding(self, input: models.PostDevicesByIdFindBindingAckInput, options: MutationRequestOptions | UnsetType = UNSET) -> ReadResult[models.PostDevicesByIdFindBindingAckResponse]:
-        """Acknowledge durable Find binding confirmation. ``POST /devices/{id}/find-binding/ack``. One attempt; never retried."""
+        """Acknowledge durable Find binding confirmation. ``POST /devices/{id}/find-binding/ack``. One attempt; never retried. Needs device software that supports this feature."""
         return cast('ReadResult[models.PostDevicesByIdFindBindingAckResponse]', cast(object, await self._call('postDevicesByIdFindBindingAck', input, options)))
 
     async def create_find_grant(self, input: models.PostDevicesByIdFindGrantInput, options: MutationRequestOptions | UnsetType = UNSET) -> ReadResult[models.PostDevicesByIdFindGrantResponse]:
-        """Create BLE Find Grant. ``POST /devices/{id}/find-grant``. One attempt; never retried."""
+        """Create BLE Find Grant. ``POST /devices/{id}/find-grant``. One attempt; never retried. Needs device software that supports this feature."""
         return cast('ReadResult[models.PostDevicesByIdFindGrantResponse]', cast(object, await self._call('postDevicesByIdFindGrant', input, options)))
 
     async def create_factory_reset_grant(self, input: models.PostDevicesByIdFactoryResetGrantInput, options: MutationRequestOptions | UnsetType = UNSET) -> ReadResult[models.PostDevicesByIdFactoryResetGrantResponse]:
@@ -397,19 +397,19 @@ class RecordingsEncryptedUploadsApi:
         return cast('ReadResult[models.GetRecordingsByIdEncryptedUploadV2SessionsBySessionIdResponse]', cast(object, await self._call('getRecordingsByIdEncryptedUploadV2SessionsBySessionId', input, options)))
 
     async def get_marker_authorization(self, input: models.GetRecordingsByIdEncryptedUploadV2SessionsBySessionIdMarkersAuthorizationInput, options: MutationRequestOptions | UnsetType = UNSET) -> ReadResult[models.GetRecordingsByIdEncryptedUploadV2SessionsBySessionIdMarkersAuthorizationResponse]:
-        """Recover Recording Marker Authorization. ``GET /recordings/{id}/encrypted-upload-v2/sessions/{session_id}/markers/authorization``. One attempt; never retried."""
+        """Recover Recording Marker Authorization. ``GET /recordings/{id}/encrypted-upload-v2/sessions/{session_id}/markers/authorization``. One attempt; never retried. Needs device software that supports this feature."""
         return cast('ReadResult[models.GetRecordingsByIdEncryptedUploadV2SessionsBySessionIdMarkersAuthorizationResponse]', cast(object, await self._call('getRecordingsByIdEncryptedUploadV2SessionsBySessionIdMarkersAuthorization', input, options)))
 
     async def authorize_markers(self, input: models.PostRecordingsByIdEncryptedUploadV2SessionsBySessionIdMarkersAuthorizationInput, options: MutationRequestOptions | UnsetType = UNSET) -> ReadResult[models.PostRecordingsByIdEncryptedUploadV2SessionsBySessionIdMarkersAuthorizationResponse]:
-        """Authorize Recording Marker Batch. ``POST /recordings/{id}/encrypted-upload-v2/sessions/{session_id}/markers/authorization``. One attempt; never retried."""
+        """Authorize Recording Marker Batch. ``POST /recordings/{id}/encrypted-upload-v2/sessions/{session_id}/markers/authorization``. One attempt; never retried. Needs device software that supports this feature."""
         return cast('ReadResult[models.PostRecordingsByIdEncryptedUploadV2SessionsBySessionIdMarkersAuthorizationResponse]', cast(object, await self._call('postRecordingsByIdEncryptedUploadV2SessionsBySessionIdMarkersAuthorization', input, options)))
 
     async def submit_markers(self, input: models.PostRecordingsByIdEncryptedUploadV2SessionsBySessionIdMarkersBatchInput, options: MutationRequestOptions | UnsetType = UNSET) -> ReadResult[models.PostRecordingsByIdEncryptedUploadV2SessionsBySessionIdMarkersBatchResponse]:
-        """Submit Encrypted Recording Marker Batch. ``POST /recordings/{id}/encrypted-upload-v2/sessions/{session_id}/markers/batch``. One attempt; never retried."""
+        """Submit Encrypted Recording Marker Batch. ``POST /recordings/{id}/encrypted-upload-v2/sessions/{session_id}/markers/batch``. One attempt; never retried. Needs device software that supports this feature."""
         return cast('ReadResult[models.PostRecordingsByIdEncryptedUploadV2SessionsBySessionIdMarkersBatchResponse]', cast(object, await self._call('postRecordingsByIdEncryptedUploadV2SessionsBySessionIdMarkersBatch', input, options)))
 
     async def list_markers(self, input: models.GetRecordingsByIdEncryptedUploadV2SessionsBySessionIdMarkersInput, options: MutationRequestOptions | UnsetType = UNSET) -> ReadResult[models.GetRecordingsByIdEncryptedUploadV2SessionsBySessionIdMarkersResponse]:
-        """Read Recording Markers. ``GET /recordings/{id}/encrypted-upload-v2/sessions/{session_id}/markers``. One attempt; never retried."""
+        """Read Recording Markers. ``GET /recordings/{id}/encrypted-upload-v2/sessions/{session_id}/markers``. One attempt; never retried. Needs device software that supports this feature."""
         return cast('ReadResult[models.GetRecordingsByIdEncryptedUploadV2SessionsBySessionIdMarkersResponse]', cast(object, await self._call('getRecordingsByIdEncryptedUploadV2SessionsBySessionIdMarkers', input, options)))
 
 
@@ -487,11 +487,11 @@ class RecordingsApi:
         return cast('ReadResult[models.PostRecordingsByIdUploadCompleteResponse]', cast(object, await self._call('postRecordingsByIdUploadComplete', input, options)))
 
     async def list_markers(self, input: models.GetRecordingsByIdMarkersInput, options: MutationRequestOptions | UnsetType = UNSET) -> ReadResult[models.GetRecordingsByIdMarkersResponse]:
-        """Read Recording Markers for Playback. ``GET /recordings/{id}/markers``. One attempt; never retried."""
+        """Read Recording Markers for Playback. ``GET /recordings/{id}/markers``. One attempt; never retried. Needs device software that supports this feature."""
         return cast('ReadResult[models.GetRecordingsByIdMarkersResponse]', cast(object, await self._call('getRecordingsByIdMarkers', input, options)))
 
     async def get_streaming_status(self, input: models.GetRecordingsByIdStreamingStatusInput, options: MutationRequestOptions | UnsetType = UNSET) -> ReadResult[models.GetRecordingsByIdStreamingStatusResponse]:
-        """Read Protected Stream Marker Status. ``GET /recordings/{id}/streaming-status``. One attempt; never retried."""
+        """Read Protected Stream Marker Status. ``GET /recordings/{id}/streaming-status``. One attempt; never retried. Needs device software that supports this feature."""
         return cast('ReadResult[models.GetRecordingsByIdStreamingStatusResponse]', cast(object, await self._call('getRecordingsByIdStreamingStatus', input, options)))
 
     async def search(self, input: models.PostRecordingsSearchInput | UnsetType = UNSET, options: MutationRequestOptions | UnsetType = UNSET) -> ReadResult[models.PostRecordingsSearchResponse]:

@@ -321,22 +321,22 @@ export class RecordingsEncryptedUploadsApi {
     return this.#call('getRecordingsByIdEncryptedUploadV2SessionsBySessionId', input, options);
   }
 
-  /** Recover Recording Marker Authorization. `GET /recordings/{id}/encrypted-upload-v2/sessions/{session_id}/markers/authorization` One attempt; never retried. */
+  /** Recover Recording Marker Authorization. `GET /recordings/{id}/encrypted-upload-v2/sessions/{session_id}/markers/authorization` One attempt; never retried. Needs device software that supports this feature. */
   getMarkerAuthorization(input: ApiInput<'getRecordingsByIdEncryptedUploadV2SessionsBySessionIdMarkersAuthorization'>, options?: ApiOptions<'getRecordingsByIdEncryptedUploadV2SessionsBySessionIdMarkersAuthorization'>): Promise<ApiResult<'getRecordingsByIdEncryptedUploadV2SessionsBySessionIdMarkersAuthorization'>> {
     return this.#call('getRecordingsByIdEncryptedUploadV2SessionsBySessionIdMarkersAuthorization', input, options);
   }
 
-  /** Authorize Recording Marker Batch. `POST /recordings/{id}/encrypted-upload-v2/sessions/{session_id}/markers/authorization` One attempt; never retried. */
+  /** Authorize Recording Marker Batch. `POST /recordings/{id}/encrypted-upload-v2/sessions/{session_id}/markers/authorization` One attempt; never retried. Needs device software that supports this feature. */
   authorizeMarkers(input: ApiInput<'postRecordingsByIdEncryptedUploadV2SessionsBySessionIdMarkersAuthorization'>, options?: ApiOptions<'postRecordingsByIdEncryptedUploadV2SessionsBySessionIdMarkersAuthorization'>): Promise<ApiResult<'postRecordingsByIdEncryptedUploadV2SessionsBySessionIdMarkersAuthorization'>> {
     return this.#call('postRecordingsByIdEncryptedUploadV2SessionsBySessionIdMarkersAuthorization', input, options);
   }
 
-  /** Submit Encrypted Recording Marker Batch. `POST /recordings/{id}/encrypted-upload-v2/sessions/{session_id}/markers/batch` One attempt; never retried. */
+  /** Submit Encrypted Recording Marker Batch. `POST /recordings/{id}/encrypted-upload-v2/sessions/{session_id}/markers/batch` One attempt; never retried. Needs device software that supports this feature. */
   submitMarkers(input: ApiInput<'postRecordingsByIdEncryptedUploadV2SessionsBySessionIdMarkersBatch'>, options?: ApiOptions<'postRecordingsByIdEncryptedUploadV2SessionsBySessionIdMarkersBatch'>): Promise<ApiResult<'postRecordingsByIdEncryptedUploadV2SessionsBySessionIdMarkersBatch'>> {
     return this.#call('postRecordingsByIdEncryptedUploadV2SessionsBySessionIdMarkersBatch', input, options);
   }
 
-  /** Read Recording Markers. `GET /recordings/{id}/encrypted-upload-v2/sessions/{session_id}/markers` One attempt; never retried. */
+  /** Read Recording Markers. `GET /recordings/{id}/encrypted-upload-v2/sessions/{session_id}/markers` One attempt; never retried. Needs device software that supports this feature. */
   listMarkers(input: ApiInput<'getRecordingsByIdEncryptedUploadV2SessionsBySessionIdMarkers'>, options?: ApiOptions<'getRecordingsByIdEncryptedUploadV2SessionsBySessionIdMarkers'>): Promise<ApiResult<'getRecordingsByIdEncryptedUploadV2SessionsBySessionIdMarkers'>> {
     return this.#call('getRecordingsByIdEncryptedUploadV2SessionsBySessionIdMarkers', input, options);
   }
@@ -680,17 +680,17 @@ export class DevicesApi {
     return this.#call('postDevicesByIdWifiConfigGrant', input, options);
   }
 
-  /** Create current Find binding confirmation. `POST /devices/{id}/find-binding` One attempt; never retried. */
+  /** Create current Find binding confirmation. `POST /devices/{id}/find-binding` One attempt; never retried. Needs device software that supports this feature. */
   createFindBinding(input: ApiInput<'postDevicesByIdFindBinding'>, options?: ApiOptions<'postDevicesByIdFindBinding'>): Promise<ApiResult<'postDevicesByIdFindBinding'>> {
     return this.#call('postDevicesByIdFindBinding', input, options);
   }
 
-  /** Acknowledge durable Find binding confirmation. `POST /devices/{id}/find-binding/ack` One attempt; never retried. */
+  /** Acknowledge durable Find binding confirmation. `POST /devices/{id}/find-binding/ack` One attempt; never retried. Needs device software that supports this feature. */
   acknowledgeFindBinding(input: ApiInput<'postDevicesByIdFindBindingAck'>, options?: ApiOptions<'postDevicesByIdFindBindingAck'>): Promise<ApiResult<'postDevicesByIdFindBindingAck'>> {
     return this.#call('postDevicesByIdFindBindingAck', input, options);
   }
 
-  /** Create BLE Find Grant. `POST /devices/{id}/find-grant` One attempt; never retried. */
+  /** Create BLE Find Grant. `POST /devices/{id}/find-grant` One attempt; never retried. Needs device software that supports this feature. */
   createFindGrant(input: ApiInput<'postDevicesByIdFindGrant'>, options?: ApiOptions<'postDevicesByIdFindGrant'>): Promise<ApiResult<'postDevicesByIdFindGrant'>> {
     return this.#call('postDevicesByIdFindGrant', input, options);
   }
@@ -779,12 +779,12 @@ export class RecordingsApi {
     return this.#call('postRecordingsByIdUploadComplete', input, options);
   }
 
-  /** Read Recording Markers for Playback. `GET /recordings/{id}/markers` One attempt; never retried. */
+  /** Read Recording Markers for Playback. `GET /recordings/{id}/markers` One attempt; never retried. Needs device software that supports this feature. */
   listMarkers(input: ApiInput<'getRecordingsByIdMarkers'>, options?: ApiOptions<'getRecordingsByIdMarkers'>): Promise<ApiResult<'getRecordingsByIdMarkers'>> {
     return this.#call('getRecordingsByIdMarkers', input, options);
   }
 
-  /** Read Protected Stream Marker Status. `GET /recordings/{id}/streaming-status` One attempt; never retried. */
+  /** Read Protected Stream Marker Status. `GET /recordings/{id}/streaming-status` One attempt; never retried. Needs device software that supports this feature. */
   getStreamingStatus(input: ApiInput<'getRecordingsByIdStreamingStatus'>, options?: ApiOptions<'getRecordingsByIdStreamingStatus'>): Promise<ApiResult<'getRecordingsByIdStreamingStatus'>> {
     return this.#call('getRecordingsByIdStreamingStatus', input, options);
   }

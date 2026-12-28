@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
-import { certifiedReads, planOperations, reasons, renderOperations, verifyOperations } from './operations.mjs';
+import { certifiedReads, deviceSoftwareNote, needsDeviceSoftware, planOperations, reasons, renderOperations, verifyOperations } from './operations.mjs';
 import { allows, casesText, planCases } from './cases.mjs';
 
 const { document, expected, table } = await verifyOperations();
@@ -23,6 +23,14 @@ test('only the eleven certified reads are marked for retries, and no write is', 
   assert.throws(() => planOperations(change(changed => {
     changed.paths['/devices'].post.operationId = 'getDevices'; changed.paths['/devices'].get.operationId = 'postDevices';
   })), /operations_retry_admission/);
+});
+
+test('the nine operations that need device software carry the note, and a name that no longer applies stops generation', () => {
+  assert.deepEqual(table.supported.filter(entry => entry.note).map(entry => [entry.operationId, entry.note]).sort(),
+    needsDeviceSoftware.map(id => [id, deviceSoftwareNote]).sort());
+  assert.equal(needsDeviceSoftware.length, 9);
+  assert.equal(renderOperations(table).split(deviceSoftwareNote).length, 10);
+  assert.throws(() => planOperations(change(changed => { delete changed.paths['/devices/{id}/find-grant']; })), /operations_device_software/);
 });
 
 test('an operation the runtime cannot send or read is left out, not half generated', () => {
