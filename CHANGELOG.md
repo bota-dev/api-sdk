@@ -6,6 +6,11 @@ only when it is on the repository's releases page.
 
 ## Unreleased
 
+- `firmwareReleases.get` and `firmwareReleases.getDownloadUrl` in TypeScript, and `firmware_releases.get` and
+  `firmware_releases.get_download_url` in Python, accept an optional `device_id` query value. Pass the same device
+  as when you looked for the release, and the API checks again that the release fits that device.
+- Types and descriptions follow the current API description, such as the added `400`, `404` and `503` answers.
+
 ## 0.1.0-beta.1 (2026-12-28)
 
 - Methods for 118 of the 129 customer operations of the API, grouped by resource. In TypeScript:
