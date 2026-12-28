@@ -1128,7 +1128,8 @@
       "success": {
         "200": "json"
       },
-      "retry": false
+      "retry": false,
+      "note": "Needs device software that supports this feature."
     },
     {
       "operationId": "postDevicesByIdFindBindingAck",
@@ -1150,7 +1151,8 @@
       "success": {
         "200": "json"
       },
-      "retry": false
+      "retry": false,
+      "note": "Needs device software that supports this feature."
     },
     {
       "operationId": "postDevicesByIdFindGrant",
@@ -1172,7 +1174,8 @@
       "success": {
         "201": "json"
       },
-      "retry": false
+      "retry": false,
+      "note": "Needs device software that supports this feature."
     },
     {
       "operationId": "postDevicesByIdFactoryResetGrant",
@@ -1877,7 +1880,8 @@
       "success": {
         "200": "json"
       },
-      "retry": false
+      "retry": false,
+      "note": "Needs device software that supports this feature."
     },
     {
       "operationId": "postRecordingsByIdEncryptedUploadV2SessionsBySessionIdMarkersAuthorization",
@@ -1907,7 +1911,8 @@
       "success": {
         "200": "json"
       },
-      "retry": false
+      "retry": false,
+      "note": "Needs device software that supports this feature."
     },
     {
       "operationId": "postRecordingsByIdEncryptedUploadV2SessionsBySessionIdMarkersBatch",
@@ -1938,7 +1943,8 @@
         "200": "json",
         "202": "json"
       },
-      "retry": false
+      "retry": false,
+      "note": "Needs device software that supports this feature."
     },
     {
       "operationId": "getRecordingsByIdEncryptedUploadV2SessionsBySessionIdMarkers",
@@ -2018,7 +2024,8 @@
         "carry": [
           "revision"
         ]
-      }
+      },
+      "note": "Needs device software that supports this feature."
     },
     {
       "operationId": "getRecordingsByIdMarkers",
@@ -2082,7 +2089,8 @@
         "carry": [
           "revision"
         ]
-      }
+      },
+      "note": "Needs device software that supports this feature."
     },
     {
       "operationId": "getRecordingsByIdStreamingStatus",
@@ -2112,7 +2120,8 @@
       "success": {
         "200": "json"
       },
-      "retry": false
+      "retry": false,
+      "note": "Needs device software that supports this feature."
     },
     {
       "operationId": "getTranscriptions",

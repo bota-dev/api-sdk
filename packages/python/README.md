@@ -59,6 +59,8 @@ models are in `bota_api_sdk.api_models`, named after the operation, such as
   stream an answer, the three that send or return a file (relay upload,
   encrypted chunk upload, highlight image), the three encrypted-upload
   operations that need a request header, and the retired device claim.
+- Nine methods, for finding a device and for recording marks and streaming status, need device
+  software that supports the feature. Their docstrings and the table below say so.
 - The [table of customer operations](https://github.com/bota-dev/api-sdk/blob/main/contract/OPERATIONS.md)
   lists every operation with its method name in each client, or the reason
   it has none.

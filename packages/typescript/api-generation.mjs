@@ -55,7 +55,7 @@ ${item.methods.map(method => {
     const required = method.body === 'required' || method.parameters.some(parameter => parameter.required);
     const id = method.operationId;
     return `
-  /** ${summaries[id] ? `${comment(summaries[id])}. ` : ''}\`${method.method} ${comment(method.path)}\`${method.retry ? '' : ' One attempt; never retried.'} */
+  /** ${summaries[id] ? `${comment(summaries[id])}. ` : ''}\`${method.method} ${comment(method.path)}\`${method.retry ? '' : ' One attempt; never retried.'}${method.note ? ` ${comment(method.note)}.` : ''} */
   ${method.member}(input${required ? '' : '?'}: ApiInput<'${id}'>, options?: ApiOptions<'${id}'>): Promise<ApiResult<'${id}'>> {
     return this.#call('${id}', input, options);
   }

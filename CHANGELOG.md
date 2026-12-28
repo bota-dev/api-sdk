@@ -13,6 +13,9 @@ only when it is on the repository's releases page.
 - The thirteen method names of the first beta, such as `getEndUsers` and `postEndUsers` in TypeScript and
   `get_end_users` and `post_end_users` in Python, still work and are deprecated. Each one has a grouped method
   that replaces it.
+- Nine of these methods need device software that supports their feature: three to find a device
+  (`createFindBinding`, `acknowledgeFindBinding` and `createFindGrant` under `client.devices`), and six for marks
+  and streaming status of a recording. Their descriptions and the table of customer operations say so.
 - Python: models for the grouped methods are in `bota_api_sdk.api_models`.
 - Automatic paging for the eight lists that the API description marks with a cursor: `client.endUsers.listPages()`
   in TypeScript and `client.end_users.list_pages()` in Python yield each page until the last one.
