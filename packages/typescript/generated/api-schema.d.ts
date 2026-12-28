@@ -374,7 +374,7 @@ export interface paths {
         put?: never;
         /**
          * Create Command
-         * @description Queue start_recording, pause_recording, resume_recording, stop_recording or trigger_upload for a bound, recently connected device enrolled in direct_commands v1. trigger_upload asks the device to process its pending local upload queue. Pause and resume require the matching active recording. Find requests LED and vibration for 1–30 seconds (default 10). A completed-file transfer allows Find and Start Recording. An active or paused recording blocks Find. stop_find_device stops the indication during either activity. Use POST /devices/{id}/reset to request a factory reset for a bound device.
+         * @description Queue start_recording, pause_recording, resume_recording, stop_recording or trigger_upload for a bound, recently connected device enrolled in direct_commands v1. trigger_upload asks the device to process its pending local upload queue. start_recording and stop_recording accept params.metadata, which is stored and returned with the command but never sent to the device. max_duration_sec and upload_immediately are not supported and return 400 unsupported_parameter. Pause and resume require the matching active recording. Find requests LED and vibration for 1–30 seconds (default 10). A completed-file transfer allows Find and Start Recording. An active or paused recording blocks Find. stop_find_device stops the indication during either activity. Use POST /devices/{id}/reset to request a factory reset for a bound device.
          */
         post: operations["postDevicesByIdCommands"];
         delete?: never;
@@ -1119,7 +1119,7 @@ export interface paths {
         };
         /**
          * Get Firmware Download URL
-         * @description A presigned URL for one of the release images. Verify what you download against the matching `sha256` before installing it.
+         * @description A presigned URL for one of the release images. Pass the same device_id used for discovery to recheck device compatibility, including for hardware-qualified releases. Verify what you download against the matching `sha256` before installing it.
          */
         get: operations["getFirmwareReleasesByIdDownloadUrl"];
         put?: never;
@@ -2498,6 +2498,11 @@ export interface components {
                 recording_uuid: string;
                 /** @enum {string} */
                 state: "recording" | "paused";
+                /** @enum {number} */
+                version: 1;
+            };
+            remote_unbind?: {
+                binding_generation: number;
                 /** @enum {number} */
                 version: 1;
             };
@@ -6309,6 +6314,15 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
             423: components["responses"]["OrganizationAccessQuarantined"];
         };
     };
@@ -8321,6 +8335,15 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
             423: components["responses"]["OrganizationAccessQuarantined"];
         };
     };
@@ -8679,7 +8702,9 @@ export interface operations {
     };
     getFirmwareReleasesById: {
         parameters: {
-            query?: never;
+            query?: {
+                device_id?: string;
+            };
             header?: never;
             path: {
                 id: string;
@@ -8712,6 +8737,7 @@ export interface operations {
     getFirmwareReleasesByIdDownloadUrl: {
         parameters: {
             query?: {
+                device_id?: string;
                 type?: "bin" | "ufw";
             };
             header?: never;
@@ -11136,6 +11162,15 @@ export interface operations {
                     "application/json": components["schemas"]["RecordingCompleteUploadResponse"];
                 };
             };
+            /** @description The recording never received an upload location, or it is in another incompatible state */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
             /** @description Not found */
             404: {
                 headers: {
@@ -11297,6 +11332,15 @@ export interface operations {
                 };
             };
             423: components["responses"]["OrganizationAccessQuarantined"];
+            /** @description recording_search_provider_unavailable: the embedding provider failed; retry later */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
         };
     };
     getSummaries: {

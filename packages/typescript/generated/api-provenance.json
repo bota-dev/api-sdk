@@ -3,15 +3,15 @@
   "status": "beta-generated-customer-operations",
   "description": {
     "path": "contract/customer-openapi.json",
-    "sha256": "c8d8859b9207f9adc218248e7101ed4fb5f047e9f723eb31814b4bd85dbfd4c4",
+    "sha256": "d2e6d9a7bd58bbb6259556004358a2bef84138e35a1d553c56a17f8e256982ff",
     "source": {
       "repository": "bota-dev/docs",
-      "commit": "56d3a1ebf48117995890ccc562dc578a7653ffa0",
+      "commit": "c738831b701f19b90c32cb02ff77e98585c4394c",
       "path": "api-reference/openapi.json",
-      "sha256": "8897bc1e648f4ea2ae2e08a7305fbffa95e3e0377e92a016cc4c80f70dbbd03c"
+      "sha256": "2e133ca1e32a22f41fc80569b8206bd7a61c57c4dc0de160b245612997a72876"
     }
   },
-  "operationTableSha256": "5eaf15cc5b0d867d108eab5e988f6c54c9ff7cfa6ade27e770b71636f6596ae4",
+  "operationTableSha256": "93b612b9c8db084246dd893af28c10b9e789f641b916ce181a1fb0fe5b2b44a7",
   "operationCount": 118,
   "unsupportedOperationCount": 11,
   "generator": {
@@ -24,7 +24,7 @@
   "rendererScriptSha256": "c06016b0d9f76baacc614072a5feeb354ccc7591cf4b856304c9e984139a0c66",
   "headerAdapterScriptSha256": "790ea1fef5940c31e919c304149f0b9326b3c539b580ccbfeeb5ef5b7a5d2107",
   "contractSha256": "d13da28bf958a28fc395ace64dc8e7b16056d1730babc5ec75863aa114f57795",
-  "schemaSha256": "6469e7ff6b743a8478f50483ba2792933d5713485b0b51eec4d09e44320a3798",
-  "operationsSha256": "a569d7bd12a20ed1bf19b647f925dfb973985c331c2511a462153db09b6d0cec",
+  "schemaSha256": "67254098a17697f28d7842632251be063e2619e6a70828864a750629752cff0f",
+  "operationsSha256": "9019cb63ba2f9482e6f5990098d3895935602b722284de3db15379a7af5aef85",
   "clientSourceSha256": "7cf65a35e0789f690c3a344f759157533042380b823d430ef78a3a8592ca64b7"
 }

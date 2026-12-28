@@ -1,4 +1,4 @@
-{"version":1,"descriptionSha256":"c8d8859b9207f9adc218248e7101ed4fb5f047e9f723eb31814b4bd85dbfd4c4","bodies":{"answer":{"id":"opaque","exact":"9223372036854775807","nullable":null,"extra":{"retained":true}},"failure":{"error":{"code":"synthetic_failure","message":"synthetic"}}},
+{"version":1,"descriptionSha256":"d2e6d9a7bd58bbb6259556004358a2bef84138e35a1d553c56a17f8e256982ff","bodies":{"answer":{"id":"opaque","exact":"9223372036854775807","nullable":null,"extra":{"retained":true}},"failure":{"error":{"code":"synthetic_failure","message":"synthetic"}}},
 "calls":[
 {"operationId":"getAuthIdentity","input":{},"options":{"max_retries":0},"reply":{"status":200,"body":"answer"},"sends":1,"sent":{"method":"GET","url":"https://api.bota.dev/v1/auth/identity"},"result":{"status":200,"data":"answer"}},
 {"operationId":"getAuthIdentity","input":{"body":{}},"options":{"max_retries":0},"sends":0,"error":{"kind":"invalid_input"}},
@@ -1810,6 +1810,7 @@
 {"operationId":"getFirmwareReleases","input":{},"reply":{"status":204},"sends":1,"error":{"kind":"invalid_response","status":204}},
 {"operationId":"getFirmwareReleases","input":{},"reply":{"status":404,"body":"failure"},"sends":1,"error":{"kind":"http","status":404}},
 {"operationId":"getFirmwareReleases","input":{},"reply":{"status":503,"body":"failure"},"sends":1,"error":{"kind":"http","status":503}},
+{"operationId":"getFirmwareReleasesById","input":{"path":{"id":"a b/?#&=+*~'()!%é😀"},"query":{"device_id":"a b/?#&=+*~'()!%é😀"}},"reply":{"status":200,"body":"answer"},"sends":1,"sent":{"method":"GET","url":"https://api.bota.dev/v1/firmware-releases/a%20b%2F%3F%23%26%3D%2B*~'()!%25%C3%A9%F0%9F%98%80?device_id=a+b%2F%3F%23%26%3D%2B*%7E%27%28%29%21%25%C3%A9%F0%9F%98%80"},"result":{"status":200,"data":"answer"}},
 {"operationId":"getFirmwareReleasesById","input":{"path":{"id":"a b/?#&=+*~'()!%é😀"}},"reply":{"status":200,"body":"answer"},"sends":1,"sent":{"method":"GET","url":"https://api.bota.dev/v1/firmware-releases/a%20b%2F%3F%23%26%3D%2B*~'()!%25%C3%A9%F0%9F%98%80"},"result":{"status":200,"data":"answer"}},
 {"operationId":"getFirmwareReleasesById","input":{},"sends":0,"error":{"kind":"invalid_input"}},
 {"operationId":"getFirmwareReleasesById","input":{"path":{"id":"a b/?#&=+*~'()!%é😀"},"body":{}},"sends":0,"error":{"kind":"invalid_input"}},
@@ -1821,7 +1822,7 @@
 {"operationId":"getFirmwareReleasesById","input":{"path":{"id":"a b/?#&=+*~'()!%é😀"}},"reply":{"status":204},"sends":1,"error":{"kind":"invalid_response","status":204}},
 {"operationId":"getFirmwareReleasesById","input":{"path":{"id":"a b/?#&=+*~'()!%é😀"}},"reply":{"status":404,"body":"failure"},"sends":1,"error":{"kind":"http","status":404}},
 {"operationId":"getFirmwareReleasesById","input":{"path":{"id":"a b/?#&=+*~'()!%é😀"}},"reply":{"status":503,"body":"failure"},"sends":1,"error":{"kind":"http","status":503}},
-{"operationId":"getFirmwareReleasesByIdDownloadUrl","input":{"path":{"id":"a b/?#&=+*~'()!%é😀"},"query":{"type":"bin"}},"reply":{"status":200,"body":"answer"},"sends":1,"sent":{"method":"GET","url":"https://api.bota.dev/v1/firmware-releases/a%20b%2F%3F%23%26%3D%2B*~'()!%25%C3%A9%F0%9F%98%80/download-url?type=bin"},"result":{"status":200,"data":"answer"}},
+{"operationId":"getFirmwareReleasesByIdDownloadUrl","input":{"path":{"id":"a b/?#&=+*~'()!%é😀"},"query":{"device_id":"a b/?#&=+*~'()!%é😀","type":"bin"}},"reply":{"status":200,"body":"answer"},"sends":1,"sent":{"method":"GET","url":"https://api.bota.dev/v1/firmware-releases/a%20b%2F%3F%23%26%3D%2B*~'()!%25%C3%A9%F0%9F%98%80/download-url?device_id=a+b%2F%3F%23%26%3D%2B*%7E%27%28%29%21%25%C3%A9%F0%9F%98%80&type=bin"},"result":{"status":200,"data":"answer"}},
 {"operationId":"getFirmwareReleasesByIdDownloadUrl","input":{"path":{"id":"a b/?#&=+*~'()!%é😀"}},"reply":{"status":200,"body":"answer"},"sends":1,"sent":{"method":"GET","url":"https://api.bota.dev/v1/firmware-releases/a%20b%2F%3F%23%26%3D%2B*~'()!%25%C3%A9%F0%9F%98%80/download-url"},"result":{"status":200,"data":"answer"}},
 {"operationId":"getFirmwareReleasesByIdDownloadUrl","input":{},"sends":0,"error":{"kind":"invalid_input"}},
 {"operationId":"getFirmwareReleasesByIdDownloadUrl","input":{"path":{"id":"a b/?#&=+*~'()!%é😀"},"body":{}},"sends":0,"error":{"kind":"invalid_input"}},

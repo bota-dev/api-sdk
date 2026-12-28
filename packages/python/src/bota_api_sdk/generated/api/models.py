@@ -1063,6 +1063,10 @@ class DeviceSendHeartbeatRequestLifecycleActions(TypedDict):
     version: 'Literal[1]'
     binding_generation: 'int'
 
+class DeviceSendHeartbeatRequestRemoteUnbind(TypedDict):
+    version: 'Literal[1]'
+    binding_generation: 'int'
+
 class DeviceSendHeartbeatRequestDirectRecordingVariant1(TypedDict):
     version: 'Literal[1]'
     binding_generation: 'int'
@@ -1167,6 +1171,7 @@ class DeviceSendHeartbeatRequest(TypedDict):
     device_state: NotRequired['str']
     direct_commands: NotRequired['DeviceSendHeartbeatRequestDirectCommands']
     lifecycle_actions: NotRequired['DeviceSendHeartbeatRequestLifecycleActions']
+    remote_unbind: NotRequired['DeviceSendHeartbeatRequestRemoteUnbind']
     direct_recording: NotRequired['DeviceSendHeartbeatRequestDirectRecordingVariant1 | DeviceSendHeartbeatRequestDirectRecordingVariant2']
     recording_activity: NotRequired['DeviceSendHeartbeatRequestRecordingActivity']
     pending_recordings: NotRequired['int']
@@ -2964,8 +2969,12 @@ class GetFirmwareReleasesResponse(TypedDict):
 class GetFirmwareReleasesByIdInputPath(TypedDict):
     id: 'str'
 
+class GetFirmwareReleasesByIdInputQuery(TypedDict):
+    device_id: NotRequired['str']
+
 class GetFirmwareReleasesByIdInput(TypedDict):
     path: 'GetFirmwareReleasesByIdInputPath'
+    query: NotRequired['GetFirmwareReleasesByIdInputQuery']
 
 type GetFirmwareReleasesByIdResponse = FirmwareRelease
 
@@ -2973,6 +2982,7 @@ class GetFirmwareReleasesByIdDownloadUrlInputPath(TypedDict):
     id: 'str'
 
 class GetFirmwareReleasesByIdDownloadUrlInputQuery(TypedDict):
+    device_id: NotRequired['str']
     type: NotRequired["Literal['bin', 'ufw']"]
 
 class GetFirmwareReleasesByIdDownloadUrlInput(TypedDict):
