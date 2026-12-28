@@ -56,7 +56,7 @@ test('archive inspection rejects corrupted, truncated and excessive input before
 });
 
 test('beta manifest and child environment refuse package drift, broad exports and inherited credentials', () => {
-  const valid = { name: '@bota.dev/api-sdk', version: '0.1.0-beta.0', private: false, license: 'MIT', type: 'module',
+  const valid = { name: '@bota.dev/api-sdk', version: '0.1.0-beta.1', private: false, license: 'MIT', type: 'module',
     publishConfig: { access: 'public', registry: 'https://registry.npmjs.org' },
     main: './dist/index.js', types: './dist/index.d.ts', exports: { '.': { types: './dist/index.d.ts', import: './dist/index.js' } }, files: ['dist/', 'README.md', 'LICENSE'] };
   assertManifest(valid);
@@ -77,7 +77,7 @@ test('beta manifest and child environment refuse package drift, broad exports an
 });
 
 test('packed inventory and embedded output provenance refuse altered JS, metadata, missing and extra files', () => {
-  const manifest = { name: '@bota.dev/api-sdk', version: '0.1.0-beta.0', private: false, license: 'MIT', type: 'module',
+  const manifest = { name: '@bota.dev/api-sdk', version: '0.1.0-beta.1', private: false, license: 'MIT', type: 'module',
     publishConfig: { access: 'public', registry: 'https://registry.npmjs.org' },
     main: './dist/index.js', types: './dist/index.d.ts', exports: { '.': { types: './dist/index.d.ts', import: './dist/index.js' } }, files: ['dist/', 'README.md', 'LICENSE'] };
   const contents = Object.fromEntries(packedFiles.map(name => [name, `fixture:${name}`]));

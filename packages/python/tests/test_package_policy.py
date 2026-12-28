@@ -148,7 +148,7 @@ class PackagePolicyTests(unittest.TestCase):
     def test_archive_identity_license_dependency_or_platform_drift_is_refused(self) -> None:
         for old, new in ((b"License-Expression: MIT", b"License-Expression: GPL-3.0"),
                          (b"aiohttp==3.14.5", b"aiohttp[speedups]==3.14.5"),
-                         (b"Version: 0.1.0b0", b"Version: 1.0.0")):
+                         (b"Version: 0.1.0b1", b"Version: 1.0.0")):
             _, _, sdist = fixture()
             sdist["PKG-INFO"] = sdist["PKG-INFO"].replace(old, new)
             with self.subTest(old=old), self.assertRaises(ValueError):

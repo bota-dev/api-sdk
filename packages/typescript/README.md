@@ -4,7 +4,7 @@
 Public versions are on the [releases page](https://github.com/bota-dev/api-sdk/releases).
 
 ```sh
-npm install --save-exact @bota.dev/api-sdk@0.1.0-beta.0
+npm install --save-exact @bota.dev/api-sdk@0.1.0-beta.1
 ```
 
 Licensed under MIT. Node.js 22.23.2 and 24.19.0 are the qualified TypeScript runtimes. Browser
