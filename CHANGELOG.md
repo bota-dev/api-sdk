@@ -9,6 +9,12 @@ only when it is on the repository's releases page.
 - `firmwareReleases.get` and `firmwareReleases.getDownloadUrl` in TypeScript, and `firmware_releases.get` and
   `firmware_releases.get_download_url` in Python, accept an optional `device_id` query value. Pass the same device
   as when you looked for the release, and the API checks again that the release fits that device.
+- `recordings.getDownloadUrl` in TypeScript and `recordings.get_download_url` in Python accept an optional
+  `max_wait_seconds` query value (0 to 25). If the converted file is not ready in that time, the API answers `425`
+  with the code `download_not_ready` and a `Retry-After` header. Without the value, the call still waits until the
+  file is ready.
+- The answers of `devices.list` and `devices.get` now include `color`, the color of the enclosure. It is null when it
+  is not recorded.
 - Types and descriptions follow the current API description, such as the added `400`, `404` and `503` answers.
 
 ## 0.1.0-beta.1 (2026-12-28)

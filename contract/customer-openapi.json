@@ -1906,6 +1906,153 @@
           "updated_at"
         ]
       },
+      "DeviceWithColor": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "dev_abc123"
+          },
+          "serial_number": {
+            "type": "string"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "model": {
+            "type": "string",
+            "enum": [
+              "bota_pin",
+              "bota_note",
+              "bota_pin_pro",
+              "bota_bean",
+              "bota_leaf"
+            ]
+          },
+          "firmware_version": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "binding_generation": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "mac_address": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "capabilities": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "unbound",
+              "bound"
+            ]
+          },
+          "end_user_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "battery_percent": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "storage_used_mb": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "storage_total_mb": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "signal_strength_dbm": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "last_heartbeat_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "cloud_presence": {
+            "$ref": "#/components/schemas/CloudPresence"
+          },
+          "recording_state": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": {}
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "settings": {
+            "$ref": "#/components/schemas/DeviceSettings"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "color": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Color of the enclosure: `blue`, `white` or `black` today, others may follow. Null when it is not recorded.",
+            "example": "white"
+          }
+        },
+        "required": [
+          "id",
+          "serial_number",
+          "name",
+          "model",
+          "firmware_version",
+          "binding_generation",
+          "mac_address",
+          "capabilities",
+          "status",
+          "end_user_id",
+          "battery_percent",
+          "storage_used_mb",
+          "storage_total_mb",
+          "signal_strength_dbm",
+          "last_heartbeat_at",
+          "recording_state",
+          "metadata",
+          "settings",
+          "created_at",
+          "updated_at",
+          "color"
+        ]
+      },
       "StoredDevice": {
         "type": "object",
         "properties": {
@@ -4181,7 +4328,7 @@
           "data": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/Device"
+              "$ref": "#/components/schemas/DeviceWithColor"
             }
           },
           "has_more": {
@@ -9455,7 +9602,7 @@
               },
               "Retry-After": {
                 "required": false,
-                "description": "Delay in seconds set only by the standard limiter when it rejects a request. Failed-authentication blocks and billing-tier 429 responses omit this header.",
+                "description": "Delay in seconds, set by the standard limiter and by a failed-authentication block; billing-tier 429 responses omit this header.",
                 "schema": {
                   "type": "string",
                   "pattern": "^[0-9]+$"
@@ -10893,7 +11040,7 @@
               },
               "Retry-After": {
                 "required": false,
-                "description": "Delay in seconds set only by the standard limiter when it rejects a request. Failed-authentication blocks and billing-tier 429 responses omit this header.",
+                "description": "Delay in seconds, set by the standard limiter and by a failed-authentication block; billing-tier 429 responses omit this header.",
                 "schema": {
                   "type": "string",
                   "pattern": "^[0-9]+$"
@@ -11249,7 +11396,7 @@
               },
               "Retry-After": {
                 "required": false,
-                "description": "Delay in seconds set only by the standard limiter when it rejects a request. Failed-authentication blocks and billing-tier 429 responses omit this header.",
+                "description": "Delay in seconds, set by the standard limiter and by a failed-authentication block; billing-tier 429 responses omit this header.",
                 "schema": {
                   "type": "string",
                   "pattern": "^[0-9]+$"
@@ -11547,7 +11694,7 @@
               },
               "Retry-After": {
                 "required": false,
-                "description": "Delay in seconds set only by the standard limiter when it rejects a request. Failed-authentication blocks and billing-tier 429 responses omit this header.",
+                "description": "Delay in seconds, set by the standard limiter and by a failed-authentication block; billing-tier 429 responses omit this header.",
                 "schema": {
                   "type": "string",
                   "pattern": "^[0-9]+$"
@@ -11931,7 +12078,7 @@
               },
               "Retry-After": {
                 "required": false,
-                "description": "Delay in seconds set only by the standard limiter when it rejects a request. Failed-authentication blocks and billing-tier 429 responses omit this header.",
+                "description": "Delay in seconds, set by the standard limiter and by a failed-authentication block; billing-tier 429 responses omit this header.",
                 "schema": {
                   "type": "string",
                   "pattern": "^[0-9]+$"
@@ -12722,7 +12869,7 @@
               },
               "Retry-After": {
                 "required": false,
-                "description": "Delay in seconds set only by the standard limiter when it rejects a request. Failed-authentication blocks and billing-tier 429 responses omit this header.",
+                "description": "Delay in seconds, set by the standard limiter and by a failed-authentication block; billing-tier 429 responses omit this header.",
                 "schema": {
                   "type": "string",
                   "pattern": "^[0-9]+$"
@@ -12863,7 +13010,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Device"
+                  "$ref": "#/components/schemas/DeviceWithColor"
                 }
               }
             }
@@ -13020,7 +13167,7 @@
               },
               "Retry-After": {
                 "required": false,
-                "description": "Delay in seconds set only by the standard limiter when it rejects a request. Failed-authentication blocks and billing-tier 429 responses omit this header.",
+                "description": "Delay in seconds, set by the standard limiter and by a failed-authentication block; billing-tier 429 responses omit this header.",
                 "schema": {
                   "type": "string",
                   "pattern": "^[0-9]+$"
@@ -14934,7 +15081,7 @@
               },
               "Retry-After": {
                 "required": false,
-                "description": "Delay in seconds set only by the standard limiter when it rejects a request. Failed-authentication blocks and billing-tier 429 responses omit this header.",
+                "description": "Delay in seconds, set by the standard limiter and by a failed-authentication block; billing-tier 429 responses omit this header.",
                 "schema": {
                   "type": "string",
                   "pattern": "^[0-9]+$"
@@ -15271,7 +15418,7 @@
               },
               "Retry-After": {
                 "required": false,
-                "description": "Delay in seconds set only by the standard limiter when it rejects a request. Failed-authentication blocks and billing-tier 429 responses omit this header.",
+                "description": "Delay in seconds, set by the standard limiter and by a failed-authentication block; billing-tier 429 responses omit this header.",
                 "schema": {
                   "type": "string",
                   "pattern": "^[0-9]+$"
@@ -15754,7 +15901,7 @@
           "Uploads"
         ],
         "summary": "Get Download URL",
-        "description": "Generate a pre-signed S3 URL. For the plain raw path, URL issuance does not check object existence; fetch the returned URL to confirm publication.",
+        "description": "Generate a pre-signed S3 URL. For the plain raw path, URL issuance does not check object existence; fetch the returned URL to confirm publication. With `format`, the recording is converted when needed and the converted file is reused for about a day. Converting a long recording can take a minute or more: set `max_wait_seconds` to get a 425 answer instead of a long wait, then send the same request again after the time in `Retry-After`.",
         "parameters": [
           {
             "schema": {
@@ -15785,6 +15932,17 @@
             },
             "required": false,
             "name": "use_enhanced",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 25,
+              "description": "The longest time to wait for a conversion. If the converted file is not ready by then, the answer is 425 with the code `download_not_ready`, and the conversion continues. Without it, the request waits until the file is ready."
+            },
+            "required": false,
+            "name": "max_wait_seconds",
             "in": "query"
           }
         ],
@@ -15831,6 +15989,24 @@
           },
           "423": {
             "$ref": "#/components/responses/OrganizationAccessQuarantined"
+          },
+          "425": {
+            "description": "download_not_ready: the file is still being converted. Only sent when max_wait_seconds is set",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before you send the same request again",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         },
         "operationId": "getRecordingsByIdDownloadUrl",
@@ -18250,7 +18426,7 @@
               },
               "Retry-After": {
                 "required": false,
-                "description": "Delay in seconds set only by the standard limiter when it rejects a request. Failed-authentication blocks and billing-tier 429 responses omit this header.",
+                "description": "Delay in seconds, set by the standard limiter and by a failed-authentication block; billing-tier 429 responses omit this header.",
                 "schema": {
                   "type": "string",
                   "pattern": "^[0-9]+$"
@@ -18548,7 +18724,7 @@
               },
               "Retry-After": {
                 "required": false,
-                "description": "Delay in seconds set only by the standard limiter when it rejects a request. Failed-authentication blocks and billing-tier 429 responses omit this header.",
+                "description": "Delay in seconds, set by the standard limiter and by a failed-authentication block; billing-tier 429 responses omit this header.",
                 "schema": {
                   "type": "string",
                   "pattern": "^[0-9]+$"
@@ -18959,7 +19135,7 @@
               },
               "Retry-After": {
                 "required": false,
-                "description": "Delay in seconds set only by the standard limiter when it rejects a request. Failed-authentication blocks and billing-tier 429 responses omit this header.",
+                "description": "Delay in seconds, set by the standard limiter and by a failed-authentication block; billing-tier 429 responses omit this header.",
                 "schema": {
                   "type": "string",
                   "pattern": "^[0-9]+$"
@@ -19257,7 +19433,7 @@
               },
               "Retry-After": {
                 "required": false,
-                "description": "Delay in seconds set only by the standard limiter when it rejects a request. Failed-authentication blocks and billing-tier 429 responses omit this header.",
+                "description": "Delay in seconds, set by the standard limiter and by a failed-authentication block; billing-tier 429 responses omit this header.",
                 "schema": {
                   "type": "string",
                   "pattern": "^[0-9]+$"

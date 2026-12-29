@@ -1281,7 +1281,7 @@ export interface paths {
         };
         /**
          * Get Download URL
-         * @description Generate a pre-signed S3 URL. For the plain raw path, URL issuance does not check object existence; fetch the returned URL to confirm publication.
+         * @description Generate a pre-signed S3 URL. For the plain raw path, URL issuance does not check object existence; fetch the returned URL to confirm publication. With `format`, the recording is converted when needed and the converted file is reused for about a day. Converting a long recording can take a minute or more: set `max_wait_seconds` to get a 425 answer instead of a long wait, then send the same request again after the time in `Retry-After`.
          */
         get: operations["getRecordingsByIdDownloadUrl"];
         put?: never;
@@ -2327,7 +2327,7 @@ export interface components {
             unknown_count: number;
         };
         DeviceListResponse: {
-            data: components["schemas"]["Device"][];
+            data: components["schemas"]["DeviceWithColor"][];
             has_more: boolean;
             next_cursor?: string;
         };
@@ -2709,6 +2709,44 @@ export interface components {
         DeviceUploadContextSubmitProofRequest: {
             /** @description Canonical base64 for 116..366 opaque bytes */
             proof_base64: string;
+        };
+        DeviceWithColor: {
+            battery_percent: number | null;
+            binding_generation: number;
+            capabilities: number;
+            cloud_presence?: components["schemas"]["CloudPresence"];
+            /**
+             * @description Color of the enclosure: `blue`, `white` or `black` today, others may follow. Null when it is not recorded.
+             * @example white
+             */
+            color: string | null;
+            /** Format: date-time */
+            created_at: string;
+            end_user_id: string | null;
+            firmware_version: string | null;
+            /** @example dev_abc123 */
+            id: string;
+            /** Format: date-time */
+            last_heartbeat_at: string | null;
+            mac_address: string | null;
+            metadata: {
+                [key: string]: unknown;
+            };
+            /** @enum {string} */
+            model: "bota_pin" | "bota_note" | "bota_pin_pro" | "bota_bean" | "bota_leaf";
+            name: string | null;
+            recording_state: {
+                [key: string]: unknown;
+            } | null;
+            serial_number: string;
+            settings: components["schemas"]["DeviceSettings"];
+            signal_strength_dbm: number | null;
+            /** @enum {string} */
+            status: "unbound" | "bound";
+            storage_total_mb: number | null;
+            storage_used_mb: number | null;
+            /** Format: date-time */
+            updated_at: string;
         };
         /** @description Canonical base64 encoding of the exact 408-byte BOTAAUT2 authorization */
         EncryptedUploadV2Authorization: string;
@@ -4908,7 +4946,7 @@ export interface operations {
                     "RateLimit-Remaining"?: string;
                     /** @description Seconds remaining until the standard limiter window resets, not an epoch timestamp. */
                     "RateLimit-Reset"?: string;
-                    /** @description Delay in seconds set only by the standard limiter when it rejects a request. Failed-authentication blocks and billing-tier 429 responses omit this header. */
+                    /** @description Delay in seconds, set by the standard limiter and by a failed-authentication block; billing-tier 429 responses omit this header. */
                     "Retry-After"?: string;
                     /** @description Billing-tier request quota only when billing initializes, a limited tier resolves and its check succeeds; omitted for unlimited tiers, disabled billing or check failures. */
                     "X-RateLimit-Limit"?: string;
@@ -5427,7 +5465,7 @@ export interface operations {
                     "RateLimit-Remaining"?: string;
                     /** @description Seconds remaining until the standard limiter window resets, not an epoch timestamp. */
                     "RateLimit-Reset"?: string;
-                    /** @description Delay in seconds set only by the standard limiter when it rejects a request. Failed-authentication blocks and billing-tier 429 responses omit this header. */
+                    /** @description Delay in seconds, set by the standard limiter and by a failed-authentication block; billing-tier 429 responses omit this header. */
                     "Retry-After"?: string;
                     /** @description Billing-tier request quota only when billing initializes, a limited tier resolves and its check succeeds; omitted for unlimited tiers, disabled billing or check failures. */
                     "X-RateLimit-Limit"?: string;
@@ -5552,7 +5590,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Device"];
+                    "application/json": components["schemas"]["DeviceWithColor"];
                 };
             };
             /** @description Missing, invalid, expired or revoked credential */
@@ -5648,7 +5686,7 @@ export interface operations {
                     "RateLimit-Remaining"?: string;
                     /** @description Seconds remaining until the standard limiter window resets, not an epoch timestamp. */
                     "RateLimit-Reset"?: string;
-                    /** @description Delay in seconds set only by the standard limiter when it rejects a request. Failed-authentication blocks and billing-tier 429 responses omit this header. */
+                    /** @description Delay in seconds, set by the standard limiter and by a failed-authentication block; billing-tier 429 responses omit this header. */
                     "Retry-After"?: string;
                     /** @description Billing-tier request quota only when billing initializes, a limited tier resolves and its check succeeds; omitted for unlimited tiers, disabled billing or check failures. */
                     "X-RateLimit-Limit"?: string;
@@ -7502,7 +7540,7 @@ export interface operations {
                     "RateLimit-Remaining"?: string;
                     /** @description Seconds remaining until the standard limiter window resets, not an epoch timestamp. */
                     "RateLimit-Reset"?: string;
-                    /** @description Delay in seconds set only by the standard limiter when it rejects a request. Failed-authentication blocks and billing-tier 429 responses omit this header. */
+                    /** @description Delay in seconds, set by the standard limiter and by a failed-authentication block; billing-tier 429 responses omit this header. */
                     "Retry-After"?: string;
                     /** @description Billing-tier request quota only when billing initializes, a limited tier resolves and its check succeeds; omitted for unlimited tiers, disabled billing or check failures. */
                     "X-RateLimit-Limit"?: string;
@@ -7709,7 +7747,7 @@ export interface operations {
                     "RateLimit-Remaining"?: string;
                     /** @description Seconds remaining until the standard limiter window resets, not an epoch timestamp. */
                     "RateLimit-Reset"?: string;
-                    /** @description Delay in seconds set only by the standard limiter when it rejects a request. Failed-authentication blocks and billing-tier 429 responses omit this header. */
+                    /** @description Delay in seconds, set by the standard limiter and by a failed-authentication block; billing-tier 429 responses omit this header. */
                     "Retry-After"?: string;
                     /** @description Billing-tier request quota only when billing initializes, a limited tier resolves and its check succeeds; omitted for unlimited tiers, disabled billing or check failures. */
                     "X-RateLimit-Limit"?: string;
@@ -7887,7 +7925,7 @@ export interface operations {
                     "RateLimit-Remaining"?: string;
                     /** @description Seconds remaining until the standard limiter window resets, not an epoch timestamp. */
                     "RateLimit-Reset"?: string;
-                    /** @description Delay in seconds set only by the standard limiter when it rejects a request. Failed-authentication blocks and billing-tier 429 responses omit this header. */
+                    /** @description Delay in seconds, set by the standard limiter and by a failed-authentication block; billing-tier 429 responses omit this header. */
                     "Retry-After"?: string;
                     /** @description Billing-tier request quota only when billing initializes, a limited tier resolves and its check succeeds; omitted for unlimited tiers, disabled billing or check failures. */
                     "X-RateLimit-Limit"?: string;
@@ -8153,7 +8191,7 @@ export interface operations {
                     "RateLimit-Remaining"?: string;
                     /** @description Seconds remaining until the standard limiter window resets, not an epoch timestamp. */
                     "RateLimit-Reset"?: string;
-                    /** @description Delay in seconds set only by the standard limiter when it rejects a request. Failed-authentication blocks and billing-tier 429 responses omit this header. */
+                    /** @description Delay in seconds, set by the standard limiter and by a failed-authentication block; billing-tier 429 responses omit this header. */
                     "Retry-After"?: string;
                     /** @description Billing-tier request quota only when billing initializes, a limited tier resolves and its check succeeds; omitted for unlimited tiers, disabled billing or check failures. */
                     "X-RateLimit-Limit"?: string;
@@ -9276,7 +9314,7 @@ export interface operations {
                     "RateLimit-Remaining"?: string;
                     /** @description Seconds remaining until the standard limiter window resets, not an epoch timestamp. */
                     "RateLimit-Reset"?: string;
-                    /** @description Delay in seconds set only by the standard limiter when it rejects a request. Failed-authentication blocks and billing-tier 429 responses omit this header. */
+                    /** @description Delay in seconds, set by the standard limiter and by a failed-authentication block; billing-tier 429 responses omit this header. */
                     "Retry-After"?: string;
                     /** @description Billing-tier request quota only when billing initializes, a limited tier resolves and its check succeeds; omitted for unlimited tiers, disabled billing or check failures. */
                     "X-RateLimit-Limit"?: string;
@@ -9533,7 +9571,7 @@ export interface operations {
                     "RateLimit-Remaining"?: string;
                     /** @description Seconds remaining until the standard limiter window resets, not an epoch timestamp. */
                     "RateLimit-Reset"?: string;
-                    /** @description Delay in seconds set only by the standard limiter when it rejects a request. Failed-authentication blocks and billing-tier 429 responses omit this header. */
+                    /** @description Delay in seconds, set by the standard limiter and by a failed-authentication block; billing-tier 429 responses omit this header. */
                     "Retry-After"?: string;
                     /** @description Billing-tier request quota only when billing initializes, a limited tier resolves and its check succeeds; omitted for unlimited tiers, disabled billing or check failures. */
                     "X-RateLimit-Limit"?: string;
@@ -9660,6 +9698,7 @@ export interface operations {
         parameters: {
             query?: {
                 format?: "wav" | "mp3" | "opus" | "m4a" | "flac";
+                max_wait_seconds?: number;
                 use_enhanced?: boolean;
             };
             header?: never;
@@ -9707,6 +9746,17 @@ export interface operations {
                 };
             };
             423: components["responses"]["OrganizationAccessQuarantined"];
+            /** @description download_not_ready: the file is still being converted. Only sent when max_wait_seconds is set */
+            425: {
+                headers: {
+                    /** @description Seconds to wait before you send the same request again */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
         };
     };
     postRecordingsByIdEncryptedUploadV2Sessions: {
@@ -11481,7 +11531,7 @@ export interface operations {
                     "RateLimit-Remaining"?: string;
                     /** @description Seconds remaining until the standard limiter window resets, not an epoch timestamp. */
                     "RateLimit-Reset"?: string;
-                    /** @description Delay in seconds set only by the standard limiter when it rejects a request. Failed-authentication blocks and billing-tier 429 responses omit this header. */
+                    /** @description Delay in seconds, set by the standard limiter and by a failed-authentication block; billing-tier 429 responses omit this header. */
                     "Retry-After"?: string;
                     /** @description Billing-tier request quota only when billing initializes, a limited tier resolves and its check succeeds; omitted for unlimited tiers, disabled billing or check failures. */
                     "X-RateLimit-Limit"?: string;
@@ -11702,7 +11752,7 @@ export interface operations {
                     "RateLimit-Remaining"?: string;
                     /** @description Seconds remaining until the standard limiter window resets, not an epoch timestamp. */
                     "RateLimit-Reset"?: string;
-                    /** @description Delay in seconds set only by the standard limiter when it rejects a request. Failed-authentication blocks and billing-tier 429 responses omit this header. */
+                    /** @description Delay in seconds, set by the standard limiter and by a failed-authentication block; billing-tier 429 responses omit this header. */
                     "Retry-After"?: string;
                     /** @description Billing-tier request quota only when billing initializes, a limited tier resolves and its check succeeds; omitted for unlimited tiers, disabled billing or check failures. */
                     "X-RateLimit-Limit"?: string;
@@ -12150,7 +12200,7 @@ export interface operations {
                     "RateLimit-Remaining"?: string;
                     /** @description Seconds remaining until the standard limiter window resets, not an epoch timestamp. */
                     "RateLimit-Reset"?: string;
-                    /** @description Delay in seconds set only by the standard limiter when it rejects a request. Failed-authentication blocks and billing-tier 429 responses omit this header. */
+                    /** @description Delay in seconds, set by the standard limiter and by a failed-authentication block; billing-tier 429 responses omit this header. */
                     "Retry-After"?: string;
                     /** @description Billing-tier request quota only when billing initializes, a limited tier resolves and its check succeeds; omitted for unlimited tiers, disabled billing or check failures. */
                     "X-RateLimit-Limit"?: string;
@@ -12380,7 +12430,7 @@ export interface operations {
                     "RateLimit-Remaining"?: string;
                     /** @description Seconds remaining until the standard limiter window resets, not an epoch timestamp. */
                     "RateLimit-Reset"?: string;
-                    /** @description Delay in seconds set only by the standard limiter when it rejects a request. Failed-authentication blocks and billing-tier 429 responses omit this header. */
+                    /** @description Delay in seconds, set by the standard limiter and by a failed-authentication block; billing-tier 429 responses omit this header. */
                     "Retry-After"?: string;
                     /** @description Billing-tier request quota only when billing initializes, a limited tier resolves and its check succeeds; omitted for unlimited tiers, disabled billing or check failures. */
                     "X-RateLimit-Limit"?: string;

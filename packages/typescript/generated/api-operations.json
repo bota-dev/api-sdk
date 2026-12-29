@@ -1,5 +1,5 @@
 {
-  "descriptionSha256": "d2e6d9a7bd58bbb6259556004358a2bef84138e35a1d553c56a17f8e256982ff",
+  "descriptionSha256": "579fc369058804a2f7cb036d852652104c09696861de198e56c72d4d4b197ad3",
   "operations": [
     {
       "operationId": "getAuthIdentity",
@@ -1647,6 +1647,16 @@
           "required": false,
           "schema": {
             "type": "boolean"
+          }
+        },
+        {
+          "in": "query",
+          "name": "max_wait_seconds",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 25
           }
         }
       ],
