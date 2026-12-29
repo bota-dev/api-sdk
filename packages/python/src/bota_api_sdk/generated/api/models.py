@@ -372,6 +372,30 @@ class Device(TypedDict):
     created_at: 'str'
     updated_at: 'str'
 
+class DeviceWithColor(TypedDict):
+    id: 'str'
+    serial_number: 'str'
+    name: 'str | None'
+    model: "Literal['bota_pin', 'bota_note', 'bota_pin_pro', 'bota_bean', 'bota_leaf']"
+    firmware_version: 'str | None'
+    binding_generation: 'int'
+    mac_address: 'str | None'
+    capabilities: 'int'
+    status: "Literal['unbound', 'bound']"
+    end_user_id: 'str | None'
+    battery_percent: 'int | None'
+    storage_used_mb: 'int | None'
+    storage_total_mb: 'int | None'
+    signal_strength_dbm: 'int | None'
+    last_heartbeat_at: 'str | None'
+    cloud_presence: NotRequired['CloudPresence']
+    recording_state: 'dict[str, JsonValue] | None'
+    metadata: 'dict[str, JsonValue]'
+    settings: 'DeviceSettings'
+    created_at: 'str'
+    updated_at: 'str'
+    color: 'str | None'
+
 class StoredDevice(TypedDict):
     id: 'str'
     serial_number: 'str'
@@ -843,7 +867,7 @@ class DeviceConfigSetSectionResponse(TypedDict):
     updated: 'Literal[1]'
 
 class DeviceListResponse(TypedDict):
-    data: 'list[Device]'
+    data: 'list[DeviceWithColor]'
     has_more: 'bool'
     next_cursor: NotRequired['str']
 
@@ -2259,7 +2283,7 @@ class GetDevicesByIdInputPath(TypedDict):
 class GetDevicesByIdInput(TypedDict):
     path: 'GetDevicesByIdInputPath'
 
-type GetDevicesByIdResponse = Device
+type GetDevicesByIdResponse = DeviceWithColor
 
 class DeleteDevicesByIdInputPath(TypedDict):
     id: 'str'
@@ -2511,6 +2535,7 @@ class GetRecordingsByIdDownloadUrlInputPath(TypedDict):
 class GetRecordingsByIdDownloadUrlInputQuery(TypedDict):
     format: NotRequired["Literal['wav', 'mp3', 'opus', 'm4a', 'flac']"]
     use_enhanced: NotRequired['bool']
+    max_wait_seconds: NotRequired['int']
 
 class GetRecordingsByIdDownloadUrlInput(TypedDict):
     path: 'GetRecordingsByIdDownloadUrlInputPath'
