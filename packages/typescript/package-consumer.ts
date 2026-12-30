@@ -1,4 +1,4 @@
-import { BotaApiClient, createReadPrototype, ReadPrototypeError, type ReadData, type ReadResult, type components, type ApiInput, type apiComponents } from '@bota.dev/api-sdk';
+import { BotaApiClient, createReadPrototype, BotaApiError, ReadPrototypeError, type ReadData, type ReadResult, type components, type ApiInput, type apiComponents } from '@bota.dev/api-sdk';
 
 const client = createReadPrototype({ credentials: async ({ signal, baseUrl }) => {
   const apiRoot: string = baseUrl;
@@ -83,7 +83,10 @@ async function consumer() {
   // @ts-expect-error no credentials from CLI/environment fallback
   createReadPrototype({});
 }
-function errorConsumer(error: ReadPrototypeError) {
+function errorConsumer(error: BotaApiError) {
+  // The first-beta name still works as a type and as a value.
+  const earlier: ReadPrototypeError = error;
+  void earlier; void (error instanceof ReadPrototypeError);
   const status: number | undefined = error.status;
   const code: string | undefined = error.code;
   const requestId: string | undefined = error.requestId;

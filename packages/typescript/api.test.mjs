@@ -5,7 +5,7 @@ import test from 'node:test';
 import { clientNames, renderApiClient } from './api-generation.mjs';
 import { digest } from './project.mjs';
 
-const { BotaApiClient, BotaMutationError, ReadPrototypeError, createReadPrototype } = await import('./index.ts');
+const { BotaApiClient, BotaMutationError, BotaApiError, createReadPrototype } = await import('./index.ts');
 const read = async name => readFile(new URL(name, import.meta.url), 'utf8');
 const table = JSON.parse(await read('../../contract/operations.json'));
 const packaged = JSON.parse(await read('./generated/api-operations.json'));
@@ -69,7 +69,7 @@ test('the packaged table is the contract table, and every supported operation ha
   for (const entry of table.unsupported) {
     const parts = [...entry.group.split('.'), entry.name].map(part => part.replace(/_([a-z0-9])/g, (_, letter) => letter.toUpperCase()));
     assert.equal(parts.reduce((value, part) => value?.[part], client), undefined, `${entry.group}.${entry.name}`);
-    await assert.rejects(factory.call(entry.operationId, {}), { name: 'ReadPrototypeError', kind: 'invalid_input' });
+    await assert.rejects(factory.call(entry.operationId, {}), { name: 'BotaApiError', kind: 'invalid_input' });
   }
   for (const name of ['constructor', '__proto__', 'toString', 'missing']) await assert.rejects(factory.call(name), { kind: 'invalid_input' });
 });
@@ -109,7 +109,7 @@ test('only the eleven certified reads are retried; every other operation gets on
   await Promise.all(retried.map(async entry => {
     let own = 0;
     const one = new BotaApiClient({ credentials: key, fetch: async () => { own++; return unavailable(); } });
-    await assert.rejects(method(one, entry.operationId)(input(entry), { maxRetries: 1 }), { name: 'ReadPrototypeError', kind: 'http', status: 503 });
+    await assert.rejects(method(one, entry.operationId)(input(entry), { maxRetries: 1 }), { name: 'BotaApiError', kind: 'http', status: 503 });
     assert.equal(own, 2, entry.operationId);
     await assert.rejects(method(one, entry.operationId)(input(entry), { maxRetries: 0 }), { status: 503 });
     assert.equal(own, 3, entry.operationId);
@@ -119,7 +119,7 @@ test('only the eleven certified reads are retried; every other operation gets on
     const write = entry.method !== 'GET';
     await assert.rejects(method(client, entry.operationId)(input(entry)), error => {
       assert.equal(error instanceof BotaMutationError, write, entry.operationId);
-      assert.ok(error instanceof ReadPrototypeError); assert.equal(error.kind, 'http'); assert.equal(error.status, 503);
+      assert.ok(error instanceof BotaApiError); assert.equal(error.kind, 'http'); assert.equal(error.status, 503);
       assert.equal(error.requestOutcome, write ? 'unknown' : undefined);
       assert.equal(error.body.error.message, '[REDACTED]'); assert.ok(!JSON.stringify(error).includes(key));
       return true;
@@ -149,7 +149,7 @@ test('a write that was sent keeps an unknown outcome; one that was not sent says
   ]) await assert.rejects(attempt(), { name: 'BotaMutationError', kind: 'invalid_input', requestOutcome: 'not_submitted' });
   const cancelled = new AbortController(); cancelled.abort();
   await assert.rejects(lost.endUsers.delete({ path: { id: 'eu_opaque' } }, { signal: cancelled.signal }), { kind: 'aborted', requestOutcome: 'not_submitted' });
-  await assert.rejects(lost.endUsers.list(undefined, { signal: cancelled.signal }), { name: 'ReadPrototypeError', kind: 'aborted' });
+  await assert.rejects(lost.endUsers.list(undefined, { signal: cancelled.signal }), { name: 'BotaApiError', kind: 'aborted' });
   assert.equal(count, 2);
   const credentials = new BotaApiClient({ credentials: () => { throw Error(key); }, fetch: async () => assert.fail('unexpected transport') });
   await assert.rejects(credentials.endUsers.delete({ path: { id: 'eu_opaque' } }), { kind: 'credentials', requestOutcome: 'not_submitted' });
@@ -167,7 +167,7 @@ test('only declared success answers are accepted, and an empty one carries no da
   const removed = await answering(204, null).endUsers.delete({ path: { id: 'eu_opaque' } });
   assert.equal(removed.status, 204); assert.equal(removed.data, undefined); assert.ok(Object.hasOwn(removed, 'data'));
   await assert.rejects(answering(200).endUsers.delete({ path: { id: 'eu_opaque' } }), { kind: 'invalid_response', status: 200 });
-  await assert.rejects(answering(204, null).endUsers.get({ path: { id: 'eu_opaque' } }), { name: 'ReadPrototypeError', kind: 'invalid_response', status: 204 });
+  await assert.rejects(answering(204, null).endUsers.get({ path: { id: 'eu_opaque' } }), { name: 'BotaApiError', kind: 'invalid_response', status: 204 });
   await assert.rejects(answering(201).endUsers.get({ path: { id: 'eu_opaque' } }), { kind: 'invalid_response', status: 201 });
   await assert.rejects(new BotaApiClient({ credentials: key, fetch: async () => new Response('<html>', { status: 201, headers: { 'content-type': 'text/html' } }) })
     .endUsers.create({ body: {} }), { kind: 'invalid_response', requestOutcome: 'unknown' });
@@ -200,7 +200,7 @@ test('path and query values are checked against the pinned parameters before any
     await assert.rejects(client.recordings.getChunkUploadUrl(wrong), { kind: 'invalid_input', requestOutcome: 'not_submitted' });
   }
   for (const wrong of [{ query: { limit: 0 } }, { query: { limit: 101 } }, { query: { limit: '1' } }, { query: { unknown: 'x' } }, { path: { id: 'x' } }, { body: {} }, 'text', []]) {
-    await assert.rejects(client.devices.list(wrong), { name: 'ReadPrototypeError', kind: 'invalid_input' });
+    await assert.rejects(client.devices.list(wrong), { name: 'BotaApiError', kind: 'invalid_input' });
   }
   assert.equal(calls.length, sent);
 });
@@ -225,7 +225,7 @@ test('the shared call cases: what each operation sends, refuses and accepts', as
     let outcome;
     try { const result = await method(client, item.operationId)(item.input, options(item.options)); outcome = { result: { status: result.status, data: result.data } }; }
     catch (error) {
-      assert.ok(error instanceof ReadPrototypeError, label);
+      assert.ok(error instanceof BotaApiError, label);
       outcome = { error: { kind: error.kind, ...(error.status === undefined ? {} : { status: error.status }),
         ...(error instanceof BotaMutationError ? { outcome: error.requestOutcome } : {}) } };
     }
@@ -252,7 +252,7 @@ test('the shared paging cases: every page that is sent, and where paging stops',
     const yielded = [];
     let failed;
     try { for await (const page of pager(client, item.operationId)(item.input, options(item.options))) yielded.push(page); }
-    catch (error) { assert.ok(error instanceof ReadPrototypeError, label); failed = error.kind; }
+    catch (error) { assert.ok(error instanceof BotaApiError, label); failed = error.kind; }
     assert.equal(failed, item.error, label);
     assert.deepEqual(yielded, item.replies.slice(0, item.yielded), label);
     assert.equal(urls.length, item.sends, label);
@@ -273,7 +273,7 @@ test('a list marked with a cursor pages by its mark, and no other operation has 
   const factory = createReadPrototype({ credentials: key, fetch: async () => assert.fail('unexpected transport') });
   for (const entry of table.supported.filter(item => !paged.includes(item))) {
     assert.equal(pager(new BotaApiClient({ credentials: key }), entry.operationId), undefined, entry.operationId);
-    await assert.rejects(drain(factory.callPages(entry.operationId, input(entry, false))), { name: 'ReadPrototypeError', kind: 'invalid_input' });
+    await assert.rejects(drain(factory.callPages(entry.operationId, input(entry, false))), { name: 'BotaApiError', kind: 'invalid_input' });
   }
   for (const name of ['postAskSessions', 'missing', 'constructor']) await assert.rejects(drain(factory.callPages(name)), { kind: 'invalid_input' });
   for (const entry of paged) {
@@ -295,7 +295,7 @@ test('a list marked with a cursor pages by its mark, and no other operation has 
       : new Response(JSON.stringify(answers[2]), { headers: { 'content-type': 'application/json' } })) });
     if (entry.retry) assert.deepEqual(await drain(pager(failing, entry.operationId)(required)), [answers[2]]);
     else {
-      await assert.rejects(drain(pager(failing, entry.operationId)(required)), { name: 'ReadPrototypeError', kind: 'http', status: 503 });
+      await assert.rejects(drain(pager(failing, entry.operationId)(required)), { name: 'BotaApiError', kind: 'http', status: 503 });
       await assert.rejects(drain(pager(failing, entry.operationId)(required, { maxRetries: 1 })), { kind: 'invalid_input' });
     }
     assert.equal(sent, entry.retry ? 2 : 1, entry.operationId);
@@ -319,7 +319,7 @@ test('paging stops with a pagination error at a bound or an unusable cursor', as
       const { client, calls } = serving(...answers);
       let count = 0;
       await assert.rejects(async () => { for await (const page of list(client).listPages(query && { query }, options)) { void page; count++; } },
-        { name: 'ReadPrototypeError', kind: 'pagination' }, JSON.stringify([answers, options, query]));
+        { name: 'BotaApiError', kind: 'pagination' }, JSON.stringify([answers, options, query]));
       assert.equal(count, yielded); assert.equal(calls.length, sent);
     }
   }
@@ -327,7 +327,7 @@ test('paging stops with a pagination error at a bound or an unusable cursor', as
   for (const attempt of [() => client.devices.listPages({ query: { limit: 0 } }), () => client.devices.listPages({ body: {} }),
     () => client.devices.listPages(undefined, { maxPages: 0 }), () => client.devices.listPages(undefined, { maxItems: 1.5 }),
     () => client.devices.listPages(undefined, { pageSize: 1 }), () => client.endUsers.terms.listEventsPages({})]) {
-    await assert.rejects(drain(attempt()), { name: 'ReadPrototypeError', kind: 'invalid_input' });
+    await assert.rejects(drain(attempt()), { name: 'BotaApiError', kind: 'invalid_input' });
   }
   const cancelled = new AbortController(); cancelled.abort();
   await assert.rejects(drain(client.ask.sessions.listPages(undefined, { signal: cancelled.signal })), { kind: 'aborted' });

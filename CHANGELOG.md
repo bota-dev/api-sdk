@@ -15,6 +15,10 @@ only when it is on the repository's releases page.
   file is ready.
 - The answers of `devices.list` and `devices.get` now include `color`, the color of the enclosure. It is null when it
   is not recorded.
+- The TypeScript error class is now called `BotaApiError`, the name it already has in Python. The old name,
+  `ReadPrototypeError`, still works and is deprecated: `instanceof` and imports need no change. Code that compares
+  `error.name` with the text `ReadPrototypeError` must use `BotaApiError`.
+- In both packages, the error for wrong input now says "Invalid API client input."
 - Types and descriptions follow the current API description, such as the added `400`, `404` and `503` answers.
 
 ## 0.1.0-beta.1 (2026-12-28)

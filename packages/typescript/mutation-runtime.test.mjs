@@ -3,7 +3,7 @@ import { createServer } from 'node:http';
 import { once } from 'node:events';
 import { inspect } from 'node:util';
 import test from 'node:test';
-import { createReadPrototype, ReadPrototypeError, BotaMutationError } from './runtime.ts';
+import { createReadPrototype, BotaApiError, BotaMutationError } from './runtime.ts';
 
 const key = 'synthetic_mutation_KEY+canary=';
 const sleep = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
@@ -22,7 +22,7 @@ async function failure(work, kind, requestOutcome, status) {
   try { await work(); assert.fail('expected mutation failure'); }
   catch (error) {
     assert.ok(error instanceof BotaMutationError);
-    assert.ok(error instanceof ReadPrototypeError);
+    assert.ok(error instanceof BotaApiError);
     assert.equal(error.kind, kind);
     assert.equal(error.requestOutcome, requestOutcome);
     if (status !== undefined) assert.equal(error.status, status);

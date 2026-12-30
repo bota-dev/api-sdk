@@ -65,7 +65,8 @@ test('named errors, empty results and explicit retry/cancellation options retain
       { status: 503, headers: { 'x-request-id': 'req_header' } });
   } });
   await assert.rejects(client.getAuthIdentity(undefined, { maxRetries: 0 }), error => {
-    assert.ok(error instanceof runtime.ReadPrototypeError); assert.equal(error.kind, 'http'); assert.equal(error.status, 503);
+    assert.ok(error instanceof runtime.BotaApiError); assert.equal(error.kind, 'http'); assert.equal(error.status, 503);
+    assert.equal(error.name, 'BotaApiError'); assert.equal(runtime.ReadPrototypeError, runtime.BotaApiError);
     assert.equal(error.code, 'provider_unavailable'); assert.equal(error.requestId, 'req_body');
     assert.equal(error.headers['x-request-id'], 'req_header'); assert.equal(error.body.error.message, '[REDACTED]');
     assert.ok(!JSON.stringify(error).includes(key)); return true;

@@ -141,8 +141,9 @@ for transport failures, interrupted successful bodies, 502/503/504, and nonbilli
 429 with a valid bounded `Retry-After`. Other status codes and billing 429 are
 terminal. Cancellation does not imply that a server operation was rolled back.
 
-`ReadPrototypeError` provides fixed diagnostics with status, code, parameter,
-request ID and headers when available. Parsed API error bodies are accessible
+`BotaApiError` provides fixed diagnostics with status, code, parameter,
+request ID and headers when available. Its earlier name, `ReadPrototypeError`,
+is the same class and is deprecated. Parsed API error bodies are accessible
 through the nonenumerable `body` property, with attempted credentials redacted.
 Avoid logging provider or customer data from responses.
 
