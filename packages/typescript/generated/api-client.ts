@@ -77,6 +77,7 @@ export type ApiOperation =
   | 'postRecordingsByIdEncryptedUploadV2SessionsBySessionIdMarkersBatch'
   | 'getRecordingsByIdEncryptedUploadV2SessionsBySessionIdMarkers'
   | 'getRecordingsByIdMarkers'
+  | 'getRecordingsByIdStreamingProgress'
   | 'getRecordingsByIdStreamingStatus'
   | 'getTranscriptions'
   | 'postTranscriptions'
@@ -109,6 +110,8 @@ export type ApiOperation =
   | 'getSummaryTemplatesById'
   | 'deleteSummaryTemplatesById'
   | 'patchSummaryTemplatesById'
+  | 'getUsage'
+  | 'getUsageHistory'
   | 'getFirmwareReleases'
   | 'getFirmwareReleasesById'
   | 'getFirmwareReleasesByIdDownloadUrl'
@@ -784,6 +787,11 @@ export class RecordingsApi {
     return this.#call('getRecordingsByIdMarkers', input, options);
   }
 
+  /** Read protected upload progress. `GET /recordings/{id}/streaming-progress` One attempt; never retried. Needs device software that supports this feature. */
+  getStreamingProgress(input: ApiInput<'getRecordingsByIdStreamingProgress'>, options?: ApiOptions<'getRecordingsByIdStreamingProgress'>): Promise<ApiResult<'getRecordingsByIdStreamingProgress'>> {
+    return this.#call('getRecordingsByIdStreamingProgress', input, options);
+  }
+
   /** Read Protected Stream Marker Status. `GET /recordings/{id}/streaming-status` One attempt; never retried. Needs device software that supports this feature. */
   getStreamingStatus(input: ApiInput<'getRecordingsByIdStreamingStatus'>, options?: ApiOptions<'getRecordingsByIdStreamingStatus'>): Promise<ApiResult<'getRecordingsByIdStreamingStatus'>> {
     return this.#call('getRecordingsByIdStreamingStatus', input, options);
@@ -941,6 +949,24 @@ export class SummaryTemplatesApi {
   }
 }
 
+export class UsageApi {
+  readonly #call: ApiCall;
+
+  constructor(call: ApiCall, pages: ApiPages) {
+    this.#call = call;
+  }
+
+  /** Get Usage. `GET /usage` One attempt; never retried. */
+  get(input?: ApiInput<'getUsage'>, options?: ApiOptions<'getUsage'>): Promise<ApiResult<'getUsage'>> {
+    return this.#call('getUsage', input, options);
+  }
+
+  /** List Usage History. `GET /usage/history` One attempt; never retried. */
+  listHistory(input?: ApiInput<'getUsageHistory'>, options?: ApiOptions<'getUsageHistory'>): Promise<ApiResult<'getUsageHistory'>> {
+    return this.#call('getUsageHistory', input, options);
+  }
+}
+
 export class FirmwareReleasesApi {
   readonly #call: ApiCall;
 
@@ -975,6 +1001,7 @@ export class BotaApi {
   readonly ask: AskApi;
   readonly integrations: IntegrationsApi;
   readonly summaryTemplates: SummaryTemplatesApi;
+  readonly usage: UsageApi;
   readonly firmwareReleases: FirmwareReleasesApi;
 
   constructor(call: ApiCall, pages: ApiPages) {
@@ -988,6 +1015,7 @@ export class BotaApi {
     this.ask = new AskApi(call, pages);
     this.integrations = new IntegrationsApi(call, pages);
     this.summaryTemplates = new SummaryTemplatesApi(call, pages);
+    this.usage = new UsageApi(call, pages);
     this.firmwareReleases = new FirmwareReleasesApi(call, pages);
   }
 }

@@ -127,7 +127,7 @@ def qualify(python: Path, wheelhouse: Path, lock: Path, output: Path, typechecke
         destination.write_bytes(canonical_source(regular_file(PACKAGE_ROOT, "tests/package_consumer.py").read_bytes()))
         smoke = json.loads(run(executable, ["-I", "-B", str(destination), *(["--runtime-only"] if kind == "wheel" else [])], directory))
         require(smoke["passed"] is True and smoke["named_methods"] == 11 and smoke["named_mutations"] == 2
-                and smoke["grouped_methods"] == 118
+                and smoke["grouped_methods"] == 121
                 and smoke["single_attempt_unknown_mutation"] is True
                 and smoke["task_cancellation_preserved"] is True, "installed_consumer_smoke")
         installed = Path(smoke["installed"]).parent

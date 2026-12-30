@@ -13,6 +13,16 @@ only when it is on the repository's releases page.
   older summaries.
 - The types of `devices.commands.create` no longer list the settings `max_duration_sec` and `upload_immediately`,
   because the API refuses them.
+- New methods `usage.get` and `usage.listHistory` in TypeScript, and `usage.get` and `usage.list_history` in Python,
+  read what the project used: transcription minutes, summaries, API requests and uploaded bytes, for the current month
+  or per day or month. The API key needs the scope `usage:read`.
+- `summaries.list` accepts an optional `recording_id` query value and then returns only the summaries of that recording.
+  The deprecated names `getSummaries` and `get_summaries` do not take it.
+- New method `recordings.getStreamingProgress` in TypeScript and `recordings.get_streaming_progress` in Python tells how
+  far the upload of a recording is while the device streams it. It needs device software that supports this.
+- The types of the transcription `provider` list two more values, `openrouter_qwen3_asr_06b` and `azure_mai_transcribe`.
+  Which providers you can use depends on your project.
+- The clients now have methods for 121 of the 132 customer operations.
 
 ## 0.1.0-beta.2 (2026-12-30)
 

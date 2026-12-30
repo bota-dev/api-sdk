@@ -1588,6 +1588,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/recordings/{id}/streaming-progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read protected upload progress
+         * @description Project recordings:read only. Continuous media time and stream bytes are separate from verified recovery ciphertext bytes. A null stream total means the signed STOP has not arrived.
+         */
+        get: operations["getRecordingsByIdStreamingProgress"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/recordings/{id}/streaming-status": {
         parameters: {
             query?: never;
@@ -1808,6 +1828,46 @@ export interface paths {
          * @description Error and header metadata describes the authenticated non-playground middleware chain. Header presence is conditional and does not imply cross-origin browser access; CORS policy applies.
          */
         get: operations["getTranscriptionsById"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Usage
+         * @description What the project of the API key used in the current calendar month (UTC).
+         */
+        get: operations["getUsage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/usage/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Usage History
+         * @description What the project of the API key used per day or per month (UTC), newest first. Every period in the range has an entry, also when nothing was used. Days go back 90 days, today included; one request covers at most 24 months.
+         */
+        get: operations["getUsageHistory"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2627,7 +2687,7 @@ export interface components {
                 };
                 auto_transcription: {
                     enabled: boolean;
-                    provider?: ("whisper" | "deepgram" | "assemblyai" | "elevenlabs") | null;
+                    provider?: ("whisper" | "deepgram" | "assemblyai" | "elevenlabs" | "openrouter_qwen3_asr_06b" | "azure_mai_transcribe") | null;
                 };
             };
             upload: {
@@ -3107,7 +3167,7 @@ export interface components {
             auto_transcription?: {
                 enabled?: boolean;
                 /** @enum {string} */
-                provider?: "whisper" | "deepgram" | "assemblyai" | "elevenlabs";
+                provider?: "whisper" | "deepgram" | "assemblyai" | "elevenlabs" | "openrouter_qwen3_asr_06b" | "azure_mai_transcribe";
             };
         };
         ProcessingConfigResolution: {
@@ -3627,6 +3687,22 @@ export interface components {
             /** @description Integer or canonical signed decimal string (up to 19 digits); raw PostgreSQL BIGINT values are strings. Preserve the string to avoid precision loss. */
             file_size_bytes: number | string | null;
         };
+        RecordingGetStreamingProgressResponse: {
+            confirmed_markers: number;
+            /** Format: date-time */
+            observed_at: string;
+            recording_id: string;
+            recovery: {
+                reason: string;
+                total_bytes: string;
+                verified_bytes: string;
+            } | null;
+            /** @enum {string} */
+            state: "streaming" | "draining" | "paused" | "cancelled" | "recovery_required" | "recovering" | "verifying" | "retained" | "uploaded";
+            stream_bytes: string;
+            stream_media_end_ms: string;
+            stream_total_bytes: string | null;
+        };
         RecordingGetStreamingStatusResponse: {
             authorization_expired: boolean;
             contiguous_sequence: number;
@@ -4035,7 +4111,7 @@ export interface components {
         TranscriptionCreateRequest: {
             language?: string;
             /** @enum {string} */
-            provider?: "whisper" | "deepgram" | "assemblyai" | "elevenlabs";
+            provider?: "whisper" | "deepgram" | "assemblyai" | "elevenlabs" | "openrouter_qwen3_asr_06b" | "azure_mai_transcribe";
             recording_id: string;
         };
         TranscriptionListResponse: {
@@ -4073,6 +4149,60 @@ export interface components {
             result_base64: string | null;
             /** @enum {string} */
             state: "challenge" | "pending" | "complete";
+        };
+        Usage: {
+            metrics: {
+                /** @description API requests of the project. Counted once an hour, so the current hour is missing. */
+                api_requests: {
+                    /** @enum {string} */
+                    unit: "requests";
+                    used: number;
+                };
+                /** @description Bytes of the recordings uploaded in the period. Deleting a recording does not lower it. */
+                storage_bytes: {
+                    /** @enum {string} */
+                    unit: "bytes";
+                    used: number;
+                };
+                /** @description Summaries generated */
+                summary_generations: {
+                    /** @enum {string} */
+                    unit: "count";
+                    used: number;
+                };
+                /** @description Minutes of audio transcribed */
+                transcription_minutes: {
+                    /** @enum {string} */
+                    unit: "minutes";
+                    used: number;
+                };
+            };
+            /** @enum {string} */
+            object: "usage";
+            /** @description The current calendar month in UTC */
+            period: {
+                /** Format: date-time */
+                end: string;
+                /** Format: date-time */
+                start: string;
+            };
+        };
+        UsagePeriod: {
+            /** @description API requests of the project. Counted once an hour, so the current hour is missing. */
+            api_requests: number;
+            /**
+             * Format: date-time
+             * @description Not included in the period
+             */
+            period_end: string;
+            /** Format: date-time */
+            period_start: string;
+            /** @description Bytes of the recordings uploaded in the period. Deleting a recording does not lower it. */
+            storage_bytes: number;
+            /** @description Summaries generated */
+            summary_generations: number;
+            /** @description Minutes of audio transcribed */
+            transcription_minutes: number;
         };
     };
     responses: {
@@ -11134,6 +11264,56 @@ export interface operations {
             423: components["responses"]["OrganizationAccessQuarantined"];
         };
     };
+    getRecordingsByIdStreamingProgress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Observed recording progress */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordingGetStreamingProgressResponse"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Recordings read scope required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            423: components["responses"]["OrganizationAccessQuarantined"];
+        };
+    };
     getRecordingsByIdStreamingStatus: {
         parameters: {
             query?: {
@@ -11407,6 +11587,8 @@ export interface operations {
                 /** @description RFC 3339 creation-time bound with zero to six fractional digits and Z or a numeric offset no greater than 15:59; date-only values are not accepted. Exclusive created_at bound; must be after start_date when both are supplied. */
                 end_date?: string;
                 limit?: number;
+                /** @description Exact scalar text; NUL characters are not accepted. */
+                recording_id?: string;
                 /** @description RFC 3339 creation-time bound with zero to six fractional digits and Z or a numeric offset no greater than 15:59; date-only values are not accepted. Inclusive created_at bound; must be before end_date when both are supplied. */
                 start_date?: string;
                 /** @description Exact scalar text; NUL characters are not accepted. */
@@ -12482,6 +12664,83 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
+        };
+    };
+    getUsage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Usage of the current month */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Usage"];
+                };
+            };
+            /** @description Not authorized */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            423: components["responses"]["OrganizationAccessQuarantined"];
+        };
+    };
+    getUsageHistory: {
+        parameters: {
+            query?: {
+                end_date?: string;
+                granularity?: "daily" | "monthly";
+                start_date?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Usage per period */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["UsagePeriod"][];
+                        /** @enum {string} */
+                        object: "list";
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not authorized */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            423: components["responses"]["OrganizationAccessQuarantined"];
         };
     };
 }

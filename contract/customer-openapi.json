@@ -72,6 +72,10 @@
     {
       "name": "Summary Templates",
       "description": "Organization-shared custom prompts and accessible system templates"
+    },
+    {
+      "name": "Usage",
+      "description": "What a project used: minutes, summaries, API requests and storage"
     }
   ],
   "components": {
@@ -1074,7 +1078,9 @@
                   "whisper",
                   "deepgram",
                   "assemblyai",
-                  "elevenlabs"
+                  "elevenlabs",
+                  "openrouter_qwen3_asr_06b",
+                  "azure_mai_transcribe"
                 ]
               }
             }
@@ -1550,7 +1556,9 @@
                           "whisper",
                           "deepgram",
                           "assemblyai",
-                          "elevenlabs"
+                          "elevenlabs",
+                          "openrouter_qwen3_asr_06b",
+                          "azure_mai_transcribe"
                         ]
                       },
                       {
@@ -3774,6 +3782,165 @@
           "is_active",
           "created_at",
           "updated_at"
+        ]
+      },
+      "Usage": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string",
+            "enum": [
+              "usage"
+            ]
+          },
+          "period": {
+            "type": "object",
+            "properties": {
+              "start": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "end": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "start",
+              "end"
+            ],
+            "description": "The current calendar month in UTC"
+          },
+          "metrics": {
+            "type": "object",
+            "properties": {
+              "transcription_minutes": {
+                "type": "object",
+                "properties": {
+                  "used": {
+                    "type": "number"
+                  },
+                  "unit": {
+                    "type": "string",
+                    "enum": [
+                      "minutes"
+                    ]
+                  }
+                },
+                "required": [
+                  "used",
+                  "unit"
+                ],
+                "description": "Minutes of audio transcribed"
+              },
+              "summary_generations": {
+                "type": "object",
+                "properties": {
+                  "used": {
+                    "type": "number"
+                  },
+                  "unit": {
+                    "type": "string",
+                    "enum": [
+                      "count"
+                    ]
+                  }
+                },
+                "required": [
+                  "used",
+                  "unit"
+                ],
+                "description": "Summaries generated"
+              },
+              "api_requests": {
+                "type": "object",
+                "properties": {
+                  "used": {
+                    "type": "number"
+                  },
+                  "unit": {
+                    "type": "string",
+                    "enum": [
+                      "requests"
+                    ]
+                  }
+                },
+                "required": [
+                  "used",
+                  "unit"
+                ],
+                "description": "API requests of the project. Counted once an hour, so the current hour is missing."
+              },
+              "storage_bytes": {
+                "type": "object",
+                "properties": {
+                  "used": {
+                    "type": "number"
+                  },
+                  "unit": {
+                    "type": "string",
+                    "enum": [
+                      "bytes"
+                    ]
+                  }
+                },
+                "required": [
+                  "used",
+                  "unit"
+                ],
+                "description": "Bytes of the recordings uploaded in the period. Deleting a recording does not lower it."
+              }
+            },
+            "required": [
+              "transcription_minutes",
+              "summary_generations",
+              "api_requests",
+              "storage_bytes"
+            ]
+          }
+        },
+        "required": [
+          "object",
+          "period",
+          "metrics"
+        ]
+      },
+      "UsagePeriod": {
+        "type": "object",
+        "properties": {
+          "period_start": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "period_end": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Not included in the period"
+          },
+          "transcription_minutes": {
+            "type": "number",
+            "description": "Minutes of audio transcribed"
+          },
+          "summary_generations": {
+            "type": "integer",
+            "description": "Summaries generated"
+          },
+          "api_requests": {
+            "type": "integer",
+            "description": "API requests of the project. Counted once an hour, so the current hour is missing."
+          },
+          "storage_bytes": {
+            "type": "integer",
+            "description": "Bytes of the recordings uploaded in the period. Deleting a recording does not lower it."
+          }
+        },
+        "required": [
+          "period_start",
+          "period_end",
+          "transcription_minutes",
+          "summary_generations",
+          "api_requests",
+          "storage_bytes"
         ]
       },
       "FirmwareRelease": {
@@ -8740,6 +8907,86 @@
           }
         ]
       },
+      "RecordingGetStreamingProgressResponse": {
+        "type": "object",
+        "properties": {
+          "recording_id": {
+            "type": "string"
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "streaming",
+              "draining",
+              "paused",
+              "cancelled",
+              "recovery_required",
+              "recovering",
+              "verifying",
+              "retained",
+              "uploaded"
+            ]
+          },
+          "stream_media_end_ms": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "stream_bytes": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "stream_total_bytes": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "confirmed_markers": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "recovery": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "reason": {
+                "type": "string"
+              },
+              "verified_bytes": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]*)$"
+              },
+              "total_bytes": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]*)$"
+              }
+            },
+            "required": [
+              "reason",
+              "verified_bytes",
+              "total_bytes"
+            ]
+          }
+        },
+        "required": [
+          "recording_id",
+          "observed_at",
+          "state",
+          "stream_media_end_ms",
+          "stream_bytes",
+          "stream_total_bytes",
+          "confirmed_markers",
+          "recovery"
+        ],
+        "additionalProperties": false
+      },
       "RecordingGetStreamingStatusResponse": {
         "type": "object",
         "properties": {
@@ -8855,7 +9102,9 @@
               "whisper",
               "deepgram",
               "assemblyai",
-              "elevenlabs"
+              "elevenlabs",
+              "openrouter_qwen3_asr_06b",
+              "azure_mai_transcribe"
             ]
           }
         },
@@ -18013,6 +18262,83 @@
         }
       }
     },
+    "/recordings/{id}/streaming-progress": {
+      "get": {
+        "tags": [
+          "Recordings"
+        ],
+        "summary": "Read protected upload progress",
+        "description": "Project recordings:read only. Continuous media time and stream bytes are separate from verified recovery ciphertext bytes. A null stream total means the signed STOP has not arrived.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Observed recording progress",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordingGetStreamingProgressResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Recordings read scope required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "423": {
+            "$ref": "#/components/responses/OrganizationAccessQuarantined"
+          }
+        },
+        "operationId": "getRecordingsByIdStreamingProgress",
+        "x-bota-audience": "customer",
+        "x-bota-sdk": {
+          "group": "recordings",
+          "method": "get_streaming_progress"
+        },
+        "x-bota-required-scopes": [
+          "recordings:read"
+        ],
+        "x-bota-accepted-key-types": [
+          "secret",
+          "restricted"
+        ]
+      }
+    },
     "/recordings/{id}/streaming-status": {
       "get": {
         "tags": [
@@ -18920,6 +19246,25 @@
             },
             "required": false,
             "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "allOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "string",
+                  "pattern": "^[^\\0]*$"
+                }
+              ],
+              "description": "Exact scalar text; NUL characters are not accepted."
+            },
+            "required": false,
+            "description": "Exact scalar text; NUL characters are not accepted.",
+            "name": "recording_id",
             "in": "query"
           },
           {
@@ -22402,6 +22747,159 @@
         "x-bota-required-scopes": [
           "summary_templates:write"
         ]
+      }
+    },
+    "/usage": {
+      "get": {
+        "tags": [
+          "Usage"
+        ],
+        "summary": "Get Usage",
+        "description": "What the project of the API key used in the current calendar month (UTC).",
+        "responses": {
+          "200": {
+            "description": "Usage of the current month",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Usage"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not authorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "423": {
+            "$ref": "#/components/responses/OrganizationAccessQuarantined"
+          }
+        },
+        "operationId": "getUsage",
+        "x-bota-audience": "customer",
+        "x-bota-sdk": {
+          "group": "usage",
+          "method": "get"
+        },
+        "x-bota-required-scopes": [
+          "usage:read"
+        ]
+      }
+    },
+    "/usage/history": {
+      "get": {
+        "tags": [
+          "Usage"
+        ],
+        "summary": "List Usage History",
+        "description": "What the project of the API key used per day or per month (UTC), newest first. Every period in the range has an entry, also when nothing was used. Days go back 90 days, today included; one request covers at most 24 months.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "daily",
+                "monthly"
+              ],
+              "default": "daily"
+            },
+            "required": false,
+            "name": "granularity",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "description": "The first period is the one that holds this time. Default: 30 days or 12 months, the current one included."
+            },
+            "required": false,
+            "name": "start_date",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Periods that start at this time or later are left out. Default: now."
+            },
+            "required": false,
+            "name": "end_date",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Usage per period",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "type": "string",
+                      "enum": [
+                        "list"
+                      ]
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/UsagePeriod"
+                      }
+                    }
+                  },
+                  "required": [
+                    "object",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not authorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "423": {
+            "$ref": "#/components/responses/OrganizationAccessQuarantined"
+          }
+        },
+        "operationId": "getUsageHistory",
+        "x-bota-audience": "customer",
+        "x-bota-sdk": {
+          "group": "usage",
+          "method": "list_history"
+        },
+        "x-bota-required-scopes": [
+          "usage:read"
+        ],
+        "x-bota-pagination": {
+          "style": "none",
+          "items_field": "data"
+        }
       }
     },
     "/firmware-releases": {

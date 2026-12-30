@@ -6,7 +6,7 @@ const { pin, document } = await verifyPin();
 const copy = () => structuredClone(document);
 
 test('the pin is the customer part only, with a name for every operation', () => {
-  assert.equal(pin.operationCount, 129);
+  assert.equal(pin.operationCount, 132);
   const list = verifyDescription(document);
   assert.ok(list.every(entry => entry.operation['x-bota-audience'] === 'customer' && entry.operation['x-bota-sdk']));
   assert.equal(new Set(list.map(entry => entry.operation.operationId)).size, list.length);
@@ -68,9 +68,9 @@ function complete() {
 
 test('operations that are not available yet are left out by an explicit list, and nothing else changes', () => {
   const whole = complete();
-  assert.equal(verifyDescription(whole).length, 129 + notAvailableYet.operations.length);
+  assert.equal(verifyDescription(whole).length, 132 + notAvailableYet.operations.length);
   assert.deepEqual(withoutUnavailable(whole), document);
-  assert.equal(verifyDescription(whole).length, 129 + notAvailableYet.operations.length, 'the input is left as given');
+  assert.equal(verifyDescription(whole).length, 132 + notAvailableYet.operations.length, 'the input is left as given');
   assert.ok(!operations(document).some(entry => notAvailableYet.operations.includes(entry.operation.operationId)));
   // An entry that no longer matches stops the refresh, so the list cannot go stale.
   assert.throws(() => withoutUnavailable(document), /contract_unavailable_sentence/);

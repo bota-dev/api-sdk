@@ -51,11 +51,11 @@ const unavailable = () => new Response(JSON.stringify({ error: { code: 'provider
 
 test('the packaged table is the contract table, and every supported operation has one grouped method', async () => {
   assert.deepEqual(packaged, { descriptionSha256: table.descriptionSha256, operations: table.supported });
-  assert.equal(table.supported.length, 118); assert.equal(table.unsupported.length, 11);
-  assert.equal(new Set(Object.values(names)).size, 118);
+  assert.equal(table.supported.length, 121); assert.equal(table.unsupported.length, 11);
+  assert.equal(new Set(Object.values(names)).size, 121);
   const rendered = renderApiClient(table.supported);
   const provenance = JSON.parse(await read('./generated/api-provenance.json'));
-  assert.equal(provenance.operationCount, 118); assert.equal(provenance.unsupportedOperationCount, 11);
+  assert.equal(provenance.operationCount, 121); assert.equal(provenance.unsupportedOperationCount, 11);
   assert.equal(provenance.description.sha256, table.descriptionSha256);
   for (const [property, file] of Object.entries({ schemaSha256: 'api-schema.d.ts', operationsSha256: 'api-operations.json', clientSourceSha256: 'api-client.ts' })) {
     assert.equal(provenance[property], digest(await read(`./generated/${file}`)), property);
@@ -346,6 +346,11 @@ test('each first-beta name still works and sends what its grouped replacement se
   for (const operationId of firstBeta) {
     const entry = table.supported.find(item => item.operationId === operationId);
     const supplied = input(entry);
+    // A first-beta name keeps its first inputs. Only the grouped method takes a query value that came later.
+    for (const name of operationId === 'getSummaries' ? ['recording_id'] : []) {
+      await assert.rejects(client[operationId]({ query: { [name]: supplied.query[name] } }), { name: 'BotaApiError', kind: 'invalid_input' });
+      delete supplied.query[name];
+    }
     const old = await client[operationId](Object.keys(supplied).length ? supplied : undefined);
     const grouped = await method(client, operationId)(Object.keys(supplied).length ? supplied : undefined);
     assert.deepEqual(calls.at(-1), calls.at(-2), operationId); assert.deepEqual(grouped, old, operationId);
