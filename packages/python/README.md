@@ -59,8 +59,6 @@ models are in `bota_api_sdk.api_models`, named after the operation, such as
   stream an answer, the three that send or return a file (relay upload,
   encrypted chunk upload, highlight image), the three encrypted-upload
   operations that need a request header, and the retired device claim.
-- The package has no helper that checks a webhook signature yet. Use the code in the
-  [webhook guide](https://docs.bota.dev/webhooks/overview#3-verify-signatures).
 - Nine methods, for finding a device and for recording marks and streaming status, need device
   software that supports the feature. Their docstrings and the table below say so.
 - The [table of customer operations](https://github.com/bota-dev/api-sdk/blob/main/contract/OPERATIONS.md)
@@ -70,6 +68,31 @@ models are in `bota_api_sdk.api_models`, named after the operation, such as
   are deprecated. `client.get_end_users()` is now `client.end_users.list()`,
   `client.post_end_users()` is `client.end_users.create()`, and so on for each
   name.
+
+## Webhook signatures
+
+`verify_webhook_signature` tells whether a webhook request was sent by Bota. Give it the body
+exactly as received, before JSON parsing. For example, with Flask:
+
+```python
+from bota_api_sdk import verify_webhook_signature
+
+@app.post("/webhooks/bota")
+def handle_webhook():
+    if not verify_webhook_signature(
+        body=request.get_data(), headers=request.headers, secret=webhook_secret
+    ):
+        abort(401)
+    event = request.get_json()
+    # Store the event, then answer. The same event can arrive more than once.
+    return "", 200
+```
+
+It refuses a request whose timestamp is more than five minutes away from your server's clock.
+While you change the signing secret, it accepts a signature made with either secret. `headers`
+can be a dict or the headers object of a web framework. It raises `TypeError` when the body is
+already parsed or the secret is missing. It is a normal function, not async. See the
+[webhook guide](https://docs.bota.dev/webhooks/overview).
 
 ## First-beta methods and shared rules
 

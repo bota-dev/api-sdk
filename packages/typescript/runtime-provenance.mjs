@@ -10,7 +10,7 @@ const files = ['runtime.ts', 'runtime.test.mjs', 'retry.test.mjs', 'runtime-cons
   'conformance/validate.mjs', 'conformance/runner.test.mjs', 'conformance/provenance.mjs', 'conformance/provenance.json',
   'tsconfig.json', 'package.json', 'workspace.mjs', 'workspace.test.mjs', 'lineage.json', 'migration-provenance.mjs', 'generated/migration-provenance.json', 'LICENSE', 'cohort.json', 'input.json',
   'generated/schema.d.ts', 'generated/operations.json', 'generated/provenance.json',
-  'migration-policy.mjs', 'migration.test.mjs', 'source-evolution.json', 'node-util.d.ts',
+  'migration-policy.mjs', 'migration.test.mjs', 'source-evolution.json', 'node-util.d.ts', 'webhook.ts', 'webhook.test.mjs', 'node-crypto.d.ts',
   'mutation-contract.ts', 'mutation-consumer.ts', 'mutation-runtime.test.mjs', 'mutation-generation.test.mjs', 'mutation-project.mjs', 'generate-mutations.mjs',
   'mutation-cohort.json', 'mutation-input.json', 'mutation-source-openapi.json.gz', 'generated/mutations-schema.d.ts',
   'generated/mutations-provenance.json', 'mutations/corpus.json', 'mutations/policy.json', 'mutations/validate.mjs',

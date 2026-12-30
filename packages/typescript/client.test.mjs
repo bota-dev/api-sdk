@@ -24,7 +24,7 @@ const jsonResponse = (body, options = {}) => new Response(JSON.stringify(body), 
 
 test('root adds BotaApiClient while preserving every factory/runtime export without import or construction effects', () => {
   assert.equal(ambientCalls, 0);
-  assert.deepEqual(Object.keys(entry).filter(name => !(name in runtime)), ['BotaApiClient']);
+  assert.deepEqual(Object.keys(entry).filter(name => !(name in runtime)), ['BotaApiClient', 'verifyWebhookSignature']);
   for (const name of Object.keys(runtime)) assert.equal(entry[name], runtime[name], name);
   let resolved = 0;
   const client = new BotaApiClient({ credentials: () => { resolved++; return key; }, fetch: async () => assert.fail('unexpected transport') });

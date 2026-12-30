@@ -11,7 +11,7 @@ import sys
 from typing import cast
 
 import bota_api_sdk
-from bota_api_sdk import BotaApiClient, BotaMutationError, BotaMutationCancelledError, ReadResult, Request, Response, UNSET, api_models, models, mutation_models
+from bota_api_sdk import BotaApiClient, BotaMutationError, BotaMutationCancelledError, ReadResult, Request, Response, UNSET, api_models, models, mutation_models, verify_webhook_signature
 
 
 class FixtureTransport:
@@ -150,6 +150,7 @@ async def main() -> None:
         installed_names = {item.metadata["Name"].lower().replace("_", "-") for item in importlib.metadata.distributions()}
         assert not installed_names.intersection({"flit-core", "ty"}), "build_tools_in_runtime_consumer"
     assert files("bota_api_sdk").joinpath("py.typed").read_bytes() == b""
+    assert not verify_webhook_signature(body=b"{}", headers={}, secret="whsec_synthetic_package_consumer")
     transport = FixtureTransport()
     await task_cancellation()
     async with BotaApiClient({"credentials": "sk_synthetic_package_consumer", "transport": transport}) as client:

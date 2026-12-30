@@ -29,7 +29,7 @@
     "build": "node build-package.mjs",
     "verify:package": "node verify-package.mjs",
     "check": "node migration-provenance.mjs --check && node generate.mjs --check && node generate-mutations.mjs --check && node generate-api.mjs --check && node generate-client.mjs --check && node conformance/provenance.mjs --check && node mutations/provenance.mjs --check && node runtime-provenance.mjs --check && node check-licenses.mjs && node ../../node_modules/typescript/bin/tsc --noEmit",
-    "test": "node --test spike.test.mjs runtime.test.mjs retry.test.mjs package.test.mjs client.test.mjs conformance/runner.test.mjs workspace.test.mjs mutation-runtime.test.mjs mutation-generation.test.mjs mutations/runner.test.mjs migration.test.mjs api.test.mjs"
+    "test": "node --test spike.test.mjs runtime.test.mjs retry.test.mjs package.test.mjs client.test.mjs conformance/runner.test.mjs workspace.test.mjs mutation-runtime.test.mjs mutation-generation.test.mjs mutations/runner.test.mjs migration.test.mjs api.test.mjs webhook.test.mjs"
   },
   "devDependencies": {
     "openapi-typescript": "7.13.0",

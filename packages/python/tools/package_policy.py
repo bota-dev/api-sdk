@@ -30,11 +30,11 @@ SHARED_INPUTS = ("LICENSE", "package.json", "package-lock.json", "scripts/check-
     "packages/typescript/conformance/policy.json", "packages/typescript/mutation-cohort.json",
     "packages/typescript/mutation-input.json", "packages/typescript/mutation-source-openapi.json.gz",
     "packages/typescript/mutations/corpus.json", "packages/typescript/mutations/policy.json",
-    "contract/customer-openapi.json", "contract/pin.json", "contract/operations.json", "contract/cases.json")
+    "contract/customer-openapi.json", "contract/pin.json", "contract/operations.json", "contract/cases.json", "contract/webhook-cases.json")
 MAX_ARCHIVE = 8 * 1024 * 1024
 MAX_EXPANDED = 16 * 1024 * 1024
 SOURCE_FILES = (
-    "__init__.py", "client.py", "runtime.py", "native_transport.py", "py.typed",
+    "__init__.py", "client.py", "runtime.py", "native_transport.py", "webhook.py", "py.typed",
     "generated/__init__.py", "generated/client.py", "generated/models.py",
     "generated/operations.py", "generated/methods.json", "generated/provenance.json",
     "generated/mutations/__init__.py", "generated/mutations/models.py", "generated/mutations/operations.py",

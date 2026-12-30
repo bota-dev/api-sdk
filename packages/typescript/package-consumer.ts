@@ -1,4 +1,4 @@
-import { BotaApiClient, createReadPrototype, BotaApiError, ReadPrototypeError, type ReadData, type ReadResult, type components, type ApiInput, type apiComponents } from '@bota.dev/api-sdk';
+import { BotaApiClient, createReadPrototype, BotaApiError, ReadPrototypeError, verifyWebhookSignature, type WebhookHeaders, type ReadData, type ReadResult, type components, type ApiInput, type apiComponents } from '@bota.dev/api-sdk';
 
 const client = createReadPrototype({ credentials: async ({ signal, baseUrl }) => {
   const apiRoot: string = baseUrl;
@@ -100,4 +100,11 @@ function dataConsumer(result: ReadResult<'getSummariesById'>) {
     void projectId;
   }
 }
-void consumer; void errorConsumer; void dataConsumer;
+function webhookConsumer(body: Uint8Array, request: { headers: Record<string, string | string[] | undefined> }) {
+  const headers: WebhookHeaders = new Headers();
+  const valid: boolean = verifyWebhookSignature({ body, headers: request.headers, secret: 'whsec_synthetic_packed' });
+  void valid; void verifyWebhookSignature({ body: '{}', headers, secret: 'whsec_synthetic_packed' });
+  // @ts-expect-error a parsed body cannot be verified
+  verifyWebhookSignature({ body: { id: 'evt_opaque' }, headers, secret: 'whsec_synthetic_packed' });
+}
+void consumer; void errorConsumer; void dataConsumer; void webhookConsumer;
