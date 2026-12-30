@@ -37,7 +37,7 @@ test('selected runtime wins PATH while credentials, proxies and Node injection a
 
 test('frozen CI dependencies require public HTTPS registry archives with integrity', () => {
   const dependency = { resolved: 'https://registry.npmjs.org/tool/-/tool-1.0.0.tgz', integrity: 'sha512-c3ludGhldGlj' };
-  const lock = entry => ({ lockfileVersion: 3, packages: { '': {}, 'packages/typescript': { name: '@bota.dev/api-sdk', version: '0.1.0-beta.2', license: 'MIT' }, 'node_modules/@bota.dev/api-sdk': { resolved: 'packages/typescript', link: true }, 'node_modules/tool': entry } });
+  const lock = entry => ({ lockfileVersion: 3, packages: { '': {}, 'packages/typescript': { name: '@bota.dev/api-sdk', version: '0.1.0-beta.3', license: 'MIT' }, 'node_modules/@bota.dev/api-sdk': { resolved: 'packages/typescript', link: true }, 'node_modules/tool': entry } });
   assertPublicLock(lock(dependency));
   for (const resolved of ['file:../tool', 'git+https://github.com/example/tool.git',
     'https://private.example/tool.tgz', 'http://registry.npmjs.org/tool.tgz',
@@ -68,15 +68,15 @@ test('CI artifacts stage only fixed verifier outputs with matching tarball and l
     tarball: { sha256: hash(archive) }, consumerLockSha256: hash(lock) };
   await writeFile(join(source, 'receipt.json'), json(receipt));
   await writeFile(join(source, 'consumer-package-lock.json'), lock);
-  await writeFile(join(source, 'pack-0/bota.dev-api-sdk-0.1.0-beta.2.tgz'), archive);
+  await writeFile(join(source, 'pack-0/bota.dev-api-sdk-0.1.0-beta.3.tgz'), archive);
   await writeFile(join(source, 'unrelated-secret.txt'), 'synthetic never-upload');
   const staged = await stageQualificationArtifacts(source, destination);
   assert.deepEqual((await readdir(destination)).sort(), ['candidate.tgz', 'consumer-package-lock.json', 'qualification-receipt.json']);
   assert.equal(staged['candidate.tgz'], hash(archive));
   assert.deepEqual(await readFile(join(destination, 'candidate.tgz')), archive);
-  await writeFile(join(source, 'pack-0/bota.dev-api-sdk-0.1.0-beta.2.tgz'), 'tampered');
+  await writeFile(join(source, 'pack-0/bota.dev-api-sdk-0.1.0-beta.3.tgz'), 'tampered');
   await assert.rejects(stageQualificationArtifacts(source, destination), /ci_tarball_receipt_mismatch/);
-  await writeFile(join(source, 'pack-0/bota.dev-api-sdk-0.1.0-beta.2.tgz'), archive);
+  await writeFile(join(source, 'pack-0/bota.dev-api-sdk-0.1.0-beta.3.tgz'), archive);
   await writeFile(join(source, 'consumer-package-lock.json'), 'tampered');
   await assert.rejects(stageQualificationArtifacts(source, destination), /ci_consumer_lock_receipt_mismatch/);
 });
@@ -91,7 +91,7 @@ test('artifact staging refuses a linked archive directory before copying anythin
   await mkdir(actual);
   await writeFile(join(source, 'receipt.json'), '{}');
   await writeFile(join(source, 'consumer-package-lock.json'), '{}');
-  await writeFile(join(actual, 'bota.dev-api-sdk-0.1.0-beta.2.tgz'), 'synthetic-linked');
+  await writeFile(join(actual, 'bota.dev-api-sdk-0.1.0-beta.3.tgz'), 'synthetic-linked');
   await symlink(actual, join(source, 'pack-0'), process.platform === 'win32' ? 'junction' : 'dir');
   await assert.rejects(stageQualificationArtifacts(source, destination), /unsafe_ci_artifact/);
   assert.deepEqual(await readdir(destination), []);

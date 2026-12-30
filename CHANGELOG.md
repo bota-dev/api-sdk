@@ -6,6 +6,8 @@ only when it is on the repository's releases page.
 
 ## Unreleased
 
+## 0.1.0-beta.3 (2026-12-30)
+
 - `verifyWebhookSignature` in TypeScript and `verify_webhook_signature` in Python tell whether a webhook request was
   sent by Bota. They also accept both secrets while you change the signing secret.
 - The types of a summary now include `model`, the model that wrote it, and `template_version`, the name and a
