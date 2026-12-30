@@ -45,7 +45,7 @@ export function run(executable, args, cwd) {
 }
 export function assertManifest(manifest) {
   assert.equal(manifest.name, packageName);
-  assert.equal(manifest.version, '0.1.0-beta.2');
+  assert.equal(manifest.version, '0.1.0-beta.3');
   assert.equal(manifest.private, false);
   assert.equal(manifest.license, 'MIT');
   assert.deepEqual(manifest.publishConfig, { access: 'public', registry: 'https://registry.npmjs.org' }, 'publication_destination_drift');
