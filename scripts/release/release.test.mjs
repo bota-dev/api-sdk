@@ -29,7 +29,7 @@ function qualified({ dirty = false, source = commit } = {}) {
 const candidate = options => { const paths = qualified(options); return { record: assemble(paths), paths }; };
 
 /** Registries that hold the given files; `other` replaces the bytes. */
-function registries(record, { npm = false, pypi = [], other = false, older = {}, latest = '0.0.0-stage' } = {}) {
+function registries(record, { npm = false, pypi = [], index = pypi, other = false, older = {}, latest = '0.0.0-stage' } = {}) {
   const versions = Object.fromEntries((older.npm ?? []).map(version => [version, { dist: {} }]));
   versions['0.0.0-stage'] = { dist: {} };
   if (npm) versions[record.version] = { dist: { integrity: other ? 'sha512-other' : record.files[0].integrity, tarball: 'https://registry.npmjs.org/file.tgz' } };
@@ -42,6 +42,7 @@ function registries(record, { npm = false, pypi = [], other = false, older = {},
     const last = pathname.split('/').at(-1);
     if (last in contents) return new Response(contents[last]);
     if (hostname === 'registry.npmjs.org') return body({ versions, 'dist-tags': { latest, ...(npm ? { beta: record.version } : {}) } });
+    if (pathname === '/simple/bota-api-sdk/') return body({ files: index.map(filename => ({ filename })) });
     if (pathname === '/pypi/bota-api-sdk/json') return Object.keys(releases).length ? body({ releases }) : new Response('', { status: 404 });
     return urls.length ? body({ urls }) : new Response('', { status: 404 });
   };
@@ -109,6 +110,11 @@ test('read-back waits for both registries, compares bytes and protects the lates
   const check = options => verifyPublished(record, { fetchImpl: registries(record, options), wait: noWait, attempts: 2 });
   assert.equal((await check(everything)).files.length, 3);
   await assert.rejects(check({ npm: true }), /Not public yet: PyPI/);
+  await assert.rejects(check({ ...everything, index: [names.wheel] }), /Not public yet: PyPI index for pip$/);
+  let looks = 0;
+  const late = [registries(record, { ...everything, index: [] }), registries(record, everything)];
+  await verifyPublished(record, { attempts: 2, wait: noWait, fetchImpl: url => late[String(url).includes('/simple/') ? looks++ : 1](url) });
+  assert.equal(looks, 2);
   await assert.rejects(check({ ...everything, latest: record.version }), /"latest" tag moved/);
   const served = registries(record, everything);
   await assert.rejects(verifyPublished(record, { wait: noWait, fetchImpl: async url => String(url).endsWith('file.tgz') ? new Response('other') : served(url) }), /other bytes/);

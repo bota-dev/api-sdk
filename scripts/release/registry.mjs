@@ -11,14 +11,16 @@ import { taggedCommit } from './github.mjs';
 import { compareVersions } from './version.mjs';
 
 const isBeta = version => /^\d+\.\d+\.\d+-beta\.\d+$/.test(version);
+// pip installs from this index, which is cached for each Accept value, so it is asked the way pip asks.
+const pipAccept = 'application/vnd.pypi.simple.v1+json, application/vnd.pypi.simple.v1+html; q=0.1, text/html; q=0.01';
 const fromPython = version => version.replace(/^(\d+\.\d+\.\d+)b(\d+)$/, '$1-beta.$2');
 
 /** A 404 means "not there"; every other failure stops the release rather than looking like an empty registry. */
-export async function getJson(url, { fetchImpl = fetch, wait = sleep } = {}) {
+export async function getJson(url, { fetchImpl = fetch, wait = sleep, accept = 'application/json' } = {}) {
   for (let attempt = 1; ; attempt++) {
     let failure;
     try {
-      const response = await fetchImpl(url, { headers: { accept: 'application/json' }, redirect: 'error', signal: AbortSignal.timeout(20000) });
+      const response = await fetchImpl(url, { headers: { accept }, redirect: 'error', signal: AbortSignal.timeout(20000) });
       if (response.status === 404) return null;
       if (response.ok) return await response.json();
       failure = `HTTP ${response.status}`;
@@ -78,15 +80,23 @@ async function download(url, host, { fetchImpl = fetch } = {}) {
   return Buffer.from(await response.arrayBuffer());
 }
 
-/** New versions take a while to appear, so this waits up to ten minutes, then compares the downloaded bytes. */
+/** Whether pip can already find both files. PyPI lists a new version here later than on its project page. */
+async function indexed(record, options) {
+  const index = await getJson(`https://pypi.org/simple/${pypiPackage}/`, { ...options, accept: pipAccept });
+  const listed = new Set((index?.files ?? []).map(file => file.filename));
+  return record.files.filter(file => file.channel === 'pypi').every(file => listed.has(file.name));
+}
+
+/** New versions take a while to appear, so this waits up to fifteen minutes, then compares the downloaded bytes. */
 export async function verifyPublished(record, options = {}) {
-  const { wait = sleep, attempts = 40 } = options;
-  let state;
+  const { wait = sleep, attempts = 60 } = options;
+  let state, installable;
   for (let attempt = 1; ; attempt++) {
     state = await inspect(record, options);
     assert.deepEqual(state.conflicts, []);
-    if (state.npm.held && state.pypi.held && state.tags.beta === record.version) break;
-    assert.ok(attempt < attempts, `Not public yet: ${[!state.npm.held && 'npm', !state.pypi.held && 'PyPI', state.tags.beta !== record.version && 'npm beta tag'].filter(Boolean).join(', ')}`);
+    installable = await indexed(record, options);
+    if (state.npm.held && state.pypi.held && installable && state.tags.beta === record.version) break;
+    assert.ok(attempt < attempts, `Not public yet: ${[!state.npm.held && 'npm', !state.pypi.held && 'PyPI', !installable && 'PyPI index for pip', state.tags.beta !== record.version && 'npm beta tag'].filter(Boolean).join(', ')}`);
     await wait(15000);
   }
   // npm gives "latest" to the first version of a new package; after that a beta must never take it.
