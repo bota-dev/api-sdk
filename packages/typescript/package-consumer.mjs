@@ -6,7 +6,8 @@ import { resolve } from 'node:path';
 // Import itself must not authenticate, contact the network or evaluate TS source.
 let ambientCalls = 0;
 globalThis.fetch = async () => { ambientCalls++; assert.fail('unexpected ambient network'); };
-const { BotaApiClient, createReadPrototype, ReadPrototypeError, BotaMutationError } = await import('@bota.dev/api-sdk');
+const { BotaApiClient, createReadPrototype, BotaApiError, ReadPrototypeError, BotaMutationError } = await import('@bota.dev/api-sdk');
+assert.equal(ReadPrototypeError, BotaApiError);
 assert.equal(ambientCalls, 0);
 const mutationCalls = [];
 const writes = new BotaApiClient({ credentials: 'synthetic_packed_write', maxRetries: 2, fetch: async (url, init) => {
@@ -106,7 +107,7 @@ const denied = createReadPrototype({ credentials: errorKey, fetch: async () => {
     { status: 403, headers: { 'content-type': 'application/json', 'x-request-id': 'req_header' } });
 } });
 await assert.rejects(denied.read('getAuthIdentity'), error => {
-  assert.ok(error instanceof ReadPrototypeError); assert.equal(error.status, 403);
+  assert.ok(error instanceof BotaApiError); assert.equal(error.status, 403);
   assert.equal(error.code, 'permission_denied'); assert.equal(error.param, 'id'); assert.equal(error.requestId, 'req_denied');
   assert.equal(error.body.error.message, '[REDACTED]'); assert.equal(error.headers['x-request-id'], 'req_header');
   assert.equal(JSON.stringify(error).includes(errorKey), false); return true;

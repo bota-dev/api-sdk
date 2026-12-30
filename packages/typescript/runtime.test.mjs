@@ -7,7 +7,7 @@ import { readFile } from 'node:fs/promises';
 import { digest } from './project.mjs';
 import test from 'node:test';
 import index from './generated/operations.json' with { type: 'json' };
-import { createReadPrototype, ReadPrototypeError } from './runtime.ts';
+import { createReadPrototype, BotaApiError } from './runtime.ts';
 
 const key = 'synthetic_PRIVATE_key+canary=';
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -24,7 +24,7 @@ function fixture(handler = () => json({})) {
 }
 async function failure(work, kind, status) {
   try { await work(); assert.fail('expected failure'); } catch (error) {
-    assert.ok(error instanceof ReadPrototypeError);
+    assert.ok(error instanceof BotaApiError);
     assert.equal(error.kind, kind);
     if (status !== undefined) assert.equal(error.status, status);
     for (const rendering of [error.message, error.stack, JSON.stringify(error), inspect(error), JSON.stringify(error.body)]) {
@@ -140,7 +140,7 @@ test('credentials resolve fresh per request and invalid credentials never leave 
   await client.read('getAuthIdentity'); await client.read('getAuthIdentity');
   assert.deepEqual(received, ['Bearer fresh_1', 'Bearer fresh_2']);
   for (const credentials of ['', 'x\nAuthorization: stolen', 'x'.repeat(8193), () => { throw new Error(key); },
-    () => { throw new ReadPrototypeError('http', { body: { error: { message: key } } }); }, () => undefined]) {
+    () => { throw new BotaApiError('http', { body: { error: { message: key } } }); }, () => undefined]) {
     await failure(() => createReadPrototype({ credentials, fetch: async () => assert.fail('unexpected network') }).read('getAuthIdentity'), 'credentials');
   }
 });
@@ -250,7 +250,7 @@ test('provider, fetch and streamed body deadlines share one budget and never ret
   await delay(80); assert.equal(calls, 0); assert.equal(providerAborted, true);
   const lost = fixture(() => { throw new Error(`socket lost ${key}`); });
   await failure(() => lost.client.read('getAuthIdentity'), 'transport'); assert.equal(lost.calls.length, 1);
-  const spoofed = fixture(() => { throw new ReadPrototypeError('http', { body: { error: { message: key } } }); });
+  const spoofed = fixture(() => { throw new BotaApiError('http', { body: { error: { message: key } } }); });
   await failure(() => spoofed.client.read('getAuthIdentity'), 'transport');
   let bodyCancelled = false;
   let signal; let credentialSignal; let totalTimers = 0;
@@ -273,7 +273,7 @@ test('caller cancellation and pre-aborted signals stop credentials/fetch/body wi
   await failure(() => client.read('getAuthIdentity', undefined, { signal: pre.signal }), 'aborted');
   assert.equal(providers, 0);
   const hostile = new AbortController();
-  hostile.abort(new ReadPrototypeError('http', { body: { error: { message: key } }, headers: { key } }));
+  hostile.abort(new BotaApiError('http', { body: { error: { message: key } }, headers: { key } }));
   await failure(() => client.read('getAuthIdentity', undefined, { signal: hostile.signal }), 'aborted');
   const controller = new AbortController();
   let cancelled = false;

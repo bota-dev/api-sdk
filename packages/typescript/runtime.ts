@@ -33,7 +33,7 @@ export interface PrototypeOptions {
 export type FailureKind = 'invalid_input' | 'credentials' | 'aborted' | 'deadline' | 'transport' |
   'redirect' | 'invalid_response' | 'response_too_large' | 'http' | 'pagination';
 const messages: Record<FailureKind, string> = {
-  invalid_input: 'Invalid private read-prototype input.',
+  invalid_input: 'Invalid API client input.',
   credentials: 'A valid explicit API credential is required.',
   aborted: 'The read was cancelled.', deadline: 'The read deadline expired.',
   transport: 'The API transport failed.',
@@ -45,7 +45,7 @@ const messages: Record<FailureKind, string> = {
 };
 
 /** Body and parsed API fields may contain sensitive server data; nothing is logged. */
-export class ReadPrototypeError extends Error {
+export class BotaApiError extends Error {
   readonly kind: FailureKind;
   readonly status?: number;
   readonly headers: Readonly<Record<string, string>>;
@@ -58,7 +58,7 @@ export class ReadPrototypeError extends Error {
     status?: number; headers?: Readonly<Record<string, string>>; body?: unknown;
   } = {}) {
     super(messages[kind]);
-    this.name = 'ReadPrototypeError';
+    this.name = 'BotaApiError';
     this.kind = kind;
     if (details.status !== undefined) this.status = details.status;
     this.headers = details.headers ?? Object.freeze({});
@@ -74,8 +74,12 @@ export class ReadPrototypeError extends Error {
     });
   }
 }
+/** @deprecated Use `BotaApiError`; this is the same class. */
+export const ReadPrototypeError = BotaApiError;
+/** @deprecated Use `BotaApiError`; this is the same type. */
+export type ReadPrototypeError = BotaApiError;
 /** A submitted mutation may have taken effect even when its response is unavailable. */
-export class BotaMutationError extends ReadPrototypeError {
+export class BotaMutationError extends BotaApiError {
   readonly requestOutcome: 'not_submitted' | 'unknown';
   constructor(kind: FailureKind, details: {
     requestOutcome: 'not_submitted' | 'unknown';
@@ -89,7 +93,7 @@ export class BotaMutationError extends ReadPrototypeError {
     this.requestOutcome = details.requestOutcome;
   }
 }
-function fail(kind: FailureKind): never { throw new ReadPrototypeError(kind); }
+function fail(kind: FailureKind): never { throw new BotaApiError(kind); }
 function record(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
@@ -127,9 +131,9 @@ function scope(parent: AbortSignal | undefined, milliseconds: number) {
   const controller = new AbortController();
   const end = Math.min(performance.now() + milliseconds, parent ? ownedScopes.get(parent)?.end ?? Infinity : Infinity);
   ownedScopes.set(controller.signal, { end, controller });
-  const cancel = () => controller.abort(parent && ownedScopes.has(parent) && parent.reason instanceof ReadPrototypeError ? parent.reason : new ReadPrototypeError('aborted'));
+  const cancel = () => controller.abort(parent && ownedScopes.has(parent) && parent.reason instanceof BotaApiError ? parent.reason : new BotaApiError('aborted'));
   if (parent?.aborted) cancel(); else parent?.addEventListener('abort', cancel, { once: true });
-  const timer = setTimeout(() => controller.abort(new ReadPrototypeError('deadline')), Math.max(0, end - performance.now()));
+  const timer = setTimeout(() => controller.abort(new BotaApiError('deadline')), Math.max(0, end - performance.now()));
   return {
     signal: controller.signal,
     remaining() { return Math.max(0, end - performance.now()); },
@@ -138,13 +142,13 @@ function scope(parent: AbortSignal | undefined, milliseconds: number) {
 }
 function aborted(signal: AbortSignal): void {
   const own = ownedScopes.get(signal);
-  if (own && !signal.aborted && performance.now() >= own.end) own.controller.abort(new ReadPrototypeError('deadline'));
-  if (signal.aborted) throw signal.reason instanceof ReadPrototypeError ? signal.reason : new ReadPrototypeError('aborted');
+  if (own && !signal.aborted && performance.now() >= own.end) own.controller.abort(new BotaApiError('deadline'));
+  if (signal.aborted) throw signal.reason instanceof BotaApiError ? signal.reason : new BotaApiError('aborted');
 }
 async function within<T>(work: () => Promise<T>, signal: AbortSignal): Promise<T> {
   aborted(signal);
   return new Promise<T>((resolve, reject) => {
-    const cancel = () => reject(signal.reason instanceof ReadPrototypeError ? signal.reason : new ReadPrototypeError('aborted'));
+    const cancel = () => reject(signal.reason instanceof BotaApiError ? signal.reason : new BotaApiError('aborted'));
     signal.addEventListener('abort', cancel, { once: true });
     Promise.resolve().then(() => { aborted(signal); return work(); }).then(resolve, reject)
       .finally(() => signal.removeEventListener('abort', cancel));
@@ -253,7 +257,7 @@ function retryAfter(value: string | null): RetryAfter {
   const delay = Math.max(0, parsed - Date.now());
   return delay > MAX_RETRY_AFTER_MS ? 'blocked' : { delay };
 }
-function retryDelay(operation: string, error: ReadPrototypeError, header: string | null,
+function retryDelay(operation: string, error: BotaApiError, header: string | null,
   attempt: number, retries: number, remaining: number): number | undefined {
   if (!retryOperations.has(operation) || attempt >= retries) return undefined;
   if (!['http', 'transport', 'invalid_response'].includes(error.kind)) return undefined;
@@ -524,17 +528,17 @@ export function createReadPrototype(options: PrototypeOptions) {
       headers = responseHeaders(response, secrets);
       try { aborted(signal); }
       catch (error) {
-        if (!(error instanceof ReadPrototypeError)) throw error;
-        throw new ReadPrototypeError(error.kind, { status: response.status, headers });
+        if (!(error instanceof BotaApiError)) throw error;
+        throw new BotaApiError(error.kind, { status: response.status, headers });
       }
       if (response.redirected || response.type === 'opaqueredirect' || response.status >= 300 && response.status < 400) {
-        throw new ReadPrototypeError('redirect', { status: response.status, headers });
+        throw new BotaApiError('redirect', { status: response.status, headers });
       }
       if (response.url) {
         let actual: URL;
         try { actual = new URL(response.url); }
-        catch { throw new ReadPrototypeError('invalid_response', { status: response.status, headers }); }
-        if (actual.href !== url.href) throw new ReadPrototypeError('redirect', { status: response.status, headers });
+        catch { throw new BotaApiError('invalid_response', { status: response.status, headers }); }
+        if (actual.href !== url.href) throw new BotaApiError('redirect', { status: response.status, headers });
       }
       if (plan ? plan.success[response.status] === 'empty' : response.status === 204) return { status: response.status, data: undefined, headers };
       let body: unknown;
@@ -544,19 +548,19 @@ export function createReadPrototype(options: PrototypeOptions) {
         body = await jsonBody(response, signal, maximum);
         aborted(signal);
       } catch (error) {
-        if (error instanceof ReadPrototypeError) {
+        if (error instanceof BotaApiError) {
           // Invalid HTTP error payloads retain status/headers without retaining raw text.
-          throw new ReadPrototypeError(error.kind, { status: response.status, headers });
+          throw new BotaApiError(error.kind, { status: response.status, headers });
         }
         throw error;
       }
-      if (!response.ok) throw new ReadPrototypeError('http', { status: response.status, headers, body: scrubBody(body, secrets) });
-      if (plan ? plan.success[response.status] !== 'json' : response.status !== 200) throw new ReadPrototypeError('invalid_response', { status: response.status, headers });
+      if (!response.ok) throw new BotaApiError('http', { status: response.status, headers, body: scrubBody(body, secrets) });
+      if (plan ? plan.success[response.status] !== 'json' : response.status !== 200) throw new BotaApiError('invalid_response', { status: response.status, headers });
       return { status: response.status, data: body, headers };
     } catch (error) {
-      if (error instanceof ReadPrototypeError) throw error;
+      if (error instanceof BotaApiError) throw error;
       aborted(signal);
-      throw new ReadPrototypeError('transport', {
+      throw new BotaApiError('transport', {
         ...(response ? { status: response.status } : {}), ...(headers ? { headers } : {}),
       });
     } finally {
@@ -584,14 +588,14 @@ export function createReadPrototype(options: PrototypeOptions) {
         const advice = { retryAfter: null as string | null };
         try { return await attempt(new URL(url.href), active.signal, secrets, advice, plan); }
         catch (error) {
-          if (!(error instanceof ReadPrototypeError)) throw error;
+          if (!(error instanceof BotaApiError)) throw error;
           // Body reads already attach the received status/headers to their
           // cancellation error. Do not replace those diagnostics with the
           // context-free signal reason when entering the retry boundary.
           if (error.kind === 'aborted' || error.kind === 'deadline') throw error;
           const cancelled = (reason: unknown): never => {
-            if (!(reason instanceof ReadPrototypeError)) throw reason;
-            throw new ReadPrototypeError(reason.kind, {
+            if (!(reason instanceof BotaApiError)) throw reason;
+            throw new BotaApiError(reason.kind, {
               ...(error.status !== undefined ? { status: error.status } : {}), headers: error.headers,
             });
           };
@@ -635,7 +639,7 @@ export function createReadPrototype(options: PrototypeOptions) {
       return result as MutationResult<O>;
     } catch (error) {
       const outcome = submitted ? 'unknown' : 'not_submitted';
-      if (error instanceof ReadPrototypeError) throw new BotaMutationError(error.kind, {
+      if (error instanceof BotaApiError) throw new BotaMutationError(error.kind, {
         requestOutcome: outcome, ...(error.status !== undefined ? { status: error.status } : {}),
         headers: error.headers, body: error.body,
       });
@@ -675,7 +679,7 @@ export function createReadPrototype(options: PrototypeOptions) {
     } catch (error) {
       if (!write) throw error;
       const outcome = submitted ? 'unknown' : 'not_submitted';
-      if (error instanceof ReadPrototypeError) throw new BotaMutationError(error.kind, {
+      if (error instanceof BotaApiError) throw new BotaMutationError(error.kind, {
         requestOutcome: outcome, ...(error.status !== undefined ? { status: error.status } : {}),
         headers: error.headers, body: error.body,
       });

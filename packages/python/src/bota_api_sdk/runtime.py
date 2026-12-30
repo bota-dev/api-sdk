@@ -150,7 +150,7 @@ class ReadResult(Generic[_ResultT]):
 
 
 _MESSAGES = {
-    "invalid_input": "Invalid private read-prototype input.",
+    "invalid_input": "Invalid API client input.",
     "credentials": "A valid explicit API credential is required.",
     "aborted": "The read was cancelled.",
     "deadline": "The read deadline expired.",
