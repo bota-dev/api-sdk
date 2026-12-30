@@ -34,6 +34,8 @@ export class BotaApiClient {
 
   get summaryTemplates(): BotaApi['summaryTemplates'] { return this.#api.summaryTemplates; }
 
+  get usage(): BotaApi['usage'] { return this.#api.usage; }
+
   get firmwareReleases(): BotaApi['firmwareReleases'] { return this.#api.firmwareReleases; }
 
   /** @deprecated Use `auth.getIdentity`. This first-beta name stays for now. */

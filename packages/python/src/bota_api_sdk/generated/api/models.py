@@ -193,7 +193,7 @@ type EncryptedUploadV2CompletionReceipt = str
 
 class ProcessingConfigAutoTranscription(TypedDict):
     enabled: NotRequired['bool']
-    provider: NotRequired["Literal['whisper', 'deepgram', 'assemblyai', 'elevenlabs']"]
+    provider: NotRequired["Literal['whisper', 'deepgram', 'assemblyai', 'elevenlabs', 'openrouter_qwen3_asr_06b', 'azure_mai_transcribe']"]
 
 class ProcessingConfigAutoSummary(TypedDict):
     enabled: NotRequired['bool']
@@ -303,7 +303,7 @@ class DeviceSettingsUpload(TypedDict):
 
 class DeviceSettingsProcessingAutoTranscription(TypedDict):
     enabled: 'bool'
-    provider: NotRequired["Literal['whisper', 'deepgram', 'assemblyai', 'elevenlabs'] | None"]
+    provider: NotRequired["Literal['whisper', 'deepgram', 'assemblyai', 'elevenlabs', 'openrouter_qwen3_asr_06b', 'azure_mai_transcribe'] | None"]
 
 class DeviceSettingsProcessingAutoSummary(TypedDict):
     enabled: 'bool'
@@ -745,6 +745,45 @@ class SummaryTemplate(TypedDict):
     updated_at: 'str'
     usage_count: NotRequired['int']
     last_used_at: NotRequired['str | None']
+
+class UsagePeriodObject(TypedDict):
+    start: 'str'
+    end: 'str'
+
+class UsageMetricsTranscriptionMinutes(TypedDict):
+    used: 'int | float'
+    unit: "Literal['minutes']"
+
+class UsageMetricsSummaryGenerations(TypedDict):
+    used: 'int | float'
+    unit: "Literal['count']"
+
+class UsageMetricsApiRequests(TypedDict):
+    used: 'int | float'
+    unit: "Literal['requests']"
+
+class UsageMetricsStorageBytes(TypedDict):
+    used: 'int | float'
+    unit: "Literal['bytes']"
+
+class UsageMetrics(TypedDict):
+    transcription_minutes: 'UsageMetricsTranscriptionMinutes'
+    summary_generations: 'UsageMetricsSummaryGenerations'
+    api_requests: 'UsageMetricsApiRequests'
+    storage_bytes: 'UsageMetricsStorageBytes'
+
+class Usage(TypedDict):
+    object: "Literal['usage']"
+    period: 'UsagePeriodObject'
+    metrics: 'UsageMetrics'
+
+class UsagePeriod(TypedDict):
+    period_start: 'str'
+    period_end: 'str'
+    transcription_minutes: 'int | float'
+    summary_generations: 'int'
+    api_requests: 'int'
+    storage_bytes: 'int'
 
 class FirmwareRelease(TypedDict):
     id: 'str'
@@ -1866,6 +1905,21 @@ class RecordingListMarkersResponseVariant2(TypedDict):
 
 type RecordingListMarkersResponse = RecordingListMarkersResponseVariant1 | RecordingListMarkersResponseVariant2
 
+class RecordingGetStreamingProgressResponseRecoveryValue(TypedDict):
+    reason: 'str'
+    verified_bytes: 'str'
+    total_bytes: 'str'
+
+class RecordingGetStreamingProgressResponse(TypedDict):
+    recording_id: 'str'
+    observed_at: 'str'
+    state: "Literal['streaming', 'draining', 'paused', 'cancelled', 'recovery_required', 'recovering', 'verifying', 'retained', 'uploaded']"
+    stream_media_end_ms: 'str'
+    stream_bytes: 'str'
+    stream_total_bytes: 'str | None'
+    confirmed_markers: 'int'
+    recovery: 'RecordingGetStreamingProgressResponseRecoveryValue | None'
+
 class RecordingGetStreamingStatusResponse(TypedDict):
     profile: "Literal['recording_markers_stream_v1']"
     recording_id: 'str'
@@ -1887,7 +1941,7 @@ class TranscriptionListResponse(TypedDict):
 class TranscriptionCreateRequest(TypedDict):
     recording_id: 'str'
     language: NotRequired['str']
-    provider: NotRequired["Literal['whisper', 'deepgram', 'assemblyai', 'elevenlabs']"]
+    provider: NotRequired["Literal['whisper', 'deepgram', 'assemblyai', 'elevenlabs', 'openrouter_qwen3_asr_06b', 'azure_mai_transcribe']"]
 
 class SummaryListResponse(TypedDict):
     data: 'list[Summary]'
@@ -2675,6 +2729,14 @@ class GetRecordingsByIdMarkersInput(TypedDict):
 
 type GetRecordingsByIdMarkersResponse = RecordingListMarkersResponse
 
+class GetRecordingsByIdStreamingProgressInputPath(TypedDict):
+    id: 'str'
+
+class GetRecordingsByIdStreamingProgressInput(TypedDict):
+    path: 'GetRecordingsByIdStreamingProgressInputPath'
+
+type GetRecordingsByIdStreamingProgressResponse = RecordingGetStreamingProgressResponse
+
 class GetRecordingsByIdStreamingStatusInputPath(TypedDict):
     id: 'str'
 
@@ -2715,6 +2777,7 @@ type GetTranscriptionsByIdResponse = Transcription
 class GetSummariesInputQuery(TypedDict):
     limit: NotRequired['int']
     cursor: NotRequired['str']
+    recording_id: NotRequired['str']
     transcription_id: NotRequired['str']
     start_date: NotRequired['str']
     end_date: NotRequired['str']
@@ -2985,6 +3048,23 @@ class PatchSummaryTemplatesByIdInput(TypedDict):
     body: 'PatchSummaryTemplatesByIdInputBody'
 
 type PatchSummaryTemplatesByIdResponse = SummaryTemplate
+
+class GetUsageInput(TypedDict):
+    pass
+
+type GetUsageResponse = Usage
+
+class GetUsageHistoryInputQuery(TypedDict):
+    granularity: NotRequired["Literal['daily', 'monthly']"]
+    start_date: NotRequired['str']
+    end_date: NotRequired['str']
+
+class GetUsageHistoryInput(TypedDict):
+    query: NotRequired['GetUsageHistoryInputQuery']
+
+class GetUsageHistoryResponse(TypedDict):
+    object: "Literal['list']"
+    data: 'list[UsagePeriod]'
 
 class GetFirmwareReleasesInputQuery(TypedDict):
     device_id: NotRequired['str']

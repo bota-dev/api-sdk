@@ -9,8 +9,8 @@
   "reason": "Add one call for the generated customer operations through the maintained HTTP attempt and retry loop, grouped methods on the client, and paging for the lists that the description marks with a cursor; export the webhook signature check; retain the original read and write inputs and both shared corpora.",
   "files": {
     "runtime.ts": "c83a13c26885160774da335d2778e7b32665a19aa1a28e8da40591e6e635bc85",
-    "index.ts": "d105a861af1ea738cd79bc2bdfaab29d5ba608f04a59694a64e3e49bc2492671",
-    "generated/client.ts": "3201025046bcf54ad34817b3fad6da31413128216b8ce4672b1b182b7cb76edb",
+    "index.ts": "8a7fe96ef19e20f01d1db64b04fec90412dd2ce5bf59bc2839777b680f77f4a6",
+    "generated/client.ts": "1bcba9453c4eb3fbe1c2b371f15e8c399d8065a8c0c5a9210dcccd475396e2b5",
     "client-generation.mjs": "a22d9ac86bd556d31c20d055ceeb1a32a58820392729e53350b0756b824c5dfd"
   }
 }

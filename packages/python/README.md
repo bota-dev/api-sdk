@@ -13,7 +13,7 @@ synchronous client is outside this first cohort.
 
 ## Grouped methods
 
-The client has one async method for each of 118 customer operations of the API,
+The client has one async method for each of 121 customer operations of the API,
 grouped by resource. They are generated from the customer API description
 pinned in this repository.
 
@@ -59,8 +59,9 @@ models are in `bota_api_sdk.api_models`, named after the operation, such as
   stream an answer, the three that send or return a file (relay upload,
   encrypted chunk upload, highlight image), the three encrypted-upload
   operations that need a request header, and the retired device claim.
-- Nine methods, for finding a device and for recording marks and streaming status, need device
-  software that supports the feature. Their docstrings and the table below say so.
+- Ten methods, for finding a device and for recording marks, streaming status
+  and streaming progress, need device software that supports the feature.
+  Their docstrings and the table below say so.
 - The [table of customer operations](https://github.com/bota-dev/api-sdk/blob/main/contract/OPERATIONS.md)
   lists every operation with its method name in each client, or the reason
   it has none.

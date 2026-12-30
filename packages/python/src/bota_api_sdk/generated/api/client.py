@@ -490,6 +490,10 @@ class RecordingsApi:
         """Read Recording Markers for Playback. ``GET /recordings/{id}/markers``. One attempt; never retried. Needs device software that supports this feature."""
         return cast('ReadResult[models.GetRecordingsByIdMarkersResponse]', cast(object, await self._call('getRecordingsByIdMarkers', input, options)))
 
+    async def get_streaming_progress(self, input: models.GetRecordingsByIdStreamingProgressInput, options: MutationRequestOptions | UnsetType = UNSET) -> ReadResult[models.GetRecordingsByIdStreamingProgressResponse]:
+        """Read protected upload progress. ``GET /recordings/{id}/streaming-progress``. One attempt; never retried. Needs device software that supports this feature."""
+        return cast('ReadResult[models.GetRecordingsByIdStreamingProgressResponse]', cast(object, await self._call('getRecordingsByIdStreamingProgress', input, options)))
+
     async def get_streaming_status(self, input: models.GetRecordingsByIdStreamingStatusInput, options: MutationRequestOptions | UnsetType = UNSET) -> ReadResult[models.GetRecordingsByIdStreamingStatusResponse]:
         """Read Protected Stream Marker Status. ``GET /recordings/{id}/streaming-status``. One attempt; never retried. Needs device software that supports this feature."""
         return cast('ReadResult[models.GetRecordingsByIdStreamingStatusResponse]', cast(object, await self._call('getRecordingsByIdStreamingStatus', input, options)))
@@ -673,6 +677,22 @@ class SummaryTemplatesApi:
         return cast('ReadResult[models.PatchSummaryTemplatesByIdResponse]', cast(object, await self._call('patchSummaryTemplatesById', input, options)))
 
 
+class UsageApi:
+    """`usage` operations of the customer API."""
+
+    def __init__(self, call: ApiCall, pages: ApiPages) -> None:
+        self._call = call
+        self._pages = pages
+
+    async def get(self, input: models.GetUsageInput | UnsetType = UNSET, options: MutationRequestOptions | UnsetType = UNSET) -> ReadResult[models.GetUsageResponse]:
+        """Get Usage. ``GET /usage``. One attempt; never retried."""
+        return cast('ReadResult[models.GetUsageResponse]', cast(object, await self._call('getUsage', input, options)))
+
+    async def list_history(self, input: models.GetUsageHistoryInput | UnsetType = UNSET, options: MutationRequestOptions | UnsetType = UNSET) -> ReadResult[models.GetUsageHistoryResponse]:
+        """List Usage History. ``GET /usage/history``. One attempt; never retried."""
+        return cast('ReadResult[models.GetUsageHistoryResponse]', cast(object, await self._call('getUsageHistory', input, options)))
+
+
 class FirmwareReleasesApi:
     """`firmware_releases` operations of the customer API."""
 
@@ -707,4 +727,5 @@ class BotaApi:
         self.ask = AskApi(call, pages)
         self.integrations = IntegrationsApi(call, pages)
         self.summary_templates = SummaryTemplatesApi(call, pages)
+        self.usage = UsageApi(call, pages)
         self.firmware_releases = FirmwareReleasesApi(call, pages)

@@ -13,12 +13,14 @@ import re
 import sys
 from types import MappingProxyType
 import unittest
+from typing import get_type_hints
 from urllib.parse import parse_qsl, quote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from bota_api_sdk import BotaApiClient, BotaApiError, BotaMutationCancelledError, BotaMutationError  # noqa: E402
 from bota_api_sdk import runtime as rt  # noqa: E402
+from bota_api_sdk.generated.api import models as api_models  # noqa: E402
 from bota_api_sdk.generated.api.operations import API_OPERATIONS  # noqa: E402
 
 SPEC = importlib.util.spec_from_file_location("api_generation", ROOT / "tools" / "generate_api.py")
@@ -152,9 +154,9 @@ class GroupedMethodTests(unittest.IsolatedAsyncioTestCase):
         generation.generate(check=True)
         fields = ("method", "path", "parameters", "body", "success", "retry", "pagination")
         self.assertEqual(API_OPERATIONS, {entry["operationId"]: {name: entry[name] for name in fields if name in entry} for entry in SUPPORTED})
-        self.assertEqual((len(SUPPORTED), len(TABLE["unsupported"])), (118, 11))
+        self.assertEqual((len(SUPPORTED), len(TABLE["unsupported"])), (121, 11))
         provenance = json.loads((GENERATED / "api" / "provenance.json").read_bytes())
-        self.assertEqual((provenance["operationCount"], provenance["unsupportedOperationCount"]), (118, 11))
+        self.assertEqual((provenance["operationCount"], provenance["unsupportedOperationCount"]), (121, 11))
         self.assertEqual(provenance["inputs"]["customer-openapi.json"], TABLE["descriptionSha256"])
         for name, value in provenance["inputs"].items():
             self.assertEqual(generation.digest((generation.CONTRACT / name).read_bytes()), value)
@@ -163,7 +165,7 @@ class GroupedMethodTests(unittest.IsolatedAsyncioTestCase):
         packaged = json.loads((GENERATED / "api" / "methods.json").read_bytes())
         self.assertEqual([(item["group"], item["name"], item["operation_id"]) for item in packaged["methods"]],
                          [(entry["group"], entry["name"], entry["operationId"]) for entry in SUPPORTED])
-        self.assertEqual(len({(entry["group"], entry["name"]) for entry in SUPPORTED}), 118)
+        self.assertEqual(len({(entry["group"], entry["name"]) for entry in SUPPORTED}), 121)
         client, transport = client_for(refused)
         async with client:
             first_beta = [item["name"] for item in json.loads((GENERATED / "methods.json").read_bytes())]
@@ -495,6 +497,11 @@ class GroupedMethodTests(unittest.IsolatedAsyncioTestCase):
             for item in old:
                 entry = find(item["operation_id"])
                 given = supplied(entry)
+                # A first-beta name keeps its first inputs. Only the grouped method takes a query value that came later.
+                for name in ["recording_id"] if item["operation_id"] == "getSummaries" else []:
+                    with self.assertRaises(BotaApiError) as refused:
+                        await getattr(client, item["name"])({"query": {name: given["query"].pop(name)}})
+                    self.assertEqual(refused.exception.kind, "invalid_input")
                 before = await (getattr(client, item["name"])(given) if given else getattr(client, item["name"])())
                 grouped = await (method(client, entry)(given) if given else method(client, entry)())
                 first, second = transport.calls[-2:]
@@ -535,6 +542,17 @@ class GroupedMethodTests(unittest.IsolatedAsyncioTestCase):
         described = copy.deepcopy(document)
         described["paths"]["/end-users"]["get"]["summary"] = 'Ends a string """ early.\\\nSecond line'
         self.assertIn(b'"""Ends a string \'\'\' early. Second line. ``GET /end-users``."""', generation.render(described, table)["client.py"])
+
+    def test_a_field_whose_generated_name_is_a_described_type_leaves_that_type_its_name(self):
+        document, table, _ = generation.load_inputs()
+        hints = {name: get_type_hints(getattr(api_models, name)) for name in ("Usage", "UsagePeriod", "UsagePeriodObject")}
+        self.assertIs(hints["Usage"]["period"], api_models.UsagePeriodObject)
+        self.assertEqual(set(hints["UsagePeriodObject"]), {"start", "end"})
+        self.assertEqual(set(hints["UsagePeriod"]), set(document["components"]["schemas"]["UsagePeriod"]["properties"]))
+        taken = copy.deepcopy(document)
+        taken["components"]["schemas"]["UsagePeriodObject"] = {"type": "string"}
+        with self.assertRaisesRegex(ValueError, "generated_component_collision"):
+            generation.render(taken, table)
 
 
 if __name__ == "__main__":

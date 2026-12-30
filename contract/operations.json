@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "descriptionSha256": "0d4c26c11c82a21ee87919c638c4b03ac9d2492a8953729e39105ca05c46bbf2",
+  "descriptionSha256": "8345d3309651ed2a2aad0bcd0a0a184ebe2e8e546166febacd6f60a85ad6d4e5",
   "supported": [
     {
       "operationId": "getAuthIdentity",
@@ -2103,6 +2103,29 @@
       "note": "Needs device software that supports this feature."
     },
     {
+      "operationId": "getRecordingsByIdStreamingProgress",
+      "group": "recordings",
+      "name": "get_streaming_progress",
+      "method": "GET",
+      "path": "/recordings/{id}/streaming-progress",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "200": "json"
+      },
+      "retry": false,
+      "note": "Needs device software that supports this feature."
+    },
+    {
       "operationId": "getRecordingsByIdStreamingStatus",
       "group": "recordings",
       "name": "get_streaming_status",
@@ -2266,6 +2289,23 @@
           "required": false,
           "schema": {
             "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "recording_id",
+          "required": false,
+          "schema": {
+            "allOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "string",
+                "pattern": "^[^\\0]*$"
+              }
+            ]
           }
         },
         {
@@ -2978,6 +3018,65 @@
         "200": "json"
       },
       "retry": false
+    },
+    {
+      "operationId": "getUsage",
+      "group": "usage",
+      "name": "get",
+      "method": "GET",
+      "path": "/usage",
+      "parameters": [],
+      "body": "none",
+      "success": {
+        "200": "json"
+      },
+      "retry": false
+    },
+    {
+      "operationId": "getUsageHistory",
+      "group": "usage",
+      "name": "list_history",
+      "method": "GET",
+      "path": "/usage/history",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "granularity",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "enum": [
+              "daily",
+              "monthly"
+            ]
+          }
+        },
+        {
+          "in": "query",
+          "name": "start_date",
+          "required": false,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "end_date",
+          "required": false,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": "none",
+      "success": {
+        "200": "json"
+      },
+      "retry": false,
+      "pagination": {
+        "style": "none",
+        "items_field": "data"
+      }
     },
     {
       "operationId": "getFirmwareReleases",

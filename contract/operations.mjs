@@ -10,13 +10,13 @@ import { casesText, planCases } from './cases.mjs';
 /** The reads certified for automatic retries. Deliberate admission: a new GET is not retried. */
 export const certifiedReads = ['getAuthIdentity', 'getEndUsers', 'getEndUsersById', 'getDevices', 'getDevicesById',
   'getRecordings', 'getRecordingsById', 'getTranscriptions', 'getTranscriptionsById', 'getSummaries', 'getSummariesById'];
-/** Operations that do nothing useful until the device runs software with the feature: find device and recording marks. */
+/** Operations that do nothing useful until the device runs software with the feature: find device, recording marks and streaming. */
 export const needsDeviceSoftware = ['postDevicesByIdFindBinding', 'postDevicesByIdFindBindingAck', 'postDevicesByIdFindGrant',
   'getRecordingsByIdEncryptedUploadV2SessionsBySessionIdMarkersAuthorization',
   'postRecordingsByIdEncryptedUploadV2SessionsBySessionIdMarkersAuthorization',
   'postRecordingsByIdEncryptedUploadV2SessionsBySessionIdMarkersBatch',
   'getRecordingsByIdEncryptedUploadV2SessionsBySessionIdMarkers',
-  'getRecordingsByIdMarkers', 'getRecordingsByIdStreamingStatus'];
+  'getRecordingsByIdMarkers', 'getRecordingsByIdStreamingProgress', 'getRecordingsByIdStreamingStatus'];
 export const deviceSoftwareNote = 'Needs device software that supports this feature.';
 export const reasons = {
   streamed_answer: 'The answer can be an event stream. It needs maintained code and its own recovery rules.',

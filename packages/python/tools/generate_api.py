@@ -43,6 +43,9 @@ class Renderer(read.Renderer):
         super().validate(schema, depth)
 
     def object_annotation(self, schema: dict, name: str) -> str:
+        if name in self.schemas and self.schemas[name] != schema and name not in self.active:
+            # The described type keeps its name: the field `period` of `Usage` is not the type `UsagePeriod`.
+            name += "Object"
         if not any(keyword.iskeyword(key) for key in schema.get("properties", {})):
             return super().object_annotation(schema, name)
         read.identifier(name)
