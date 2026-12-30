@@ -208,8 +208,10 @@ Publishing is off while `enabled` is `false` in `config/production-approval.json
    before a person approves it. The candidate files expire after 90 days.
 4. **Publish.** `publish.yml` claims the approval, creates the tag `vX.Y.Z-beta.N` and
    uploads each file that is not already public. Never create this tag by hand.
-5. **Read back.** It downloads the public files, compares their bytes, checks that npm
-   `latest` did not move and installs both packages into empty projects.
+5. **Read back.** It waits up to fifteen minutes until both registries and the index that
+   `pip` reads list the new version. Then it downloads the public files, compares their
+   bytes, checks that npm `latest` did not move and installs both packages into empty
+   projects.
 6. **Finish.** If one registry fails, approve the same card again. A file that is already
    public with the same bytes is left alone; other bytes stop the release. No newer
    version can be released while an older one is only partly public.
