@@ -171,7 +171,7 @@ def installed(policy: dict[str, object], runtime_only: bool = False, include_sdk
     # The CPython venv seed installer is outside the SDK dependency closure; report it explicitly.
     if include_sdk:
         sdk = found.get('bota-api-sdk')
-        if sdk is None or sdk.version != '0.1.0b1' or sdk.metadata.get('License-Expression') != 'MIT':
+        if sdk is None or sdk.version != '0.1.0b2' or sdk.metadata.get('License-Expression') != 'MIT':
             raise ValueError('Installed SDK identity/license mismatch')
     if set(found) - expected - ({'pip', 'bota-api-sdk'} if include_sdk else {'pip'}) or not expected.issubset(found):
         raise ValueError('Installed dependency inventory mismatch')

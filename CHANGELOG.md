@@ -6,6 +6,8 @@ only when it is on the repository's releases page.
 
 ## Unreleased
 
+## 0.1.0-beta.2 (2026-12-30)
+
 - `firmwareReleases.get` and `firmwareReleases.getDownloadUrl` in TypeScript, and `firmware_releases.get` and
   `firmware_releases.get_download_url` in Python, accept an optional `device_id` query value. Pass the same device
   as when you looked for the release, and the API checks again that the release fits that device.
