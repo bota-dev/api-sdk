@@ -55,7 +55,7 @@ assert.equal(fileURLToPath(moduleUrl), expected);
 assert.equal((await lstat(new URL('../', moduleUrl))).isSymbolicLink(), false);
 const manifest = JSON.parse(await readFile(new URL('../package.json', moduleUrl)));
 assert.equal(manifest.private, false); assert.equal(manifest.license, 'MIT');
-assert.equal(manifest.version, '0.1.0-beta.1');
+assert.equal(manifest.version, '0.1.0-beta.2');
 assert.deepEqual(manifest.publishConfig, { access: 'public', registry: 'https://registry.npmjs.org' });
 assert.equal(manifest.dependencies, undefined);
 await assert.rejects(import('@bota.dev/api-sdk/runtime.ts'), { code: 'ERR_PACKAGE_PATH_NOT_EXPORTED' });
