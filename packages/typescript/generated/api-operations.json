@@ -1,5 +1,5 @@
 {
-  "descriptionSha256": "579fc369058804a2f7cb036d852652104c09696861de198e56c72d4d4b197ad3",
+  "descriptionSha256": "0d4c26c11c82a21ee87919c638c4b03ac9d2492a8953729e39105ca05c46bbf2",
   "operations": [
     {
       "operationId": "getAuthIdentity",

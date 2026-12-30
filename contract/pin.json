@@ -2,12 +2,12 @@
   "version": 1,
   "source": {
     "repository": "bota-dev/docs",
-    "commit": "1e78ed886a5c57cda9e5a2d3c3ab9629fdb0879b",
+    "commit": "0a50817e1628cc46a1f88f070ae5ae64a89f3193",
     "path": "api-reference/openapi.json",
-    "sha256": "14b70712a3cfdc2c130b5d6493823083ed2a55d68982f511d97ce8b4864c1854"
+    "sha256": "995ff53f3df92889e20f2a4f98bb70ad0eed8c7a03ff11501d180b589f73e873"
   },
   "audience": "customer",
   "baseUrl": "https://api.bota.dev/v1",
-  "sha256": "579fc369058804a2f7cb036d852652104c09696861de198e56c72d4d4b197ad3",
+  "sha256": "0d4c26c11c82a21ee87919c638c4b03ac9d2492a8953729e39105ca05c46bbf2",
   "operationCount": 129
 }

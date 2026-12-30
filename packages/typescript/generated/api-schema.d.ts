@@ -2046,11 +2046,9 @@ export interface components {
         } | {
             idempotency_key?: string;
             params?: {
-                max_duration_sec?: number;
                 metadata?: {
                     [key: string]: unknown;
                 };
-                upload_immediately?: boolean;
             };
             /** @default 300 */
             ttl_seconds?: number;
@@ -3902,6 +3900,8 @@ export interface components {
             marker_context?: components["schemas"]["RecordingMarkerAIContext"] | null;
             /** @description True only for a job bound to a verified published marker set; not a completion or deletion proof */
             marker_required?: boolean;
+            /** @description Model that wrote the summary, as its provider names it. Null until the summary is completed, and for summaries completed before this field existed. */
+            model: string | null;
             output: {
                 [key: string]: unknown;
             } | null;
@@ -3912,6 +3912,13 @@ export interface components {
             /** @enum {string} */
             status: "pending" | "processing" | "completed" | "failed";
             template_id: string | null;
+            /** @description Template as it was when the summary was requested. Later edits do not change it. Null for custom prompts, edited recordings and older summaries. */
+            template_version: {
+                /** @description Name of the template at the request */
+                name: string;
+                /** @description Identifies the prompt texts of the template. Two summaries with the same value used the same texts. */
+                sha256: string;
+            } | null;
             transcription_id: string;
             /** Format: date-time */
             updated_at: string;
