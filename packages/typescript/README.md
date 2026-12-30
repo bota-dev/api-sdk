@@ -71,8 +71,6 @@ schemas.
   stream an answer, the three that send or return a file (relay upload,
   encrypted chunk upload, highlight image), the three encrypted-upload
   operations that need a request header, and the retired device claim.
-- The package has no helper that checks a webhook signature yet. Use the code in the
-  [webhook guide](https://docs.bota.dev/webhooks/overview#3-verify-signatures).
 - Nine methods, for finding a device and for recording marks and streaming status, need device
   software that supports the feature. Their descriptions and the table below say so.
 - The [table of customer operations](https://github.com/bota-dev/api-sdk/blob/main/contract/OPERATIONS.md)
@@ -82,6 +80,29 @@ schemas.
   are marked deprecated. `client.getEndUsers()` is now
   `client.endUsers.list()`, `client.postEndUsers()` is
   `client.endUsers.create()`, and so on for each name.
+
+## Webhook signatures
+
+`verifyWebhookSignature` tells whether a webhook request was sent by Bota. Give it the body
+exactly as received, before JSON parsing. For example, with Express:
+
+```ts
+import { verifyWebhookSignature } from '@bota.dev/api-sdk';
+
+app.post('/webhooks/bota', express.raw({ type: 'application/json' }), (req, res) => {
+  if (!verifyWebhookSignature({ body: req.body, headers: req.headers, secret: webhookSecret })) {
+    return res.sendStatus(401);
+  }
+  const event = JSON.parse(req.body.toString('utf8'));
+  // Store the event, then answer. The same event can arrive more than once.
+  res.sendStatus(200);
+});
+```
+
+It refuses a request whose timestamp is more than five minutes away from your server's clock.
+While you change the signing secret, it accepts a signature made with either secret. `headers`
+can also be a Fetch `Headers` object. It throws a `TypeError` when the body is already parsed or
+the secret is missing. See the [webhook guide](https://docs.bota.dev/webhooks/overview).
 
 ## First-beta methods and shared rules
 

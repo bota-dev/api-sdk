@@ -22,9 +22,10 @@ from .runtime import (
     Transport,
     UnsetType,
 )
+from .webhook import WebhookHeaders, verify_webhook_signature
 
 __version__ = "0.1.0b2"
 __all__ = [
     "ApiCall", "ApiPages", "BotaApiClient", "BotaApiError", "BotaMutationError", "BotaMutationCancelledError", "CredentialContext", "ReadResult", "Request", "RequestOptions", "MutationRequestOptions", "OneAttemptPageOptions", "PageOptions",
-    "Response", "Transport", "UNSET", "UnsetType", "api_models", "models", "mutation_models", "__version__",
+    "Response", "Transport", "UNSET", "UnsetType", "WebhookHeaders", "api_models", "models", "mutation_models", "verify_webhook_signature", "__version__",
 ]

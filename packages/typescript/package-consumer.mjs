@@ -6,9 +6,10 @@ import { resolve } from 'node:path';
 // Import itself must not authenticate, contact the network or evaluate TS source.
 let ambientCalls = 0;
 globalThis.fetch = async () => { ambientCalls++; assert.fail('unexpected ambient network'); };
-const { BotaApiClient, createReadPrototype, BotaApiError, ReadPrototypeError, BotaMutationError } = await import('@bota.dev/api-sdk');
+const { BotaApiClient, createReadPrototype, BotaApiError, ReadPrototypeError, BotaMutationError, verifyWebhookSignature } = await import('@bota.dev/api-sdk');
 assert.equal(ReadPrototypeError, BotaApiError);
 assert.equal(ambientCalls, 0);
+assert.equal(verifyWebhookSignature({ body: '{}', headers: {}, secret: 'whsec_synthetic_packed' }), false);
 const mutationCalls = [];
 const writes = new BotaApiClient({ credentials: 'synthetic_packed_write', maxRetries: 2, fetch: async (url, init) => {
   mutationCalls.push({ url: new URL(url), init });

@@ -28,6 +28,12 @@ one of them is out of date. Do not edit them by hand.
   a new operation gets its cases without more work. Each client keeps its own tests for what a shared file
   cannot say, such as cancellation and types.
 
+## Webhook signature cases
+
+`webhook-cases.json` is not generated from the description. It holds the shared cases for checking a webhook
+signature: the time, the body, the headers, the secret and whether the request is valid. All secrets are
+made up. Change it by hand, together with both clients.
+
 ## Refresh
 
 A refresh is its own pull request. It never pins anything that the docs repository does not have yet.

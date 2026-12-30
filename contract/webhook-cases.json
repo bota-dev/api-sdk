@@ -1,0 +1,268 @@
+{
+  "version": 1,
+  "now": 1798610400,
+  "cases": [
+    {
+      "name": "a signed request",
+      "body": "{\"id\":\"evt_synthetic\",\"type\":\"summary.completed\",\"data\":{\"text\":\"é😀 \\u00e9\"}}",
+      "secret": "whsec_synthetic_current",
+      "headers": {
+        "X-Bota-Timestamp": "1798610400",
+        "X-Bota-Signature": "v1=36b67ee724b44f5e7848610f6746ec5170d693902c07e0260a984fe92ca7ecab"
+      },
+      "valid": true
+    },
+    {
+      "name": "header names in lower case",
+      "body": "{\"id\":\"evt_synthetic\",\"type\":\"summary.completed\",\"data\":{\"text\":\"é😀 \\u00e9\"}}",
+      "secret": "whsec_synthetic_current",
+      "headers": {
+        "x-bota-timestamp": "1798610400",
+        "x-bota-signature": "v1=36b67ee724b44f5e7848610f6746ec5170d693902c07e0260a984fe92ca7ecab"
+      },
+      "valid": true
+    },
+    {
+      "name": "signature digits in upper case",
+      "body": "{\"id\":\"evt_synthetic\",\"type\":\"summary.completed\",\"data\":{\"text\":\"é😀 \\u00e9\"}}",
+      "secret": "whsec_synthetic_current",
+      "headers": {
+        "X-Bota-Timestamp": "1798610400",
+        "X-Bota-Signature": "v1=36B67EE724B44F5E7848610F6746EC5170D693902C07E0260A984FE92CA7ECAB"
+      },
+      "valid": true
+    },
+    {
+      "name": "an empty body",
+      "body": "",
+      "secret": "whsec_synthetic_current",
+      "headers": {
+        "X-Bota-Timestamp": "1798610400",
+        "X-Bota-Signature": "v1=314f37b1ff92ae44e556c18a215017d2a323069354a5a3c084ba6f717a6706d0"
+      },
+      "valid": true
+    },
+    {
+      "name": "while the secret is changed, the receiver has the old secret",
+      "body": "{\"id\":\"evt_synthetic\",\"type\":\"summary.completed\",\"data\":{\"text\":\"é😀 \\u00e9\"}}",
+      "secret": "whsec_synthetic_current",
+      "headers": {
+        "X-Bota-Timestamp": "1798610400",
+        "X-Bota-Signature": "v1=36b67ee724b44f5e7848610f6746ec5170d693902c07e0260a984fe92ca7ecab",
+        "X-Bota-Signature-Next": "v1=3135ee6985622603dc4f4c40aa2366b7c231fcef330d511005513cf94782d098"
+      },
+      "valid": true
+    },
+    {
+      "name": "while the secret is changed, the receiver has the new secret",
+      "body": "{\"id\":\"evt_synthetic\",\"type\":\"summary.completed\",\"data\":{\"text\":\"é😀 \\u00e9\"}}",
+      "secret": "whsec_synthetic_next",
+      "headers": {
+        "X-Bota-Timestamp": "1798610400",
+        "X-Bota-Signature": "v1=36b67ee724b44f5e7848610f6746ec5170d693902c07e0260a984fe92ca7ecab",
+        "X-Bota-Signature-Next": "v1=3135ee6985622603dc4f4c40aa2366b7c231fcef330d511005513cf94782d098"
+      },
+      "valid": true
+    },
+    {
+      "name": "five minutes old",
+      "body": "{\"id\":\"evt_synthetic\",\"type\":\"summary.completed\",\"data\":{\"text\":\"é😀 \\u00e9\"}}",
+      "secret": "whsec_synthetic_current",
+      "headers": {
+        "X-Bota-Timestamp": "1798610100",
+        "X-Bota-Signature": "v1=7a08653c758facc3b7013cab8b592977eb4806ff5be701fa9a93989ac048f2c1"
+      },
+      "valid": true
+    },
+    {
+      "name": "five minutes ahead",
+      "body": "{\"id\":\"evt_synthetic\",\"type\":\"summary.completed\",\"data\":{\"text\":\"é😀 \\u00e9\"}}",
+      "secret": "whsec_synthetic_current",
+      "headers": {
+        "X-Bota-Timestamp": "1798610700",
+        "X-Bota-Signature": "v1=62526ac33f98ee772a86cf69d073b87b1646a73c6a7b10fea3236975591fb590"
+      },
+      "valid": true
+    },
+    {
+      "name": "older than five minutes",
+      "body": "{\"id\":\"evt_synthetic\",\"type\":\"summary.completed\",\"data\":{\"text\":\"é😀 \\u00e9\"}}",
+      "secret": "whsec_synthetic_current",
+      "headers": {
+        "X-Bota-Timestamp": "1798610099",
+        "X-Bota-Signature": "v1=64d8cece29af7a43041cc23f7822b5ca8541a6de8b9dee8148eaa3f938ff3107"
+      },
+      "valid": false
+    },
+    {
+      "name": "more than five minutes ahead",
+      "body": "{\"id\":\"evt_synthetic\",\"type\":\"summary.completed\",\"data\":{\"text\":\"é😀 \\u00e9\"}}",
+      "secret": "whsec_synthetic_current",
+      "headers": {
+        "X-Bota-Timestamp": "1798610701",
+        "X-Bota-Signature": "v1=85fddd745a98b2018033626dc99a87dd1bfd729780864b9c05437b877416c15a"
+      },
+      "valid": false
+    },
+    {
+      "name": "another secret",
+      "body": "{\"id\":\"evt_synthetic\",\"type\":\"summary.completed\",\"data\":{\"text\":\"é😀 \\u00e9\"}}",
+      "secret": "whsec_synthetic_current",
+      "headers": {
+        "X-Bota-Timestamp": "1798610400",
+        "X-Bota-Signature": "v1=c9a26e4951a12f8ac9a4ba0c0bed1c43c8d7f40b5adfd264b5c0841e26516dd7"
+      },
+      "valid": false
+    },
+    {
+      "name": "another secret in both headers",
+      "body": "{\"id\":\"evt_synthetic\",\"type\":\"summary.completed\",\"data\":{\"text\":\"é😀 \\u00e9\"}}",
+      "secret": "whsec_synthetic_current",
+      "headers": {
+        "X-Bota-Timestamp": "1798610400",
+        "X-Bota-Signature": "v1=c9a26e4951a12f8ac9a4ba0c0bed1c43c8d7f40b5adfd264b5c0841e26516dd7",
+        "X-Bota-Signature-Next": "v1=3135ee6985622603dc4f4c40aa2366b7c231fcef330d511005513cf94782d098"
+      },
+      "valid": false
+    },
+    {
+      "name": "a changed body",
+      "body": "{\"id\":\"evt_synthetic\",\"type\":\"summary.completed\",\"data\":{\"text\":\"é😀 \\u00e9\"}} ",
+      "secret": "whsec_synthetic_current",
+      "headers": {
+        "X-Bota-Timestamp": "1798610400",
+        "X-Bota-Signature": "v1=36b67ee724b44f5e7848610f6746ec5170d693902c07e0260a984fe92ca7ecab"
+      },
+      "valid": false
+    },
+    {
+      "name": "a changed timestamp",
+      "body": "{\"id\":\"evt_synthetic\",\"type\":\"summary.completed\",\"data\":{\"text\":\"é😀 \\u00e9\"}}",
+      "secret": "whsec_synthetic_current",
+      "headers": {
+        "X-Bota-Timestamp": "1798610401",
+        "X-Bota-Signature": "v1=36b67ee724b44f5e7848610f6746ec5170d693902c07e0260a984fe92ca7ecab"
+      },
+      "valid": false
+    },
+    {
+      "name": "no timestamp",
+      "body": "{\"id\":\"evt_synthetic\",\"type\":\"summary.completed\",\"data\":{\"text\":\"é😀 \\u00e9\"}}",
+      "secret": "whsec_synthetic_current",
+      "headers": {
+        "X-Bota-Signature": "v1=36b67ee724b44f5e7848610f6746ec5170d693902c07e0260a984fe92ca7ecab"
+      },
+      "valid": false
+    },
+    {
+      "name": "no signature",
+      "body": "{\"id\":\"evt_synthetic\",\"type\":\"summary.completed\",\"data\":{\"text\":\"é😀 \\u00e9\"}}",
+      "secret": "whsec_synthetic_current",
+      "headers": {
+        "X-Bota-Timestamp": "1798610400"
+      },
+      "valid": false
+    },
+    {
+      "name": "an empty signature",
+      "body": "{\"id\":\"evt_synthetic\",\"type\":\"summary.completed\",\"data\":{\"text\":\"é😀 \\u00e9\"}}",
+      "secret": "whsec_synthetic_current",
+      "headers": {
+        "X-Bota-Timestamp": "1798610400",
+        "X-Bota-Signature": ""
+      },
+      "valid": false
+    },
+    {
+      "name": "no version prefix",
+      "body": "{\"id\":\"evt_synthetic\",\"type\":\"summary.completed\",\"data\":{\"text\":\"é😀 \\u00e9\"}}",
+      "secret": "whsec_synthetic_current",
+      "headers": {
+        "X-Bota-Timestamp": "1798610400",
+        "X-Bota-Signature": "36b67ee724b44f5e7848610f6746ec5170d693902c07e0260a984fe92ca7ecab"
+      },
+      "valid": false
+    },
+    {
+      "name": "another version",
+      "body": "{\"id\":\"evt_synthetic\",\"type\":\"summary.completed\",\"data\":{\"text\":\"é😀 \\u00e9\"}}",
+      "secret": "whsec_synthetic_current",
+      "headers": {
+        "X-Bota-Timestamp": "1798610400",
+        "X-Bota-Signature": "v2=36b67ee724b44f5e7848610f6746ec5170d693902c07e0260a984fe92ca7ecab"
+      },
+      "valid": false
+    },
+    {
+      "name": "a short signature",
+      "body": "{\"id\":\"evt_synthetic\",\"type\":\"summary.completed\",\"data\":{\"text\":\"é😀 \\u00e9\"}}",
+      "secret": "whsec_synthetic_current",
+      "headers": {
+        "X-Bota-Timestamp": "1798610400",
+        "X-Bota-Signature": "v1=36b67ee724b44f5e7848610f6746ec5170d693902c07e0260a984fe92ca7eca"
+      },
+      "valid": false
+    },
+    {
+      "name": "text after the signature",
+      "body": "{\"id\":\"evt_synthetic\",\"type\":\"summary.completed\",\"data\":{\"text\":\"é😀 \\u00e9\"}}",
+      "secret": "whsec_synthetic_current",
+      "headers": {
+        "X-Bota-Timestamp": "1798610400",
+        "X-Bota-Signature": "v1=36b67ee724b44f5e7848610f6746ec5170d693902c07e0260a984fe92ca7ecab\n"
+      },
+      "valid": false
+    },
+    {
+      "name": "two signatures in one header",
+      "body": "{\"id\":\"evt_synthetic\",\"type\":\"summary.completed\",\"data\":{\"text\":\"é😀 \\u00e9\"}}",
+      "secret": "whsec_synthetic_current",
+      "headers": {
+        "X-Bota-Timestamp": "1798610400",
+        "X-Bota-Signature": "v1=36b67ee724b44f5e7848610f6746ec5170d693902c07e0260a984fe92ca7ecab, v1=36b67ee724b44f5e7848610f6746ec5170d693902c07e0260a984fe92ca7ecab"
+      },
+      "valid": false
+    },
+    {
+      "name": "the same header twice",
+      "body": "{\"id\":\"evt_synthetic\",\"type\":\"summary.completed\",\"data\":{\"text\":\"é😀 \\u00e9\"}}",
+      "secret": "whsec_synthetic_current",
+      "headers": {
+        "X-Bota-Timestamp": "1798610400",
+        "X-Bota-Signature": "v1=36b67ee724b44f5e7848610f6746ec5170d693902c07e0260a984fe92ca7ecab",
+        "x-bota-signature": "v1=36b67ee724b44f5e7848610f6746ec5170d693902c07e0260a984fe92ca7ecab"
+      },
+      "valid": false
+    },
+    {
+      "name": "a timestamp that is not a whole number",
+      "body": "{\"id\":\"evt_synthetic\",\"type\":\"summary.completed\",\"data\":{\"text\":\"é😀 \\u00e9\"}}",
+      "secret": "whsec_synthetic_current",
+      "headers": {
+        "X-Bota-Timestamp": "1798610400.0",
+        "X-Bota-Signature": "v1=36b67ee724b44f5e7848610f6746ec5170d693902c07e0260a984fe92ca7ecab"
+      },
+      "valid": false
+    },
+    {
+      "name": "a timestamp with a space",
+      "body": "{\"id\":\"evt_synthetic\",\"type\":\"summary.completed\",\"data\":{\"text\":\"é😀 \\u00e9\"}}",
+      "secret": "whsec_synthetic_current",
+      "headers": {
+        "X-Bota-Timestamp": " 1798610400",
+        "X-Bota-Signature": "v1=36b67ee724b44f5e7848610f6746ec5170d693902c07e0260a984fe92ca7ecab"
+      },
+      "valid": false
+    },
+    {
+      "name": "a timestamp in other digits",
+      "body": "{\"id\":\"evt_synthetic\",\"type\":\"summary.completed\",\"data\":{\"text\":\"é😀 \\u00e9\"}}",
+      "secret": "whsec_synthetic_current",
+      "headers": {
+        "X-Bota-Timestamp": "１７９８６１０４００",
+        "X-Bota-Signature": "v1=36b67ee724b44f5e7848610f6746ec5170d693902c07e0260a984fe92ca7ecab"
+      },
+      "valid": false
+    }
+  ]
+}

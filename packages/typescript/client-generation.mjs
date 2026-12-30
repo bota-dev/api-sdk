@@ -70,6 +70,8 @@ ${replaced(m.operationId)}  ${m.operationId}(input: MutationInput<'${m.operation
   // they do not substitute a second transport, credential store or retry policy.
   const entry = `${banner}export { BotaApiClient } from './generated/client.ts';
 export * from './runtime.ts';
+export { verifyWebhookSignature } from './webhook.ts';
+export type { WebhookHeaders, WebhookSignatureInput } from './webhook.ts';
 export type { components, operations, paths } from './generated/schema.d.ts';
 ${mutations.length ? "export type { MutationOperation, MutationInput, MutationData, MutationResult, MutationRequestOptions } from './mutation-contract.ts';\nexport type { components as mutationComponents, operations as mutationOperations, paths as mutationPaths } from './generated/mutations-schema.d.ts';" : ''}
 ${api.groups.length ? `export type { ${api.types.join(', ')} } from './generated/api-client.ts';\n` + "export type { ApiCall, ApiInput, ApiOptions, ApiPage, ApiPageOptions, ApiPages, ApiResult } from './api-contract.ts';\nexport type { components as apiComponents, operations as apiOperations, paths as apiPaths } from './generated/api-schema.d.ts';" : ''}

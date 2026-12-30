@@ -6,11 +6,11 @@
     "commit": "f1bef992a1fc90143cc0137afcaa11c47ad7f416"
   },
   "lineageSha256": "48ab655ced7ec3fe167f1b225224e022ca916063dbbaeadcf23ad538cfb4180c",
-  "reason": "Add one call for the generated customer operations through the maintained HTTP attempt and retry loop, grouped methods on the client, and paging for the lists that the description marks with a cursor; retain the original read and write inputs and both shared corpora.",
+  "reason": "Add one call for the generated customer operations through the maintained HTTP attempt and retry loop, grouped methods on the client, and paging for the lists that the description marks with a cursor; export the webhook signature check; retain the original read and write inputs and both shared corpora.",
   "files": {
     "runtime.ts": "c83a13c26885160774da335d2778e7b32665a19aa1a28e8da40591e6e635bc85",
-    "index.ts": "a47727e92e2a507e5c520f1987da8a84189be17b17b1cf26ceb6c59695427fdb",
+    "index.ts": "d105a861af1ea738cd79bc2bdfaab29d5ba608f04a59694a64e3e49bc2492671",
     "generated/client.ts": "3201025046bcf54ad34817b3fad6da31413128216b8ce4672b1b182b7cb76edb",
-    "client-generation.mjs": "6acac2cfeb01a7958c512147a5247472294546a18c158099b505669e10e42bbc"
+    "client-generation.mjs": "a22d9ac86bd556d31c20d055ceeb1a32a58820392729e53350b0756b824c5dfd"
   }
 }

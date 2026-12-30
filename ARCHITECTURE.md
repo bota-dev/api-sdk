@@ -79,6 +79,11 @@ send every accepted case through the default `aiohttp` transport to a local
 server, because only that shows which methods and headers it lets through.
 `contract/OPERATIONS.md` is the table for people.
 
+Checking a webhook signature is maintained code in each package (`webhook.ts`,
+`webhook.py`), because the API description does not describe it. It makes no
+request. Both test suites run every case in `contract/webhook-cases.json`, whose
+signatures were made with the backend's signing function.
+
 A list gets a paging method only when its `x-bota-pagination` mark in the
 pinned description has the style `cursor`. Each runtime reads the cursor
 parameter and the item, has-more and next-cursor fields from that mark, sends
