@@ -633,6 +633,10 @@ class Transcription(TypedDict):
     created_at: 'str'
     updated_at: 'str'
 
+class SummaryTemplateVersionValue(TypedDict):
+    name: 'str'
+    sha256: 'str'
+
 class Summary(TypedDict):
     derived_context: NotRequired['dict[str, JsonValue] | None']
     derived_transcript_input: NotRequired['dict[str, JsonValue] | None']
@@ -645,7 +649,9 @@ class Summary(TypedDict):
     transcription_id: 'str'
     status: "Literal['pending', 'processing', 'completed', 'failed']"
     provider: 'str | None'
+    model: 'str | None'
     template_id: 'str | None'
+    template_version: 'SummaryTemplateVersionValue | None'
     custom_prompt: 'str | None'
     output: 'dict[str, JsonValue] | None'
     error_message: 'str | None'
@@ -1390,8 +1396,6 @@ class DeviceCommandCreateRequestVariant1(TypedDict):
     ttl_seconds: NotRequired['int']
 
 class DeviceCommandCreateRequestVariant2Params(TypedDict):
-    max_duration_sec: NotRequired['int']
-    upload_immediately: NotRequired['bool']
     metadata: NotRequired['dict[str, JsonValue]']
 
 class DeviceCommandCreateRequestVariant2(TypedDict):

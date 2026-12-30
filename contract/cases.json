@@ -1,4 +1,4 @@
-{"version":1,"descriptionSha256":"579fc369058804a2f7cb036d852652104c09696861de198e56c72d4d4b197ad3","bodies":{"answer":{"id":"opaque","exact":"9223372036854775807","nullable":null,"extra":{"retained":true}},"failure":{"error":{"code":"synthetic_failure","message":"synthetic"}}},
+{"version":1,"descriptionSha256":"0d4c26c11c82a21ee87919c638c4b03ac9d2492a8953729e39105ca05c46bbf2","bodies":{"answer":{"id":"opaque","exact":"9223372036854775807","nullable":null,"extra":{"retained":true}},"failure":{"error":{"code":"synthetic_failure","message":"synthetic"}}},
 "calls":[
 {"operationId":"getAuthIdentity","input":{},"options":{"max_retries":0},"reply":{"status":200,"body":"answer"},"sends":1,"sent":{"method":"GET","url":"https://api.bota.dev/v1/auth/identity"},"result":{"status":200,"data":"answer"}},
 {"operationId":"getAuthIdentity","input":{"body":{}},"options":{"max_retries":0},"sends":0,"error":{"kind":"invalid_input"}},

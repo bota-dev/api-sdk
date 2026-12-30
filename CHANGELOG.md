@@ -6,6 +6,12 @@ only when it is on the repository's releases page.
 
 ## Unreleased
 
+- The types of a summary now include `model`, the model that wrote it, and `template_version`, the name and a
+  fingerprint (`sha256`) of the template as it was when the summary was requested. Both can be null, for example for
+  older summaries.
+- The types of `devices.commands.create` no longer list the settings `max_duration_sec` and `upload_immediately`,
+  because the API refuses them.
+
 ## 0.1.0-beta.2 (2026-12-30)
 
 - `firmwareReleases.get` and `firmwareReleases.getDownloadUrl` in TypeScript, and `firmware_releases.get` and

@@ -3251,11 +3251,40 @@
               "null"
             ]
           },
+          "model": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Model that wrote the summary, as its provider names it. Null until the summary is completed, and for summaries completed before this field existed."
+          },
           "template_id": {
             "type": [
               "string",
               "null"
             ]
+          },
+          "template_version": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Name of the template at the request"
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$",
+                "description": "Identifies the prompt texts of the template. Two summaries with the same value used the same texts."
+              }
+            },
+            "required": [
+              "name",
+              "sha256"
+            ],
+            "description": "Template as it was when the summary was requested. Later edits do not change it. Null for custom prompts, edited recordings and older summaries."
           },
           "custom_prompt": {
             "type": [
@@ -3306,7 +3335,9 @@
           "transcription_id",
           "status",
           "provider",
+          "model",
           "template_id",
+          "template_version",
           "custom_prompt",
           "output",
           "error_message",
@@ -6636,14 +6667,6 @@
               "params": {
                 "type": "object",
                 "properties": {
-                  "max_duration_sec": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 86400
-                  },
-                  "upload_immediately": {
-                    "type": "boolean"
-                  },
                   "metadata": {
                     "type": "object",
                     "additionalProperties": {}
