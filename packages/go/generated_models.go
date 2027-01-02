@@ -2241,7 +2241,9 @@ const (
 	ProcessingConfigAutoTranscriptionProviderAssemblyai            = "assemblyai"
 	ProcessingConfigAutoTranscriptionProviderElevenlabs            = "elevenlabs"
 	ProcessingConfigAutoTranscriptionProviderOpenrouterQwen3Asr06b = "openrouter_qwen3_asr_06b"
+	ProcessingConfigAutoTranscriptionProviderOpenrouterQwen3Asr17b = "openrouter_qwen3_asr_17b"
 	ProcessingConfigAutoTranscriptionProviderAzureMaiTranscribe    = "azure_mai_transcribe"
+	ProcessingConfigAutoTranscriptionProviderAmazonTranscribe      = "amazon_transcribe"
 )
 
 // Values that the API describes for ProcessingConfigAutoSummaryProvider. A later version of the API can add values.
@@ -2361,7 +2363,9 @@ const (
 	DeviceSettingsProcessingAutoTranscriptionProviderAssemblyai            = "assemblyai"
 	DeviceSettingsProcessingAutoTranscriptionProviderElevenlabs            = "elevenlabs"
 	DeviceSettingsProcessingAutoTranscriptionProviderOpenrouterQwen3Asr06b = "openrouter_qwen3_asr_06b"
+	DeviceSettingsProcessingAutoTranscriptionProviderOpenrouterQwen3Asr17b = "openrouter_qwen3_asr_17b"
 	DeviceSettingsProcessingAutoTranscriptionProviderAzureMaiTranscribe    = "azure_mai_transcribe"
+	DeviceSettingsProcessingAutoTranscriptionProviderAmazonTranscribe      = "amazon_transcribe"
 )
 
 // Values that the API describes for DeviceSettingsProcessingAutoSummaryProvider. A later version of the API can add values.
@@ -3355,7 +3359,9 @@ const (
 	TranscriptionCreateRequestProviderAssemblyai            = "assemblyai"
 	TranscriptionCreateRequestProviderElevenlabs            = "elevenlabs"
 	TranscriptionCreateRequestProviderOpenrouterQwen3Asr06b = "openrouter_qwen3_asr_06b"
+	TranscriptionCreateRequestProviderOpenrouterQwen3Asr17b = "openrouter_qwen3_asr_17b"
 	TranscriptionCreateRequestProviderAzureMaiTranscribe    = "azure_mai_transcribe"
+	TranscriptionCreateRequestProviderAmazonTranscribe      = "amazon_transcribe"
 )
 
 // Values that the API describes for SummaryStatus. A later version of the API can add values.

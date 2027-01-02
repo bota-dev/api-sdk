@@ -213,7 +213,13 @@ public sealed class ProcessingConfigAutoTranscription : Model
     public const string ProviderOpenrouterQwen3Asr06b = "openrouter_qwen3_asr_06b";
 
     /// <summary>A value that the API describes for provider. A later version of the API can add values.</summary>
+    public const string ProviderOpenrouterQwen3Asr17b = "openrouter_qwen3_asr_17b";
+
+    /// <summary>A value that the API describes for provider. A later version of the API can add values.</summary>
     public const string ProviderAzureMaiTranscribe = "azure_mai_transcribe";
+
+    /// <summary>A value that the API describes for provider. A later version of the API can add values.</summary>
+    public const string ProviderAmazonTranscribe = "amazon_transcribe";
 
     /// <summary>An object without any field yet.</summary>
     public ProcessingConfigAutoTranscription()
@@ -1516,7 +1522,13 @@ public sealed class DeviceSettingsProcessingAutoTranscription : Model
     public const string ProviderOpenrouterQwen3Asr06b = "openrouter_qwen3_asr_06b";
 
     /// <summary>A value that the API describes for provider. A later version of the API can add values.</summary>
+    public const string ProviderOpenrouterQwen3Asr17b = "openrouter_qwen3_asr_17b";
+
+    /// <summary>A value that the API describes for provider. A later version of the API can add values.</summary>
     public const string ProviderAzureMaiTranscribe = "azure_mai_transcribe";
+
+    /// <summary>A value that the API describes for provider. A later version of the API can add values.</summary>
+    public const string ProviderAmazonTranscribe = "amazon_transcribe";
 
     /// <summary>Reads the fields from a JSON object.</summary>
     public DeviceSettingsProcessingAutoTranscription(JsonObject json)
@@ -9669,7 +9681,13 @@ public sealed class TranscriptionCreateRequest : Model
     public const string ProviderOpenrouterQwen3Asr06b = "openrouter_qwen3_asr_06b";
 
     /// <summary>A value that the API describes for provider. A later version of the API can add values.</summary>
+    public const string ProviderOpenrouterQwen3Asr17b = "openrouter_qwen3_asr_17b";
+
+    /// <summary>A value that the API describes for provider. A later version of the API can add values.</summary>
     public const string ProviderAzureMaiTranscribe = "azure_mai_transcribe";
+
+    /// <summary>A value that the API describes for provider. A later version of the API can add values.</summary>
+    public const string ProviderAmazonTranscribe = "amazon_transcribe";
 
     /// <summary>An object without any field yet.</summary>
     public TranscriptionCreateRequest()
