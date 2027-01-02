@@ -1,8 +1,13 @@
 # Bota API SDK for .NET
 
-**Not released yet.** There is no package to install, and names and behavior can still change at any time. Do not
-build on this source. The released clients are for
-[TypeScript and Python](https://github.com/bota-dev/api-sdk#readme).
+**Beta.** Names and behavior can change between versions, so install an exact version. Public versions are on the
+[releases page](https://github.com/bota-dev/api-sdk/releases).
+
+```sh
+dotnet add package Bota.Api --version 0.1.0-beta.4
+```
+
+The client is in the namespace `Bota.Api` and its models are in `Bota.Api.Models`.
 
 This MIT-licensed library calls the [Bota backend API](https://docs.bota.dev) from a server. It needs .NET 10 or later
 and no other package. Package checks do not establish that it works with the live API.

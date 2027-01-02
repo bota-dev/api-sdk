@@ -3,7 +3,7 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>dev.bota</groupId>
   <artifactId>bota-api-sdk</artifactId>
-  <version>0.1.0-beta.3</version>
+  <version>0.1.0-beta.4</version>
   <name>Bota API SDK for Java</name>
   <description>Java client for the Bota backend API</description>
   <url>https://github.com/bota-dev/api-sdk</url>

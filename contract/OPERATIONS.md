@@ -9,7 +9,7 @@ The pinned description has 132 customer operations. Every client has a method fo
 
 Each method is on the client object, for example `client.endUsers.list()` in TypeScript,
 `client.end_users.list()` in Python, `client.EndUsers.List(ctx, nil)` in Go, `client.endUsers().list()` in Java
-and `client.EndUsers.ListAsync()` in .NET. The Go, Java and .NET clients are not released yet. Only the operations marked
+and `client.EndUsers.ListAsync()` in .NET. Only the operations marked
 "yes" under Retried are sent again after a failure that may be temporary. Every other operation is sent once.
 
 | Operation | TypeScript | Python | Go | Java | .NET | Retried | Paging methods | Note |
