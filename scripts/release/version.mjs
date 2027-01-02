@@ -15,6 +15,7 @@ export const versionFiles = [
   'packages/python/README.md', 'packages/python/pyproject.toml', 'packages/python/src/bota_api_sdk/__init__.py',
   'packages/python/tests/package_consumer.py', 'packages/python/tests/test_package_policy.py',
   'packages/python/tools/dependencies.py', 'packages/python/tools/package_policy.py', 'packages/java/pom.xml',
+  'packages/dotnet/src/Bota.Api.csproj',
 ];
 // These may name any version: the source itself, the history, dated records and the locks' third-party entries.
 const otherVersions = /^(?:release\.json|CHANGELOG\.md|package-lock\.json|docs\/reviews\/.*|packages\/python\/requirements\/.*|scripts\/release\/.*\.test\.mjs)$/;

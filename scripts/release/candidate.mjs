@@ -1,53 +1,84 @@
 // A release candidate is the files that CI qualified for one commit, plus the record that names them. A Go release has
 // no file: customers get the tagged source, so the record holds its checksum.
 //   node scripts/release/candidate.mjs java OUTPUT      collects the Java files that "mvn verify" just built
-//   node scripts/release/candidate.mjs assemble TYPESCRIPT_ARTIFACT PYTHON_ARTIFACT JAVA_ARTIFACT OUTPUT
+//   node scripts/release/candidate.mjs dotnet OUTPUT    collects the package that "dotnet pack" just built
+//   node scripts/release/candidate.mjs assemble TYPESCRIPT_ARTIFACT PYTHON_ARTIFACT JAVA_ARTIFACT DOTNET_ARTIFACT OUTPUT
 //   node scripts/release/candidate.mjs smoke CANDIDATE [--published]     clean installs, from the files or the registries
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 import { parseVersion, readRelease, repositoryRoot } from './version.mjs';
 
 export const npmPackage = '@bota.dev/api-sdk', pypiPackage = 'bota-api-sdk';
-export const mavenGroup = 'dev.bota', mavenArtifact = 'bota-api-sdk', goModule = 'github.com/bota-dev/api-sdk/packages/go';
+export const mavenGroup = 'dev.bota', mavenArtifact = 'bota-api-sdk', nugetPackage = 'Bota.Api', goModule = 'github.com/bota-dev/api-sdk/packages/go';
 export const recordName = 'release-record.json';
 // The offline checks that an installed package must pass. They belong to one version, so they travel with its files.
 const checks = { 'package-consumer.mjs': 'packages/typescript/package-consumer.mjs', 'package_consumer.py': 'packages/python/tests/package_consumer.py',
-  'PackageConsumer.java': 'scripts/release/consumers/PackageConsumer.java', 'package_consumer.go': 'scripts/release/consumers/package_consumer.go' };
+  'PackageConsumer.java': 'scripts/release/consumers/PackageConsumer.java', 'package_consumer.go': 'scripts/release/consumers/package_consumer.go',
+  'PackageConsumer.cs': 'scripts/release/consumers/PackageConsumer.cs' };
 export const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const readJson = path => JSON.parse(readFileSync(path, 'utf8'));
 
 export function fileNames({ npm, python }) {
   const java = `${mavenArtifact}-${npm}`;
   return { npm: `bota.dev-api-sdk-${npm}.tgz`, wheel: `bota_api_sdk-${python}-py3-none-any.whl`, sdist: `bota_api_sdk-${python}.tar.gz`,
-    jar: `${java}.jar`, sources: `${java}-sources.jar`, javadoc: `${java}-javadoc.jar`, pom: `${java}.pom` };
+    jar: `${java}.jar`, sources: `${java}-sources.jar`, javadoc: `${java}-javadoc.jar`, pom: `${java}.pom`, nupkg: `${nugetPackage}.${npm}.nupkg` };
 }
 const javaFiles = release => Object.values(fileNames(release)).filter(name => /\.(?:jar|pom)$/.test(name));
 
-/** Copies what Maven built and says which commit it came from. */
-export function collectJava(output, root = repositoryRoot) {
+const entriesOf = path => execFileSync('unzip', ['-Z1', path], { encoding: 'utf8' }).split('\n').filter(entry => entry && !entry.endsWith('/'));
+
+/**
+ * A digest of what is inside a NuGet package. nuget.org adds its own signature file to every package, so the public
+ * file never has the bytes that were sent, but everything else in it must be the same.
+ */
+export function nupkgContent(path) {
+  const directory = mkdtempSync(join(tmpdir(), 'bota-nupkg-'));
+  try {
+    execFileSync('unzip', ['-q', path, '-d', directory]);
+    // The names inside can hold characters that zip writes as %XX or [..]; reading the unpacked files avoids matching them.
+    const names = readdirSync(directory, { recursive: true, withFileTypes: true }).filter(entry => entry.isFile())
+      .map(entry => relative(directory, join(entry.parentPath, entry.name))).filter(name => name !== '.signature.p7s').sort();
+    return sha256(names.map(name => `${sha256(readFileSync(join(directory, name)))}  ${name}\n`).join(''));
+  } finally { rmSync(directory, { recursive: true, force: true }); }
+}
+
+/** Says which commit the built files came from. */
+function writeReceipt(output, name, version, files, root) {
   const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
+  const receipt = { source: { commit: git('rev-parse', 'HEAD'), dirty: git('status', '--porcelain') !== '' }, package: { name, version }, files };
+  writeFileSync(join(output, 'qualification-receipt.json'), `${JSON.stringify(receipt, null, 2)}\n`);
+  return receipt;
+}
+
+export function collectDotnet(output, root = repositoryRoot) {
+  const release = readRelease(root), name = fileNames(release).nupkg, path = join(root, 'packages/dotnet/src/bin/Release', name);
+  const content = entriesOf(path).filter(entry => !/^(?:_rels\/|package\/|\[Content_Types\]\.xml$)/.test(entry)).sort();
+  assert.deepEqual(content, ['Bota.Api.nuspec', 'LICENSE', 'README.md', 'lib/net10.0/Bota.Api.dll', 'lib/net10.0/Bota.Api.xml'], `${name} has other files`);
+  mkdirSync(output);
+  copyFileSync(path, join(output, name));
+  return writeReceipt(output, nugetPackage, release.npm, { [name]: sha256(readFileSync(join(output, name))) }, root);
+}
+
+export function collectJava(output, root = repositoryRoot) {
   const release = readRelease(root), files = {};
   mkdirSync(output);
   for (const name of javaFiles(release)) {
     const path = join(root, 'packages/java', name.endsWith('.pom') ? 'pom.xml' : `target/${name}`);
     if (name.endsWith('.jar')) {
-      const entries = execFileSync('unzip', ['-Z1', path], { encoding: 'utf8' }).split('\n').filter(entry => entry && !entry.endsWith('/'));
+      const entries = entriesOf(path);
       assert.ok(entries.includes('META-INF/LICENSE') || name.endsWith('-javadoc.jar'), `${name} has no license`);
       if (name === fileNames(release).jar) assert.ok(entries.every(entry => /^(?:META-INF|dev\/bota\/api)\//.test(entry)), `${name} has files of another package`);
     }
     copyFileSync(path, join(output, name));
     files[name] = sha256(readFileSync(join(output, name)));
   }
-  const receipt = { source: { commit: git('rev-parse', 'HEAD'), dirty: git('status', '--porcelain') !== '' },
-    package: { name: `${mavenGroup}:${mavenArtifact}`, version: release.npm }, files };
-  writeFileSync(join(output, 'qualification-receipt.json'), `${JSON.stringify(receipt, null, 2)}\n`);
-  return receipt;
+  return writeReceipt(output, `${mavenGroup}:${mavenArtifact}`, release.npm, files, root);
 }
 
 /** The checksum that Go records for the module, which is the one in a customer's go.sum. */
@@ -60,21 +91,23 @@ export function goModuleSum(version, commit, root = repositoryRoot) {
 }
 
 /** Copies the qualified files and writes the record; anything the receipts do not vouch for stops the release. */
-export function assemble({ typescript, python, java, output, commit, root = repositoryRoot, goSum = goModuleSum }) {
+export function assemble({ typescript, python, java, dotnet, output, commit, root = repositoryRoot, goSum = goModuleSum }) {
   const release = readRelease(root);
   const names = fileNames(release);
-  const [ts, py, jv] = [typescript, python, java].map(directory => readJson(join(directory, 'qualification-receipt.json')));
-  for (const receipt of [ts, py, jv]) {
+  const [ts, py, jv, dn] = [typescript, python, java, dotnet].map(directory => readJson(join(directory, 'qualification-receipt.json')));
+  for (const receipt of [ts, py, jv, dn]) {
     assert.ok(receipt.source.commit === commit && receipt.source.dirty === false, 'The package was not qualified from this clean commit');
   }
   assert.ok(ts.package.name === npmPackage && ts.package.version === release.npm, 'The npm package has another name or version');
   assert.ok(py.package.name === pypiPackage && py.package.version === release.python, 'The PyPI package has another name or version');
   assert.ok(jv.package.name === `${mavenGroup}:${mavenArtifact}` && jv.package.version === release.npm, 'The Java package has another name or version');
+  assert.ok(dn.package.name === nugetPackage && dn.package.version === release.npm, 'The .NET package has another name or version');
   const sources = [
     ['npm', names.npm, join(typescript, 'candidate.tgz'), ts.tarball.sha256],
     ['pypi', names.wheel, join(python, names.wheel), py.artifacts.wheel_sha256],
     ['pypi', names.sdist, join(python, names.sdist), py.artifacts.sdist_sha256],
     ...javaFiles(release).map(name => ['maven', name, join(java, name), jv.files[name]]),
+    ['nuget', names.nupkg, join(dotnet, names.nupkg), dn.files[names.nupkg]],
   ];
   mkdirSync(output);
   const files = sources.map(([channel, name, path, expected]) => {
@@ -82,7 +115,8 @@ export function assemble({ typescript, python, java, output, commit, root = repo
     assert.equal(sha256(bytes), expected, `${name} is not the file that was qualified`);
     copyFileSync(path, join(output, name));
     return { channel, name, bytes: bytes.length, sha256: expected,
-      ...(channel === 'npm' ? { integrity: `sha512-${createHash('sha512').update(bytes).digest('base64')}` } : {}) };
+      ...(channel === 'npm' ? { integrity: `sha512-${createHash('sha512').update(bytes).digest('base64')}` } : {}),
+      ...(channel === 'nuget' ? { content: nupkgContent(path) } : {}) };
   });
   const consumerChecks = Object.entries(checks).map(([name, path]) => {
     copyFileSync(join(root, path), join(output, name));
@@ -101,7 +135,7 @@ export function assemble({ typescript, python, java, output, commit, root = repo
     assert.equal(sha256(bytes), pin.sha256, 'The customer API description is not the pinned one');
     return { version: JSON.parse(bytes).info.version, sha256: pin.sha256, commit: pin.source.commit };
   };
-  const record = { format: 2, repository: 'bota-dev/api-sdk', commit, version: release.npm, pythonVersion: release.python, date: release.date,
+  const record = { format: 3, repository: 'bota-dev/api-sdk', commit, version: release.npm, pythonVersion: release.python, date: release.date,
     apiContract: { customer: customer(), reads: contract('cohort.json', 'source-openapi.json.gz'),
       writes: contract('mutation-cohort.json', 'mutation-source-openapi.json.gz') }, files,
     goModule: { path: goModule, version: `v${release.npm}`, sum: goSum(release.npm, commit, root) }, consumerChecks };
@@ -156,6 +190,21 @@ export function smoke({ candidate, record, published, node = process.execPath, n
   }
   smokeJava({ candidate, version: npm, published, run, javaHome });
   smokeGo({ candidate, goModule: record.goModule, commit: record.commit, published, run });
+  smokeDotnet({ candidate, version: npm, published, run });
+}
+
+function smokeDotnet({ candidate, version, published, run }) {
+  const project = mkdtempSync(join(tmpdir(), 'bota-api-sdk-dotnet-'));
+  copyFileSync(join(candidate, 'PackageConsumer.cs'), join(project, 'PackageConsumer.cs'));
+  // The package needs no other one, so before publication the candidate folder is the only source.
+  const source = published ? 'https://api.nuget.org/v3/index.json' : resolve(candidate);
+  writeFileSync(join(project, 'NuGet.config'), `<configuration><packageSources><clear /><add key="source" value="${source}" /></packageSources></configuration>\n`);
+  writeFileSync(join(project, 'consumer.csproj'), `<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><Nullable>enable</Nullable><InvariantGlobalization>true</InvariantGlobalization></PropertyGroup>
+  <ItemGroup><PackageReference Include="${nugetPackage}" Version="[${version}]" /></ItemGroup>
+</Project>\n`);
+  run('dotnet', ['run', '--project', 'consumer.csproj'], project, { NUGET_PACKAGES: join(project, 'packages'), DOTNET_CLI_TELEMETRY_OPTOUT: '1', DOTNET_NOLOGO: '1' });
+  console.log(`NuGet ${version}: clean install passed`);
 }
 
 function smokeJava({ candidate, version, published, run, javaHome }) {
@@ -211,13 +260,14 @@ function smokeGo({ candidate, goModule: { path, version, sum }, commit, publishe
 
 function main([command, ...args], env = process.env) {
   if (command === 'java' && args.length === 1) return console.log(JSON.stringify(collectJava(args[0]), null, 2));
-  if (command === 'assemble' && args.length === 4) {
-    const [typescript, python, java, output] = args;
-    const record = assemble({ typescript, python, java, output, commit: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim() });
+  if (command === 'dotnet' && args.length === 1) return console.log(JSON.stringify(collectDotnet(args[0]), null, 2));
+  if (command === 'assemble' && args.length === 5) {
+    const [typescript, python, java, dotnet, output] = args;
+    const record = assemble({ typescript, python, java, dotnet, output, commit: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim() });
     return console.log(JSON.stringify(record, null, 2));
   }
   const [candidate, flag] = args;
-  assert.ok(command === 'smoke' && candidate && (flag === undefined || flag === '--published'), 'Usage: candidate.mjs java OUTPUT | assemble TYPESCRIPT PYTHON JAVA OUTPUT | smoke CANDIDATE [--published]');
+  assert.ok(command === 'smoke' && candidate && (flag === undefined || flag === '--published'), 'Usage: candidate.mjs java OUTPUT | dotnet OUTPUT | assemble TYPESCRIPT PYTHON JAVA DOTNET OUTPUT | smoke CANDIDATE [--published]');
   smoke({ candidate, published: Boolean(flag), record: loadCandidate(candidate).record, npmCli: env.SDK_NPM_CLI, python: env.PYTHON_EXE });
 }
 

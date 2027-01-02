@@ -158,10 +158,12 @@ Publication uses those same bytes and never rebuilds:
 ```text
 release PR (release.json) → release.yml: qualify, dry run, candidate + record
   → approval of the record's digest → publish.yml: claim, tag
-  → npm job + PyPI job (separate short-lived identities) → read-back → release record
+  → one job for each of npm, PyPI, Maven Central, NuGet and Go → read-back → release record
 ```
 
 `release.yml` and the pull-request dry run have no registry identity. In `publish.yml`
-only the two upload jobs run in the `release` environment, and each rereads the
-registries and confirms the approval just before it uploads. `scripts/release/`
+only the upload jobs, and the first job that checks their access, run in the `release`
+environment. npm, PyPI and NuGet give each run a short-lived identity; Maven Central needs
+stored secrets; Go needs only its tag. Each upload job rereads the registries and confirms
+the approval just before it uploads. `scripts/release/`
 owns the version, candidate, registry and approval rules.

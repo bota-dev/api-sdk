@@ -6,7 +6,7 @@ import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
-import { loadCandidate, mavenArtifact, mavenGroup, npmPackage, pypiPackage } from './candidate.mjs';
+import { loadCandidate, mavenArtifact, mavenGroup, npmPackage, nugetPackage, pypiPackage } from './candidate.mjs';
 import { github, goTagPrefix, repository, repositoryId, taggedCommit } from './github.mjs';
 import { describe, inspect } from './registry.mjs';
 import { checkVersion, releaseNotes } from './version.mjs';
@@ -118,14 +118,15 @@ export async function createTag(record, api = github, prefix = '') {
 export function notesFor(record, notes) {
   const { customer, reads, writes } = record.apiContract;
   return [notes, '', 'This is a beta. Install the exact version:', '', '```sh', `npm install --save-exact ${npmPackage}@${record.version}`,
-    `python -m pip install ${pypiPackage}==${record.pythonVersion}`, `go get ${record.goModule.path}@${record.goModule.version}`, '```', '',
+    `python -m pip install ${pypiPackage}==${record.pythonVersion}`, `go get ${record.goModule.path}@${record.goModule.version}`,
+    `dotnet add package ${nugetPackage} --version ${record.version}`, '```', '',
     `For Java, add \`${mavenGroup}:${mavenArtifact}:${record.version}\` from Maven Central.`, '',
     `Customer API description ${customer.version}: SHA-256 \`${customer.sha256}\`.`, '',
     `Public API description ${reads.version} for the method names of the first beta: reads SHA-256 \`${reads.sha256}\`, writes SHA-256 \`${writes.sha256}\`.`, ''].join('\n');
 }
 
 export function resultText(record, state, results) {
-  const channels = [['npm', state.npm.held], ['PyPI', state.pypi.held], ['Maven Central', state.maven.held], ['Go', state.go.held]];
+  const channels = [['npm', state.npm.held], ['PyPI', state.pypi.held], ['Maven Central', state.maven.held], ['NuGet', state.nuget.held], ['Go', state.go.held]];
   const names = held => channels.filter(channel => channel[1] === held).map(([name]) => name).join(', ') || 'none';
   const failed = Object.entries(results).filter(([, result]) => result !== 'success').map(([name, result]) => `${name} ${result}`);
   return [`Bota API SDK ${record.version}`, `- Holds this version: ${names(true)}`, `- Remains: ${names(false)}`,
@@ -171,7 +172,7 @@ async function main([command, directory], env = process.env) {
     assert.deepEqual(state.conflicts, [], 'This version cannot be released');
     await requestApproval('refresh', policy, expected);
     if (command === 'go') return createTag(record, github, goTagPrefix);
-    return output({ npm: !state.npm.held, pypi: state.pypi.missing.join(' '), maven: !state.maven.held });
+    return output({ npm: !state.npm.held, pypi: state.pypi.missing.join(' '), maven: !state.maven.held, nuget: !state.nuget.held });
   }
   if (command === 'notes') return writeFileSync(env.NOTES_FILE, notesFor(record, releaseNotes(record.version, record.date)));
   assert.equal(command, 'finish', 'Unknown command');

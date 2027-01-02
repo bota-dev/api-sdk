@@ -218,13 +218,12 @@ The approved source license is [MIT](LICENSE).
 
 ## Releases
 
-A release publishes four clients from one approved commit, all with one version: the npm
+A release publishes five clients from one approved commit, all with one version: the npm
 package under the `beta` tag, the PyPI package as a pre-release, the Java library
-`dev.bota:bota-api-sdk` on Maven Central, and the Go module as the tag
-`packages/go/vX.Y.Z-beta.N`. Java and Go join with the fifth beta. The .NET client is not
-released.
+`dev.bota:bota-api-sdk` on Maven Central, the .NET library `Bota.Api` on NuGet, and the Go
+module as the tag `packages/go/vX.Y.Z-beta.N`. Java, .NET and Go join with the fifth beta.
 
-npm and PyPI trust the short-lived GitHub identity of `publish.yml`, so they need no token.
+npm, PyPI and NuGet trust the short-lived GitHub identity of `publish.yml`, so they need no token.
 Maven Central has no such trust: its login and the signing key are secrets of the `release`
 environment.
 
@@ -239,17 +238,18 @@ Publishing is off while `enabled` is `false` in `config/production-approval.json
    ```
 
 2. **Qualify.** After the merge, `release.yml` qualifies that commit, runs the dry run
-   and keeps one candidate: the same npm tarball, wheel, source archive and Java files that
-   were tested, plus a record with their digests and the checksum of the Go module.
+   and keeps one candidate: the same npm tarball, wheel, source archive, Java files and
+   NuGet package that were tested, plus a record with their digests and the checksum of the Go module.
 3. **Approve.** The candidate waits on a release card. Nothing is tagged or uploaded
    before a person approves it. The candidate files expire after 90 days.
 4. **Publish.** `publish.yml` stops before anything is public if a Maven Central secret is
-   missing. Then it claims the approval, creates the tag `vX.Y.Z-beta.N`, uploads each file
+   missing or NuGet does not trust it. Then it claims the approval, creates the tag `vX.Y.Z-beta.N`, uploads each file
    that is not already public, signs the Java files and creates the Go tag. Never create
    either tag by hand.
 5. **Read back.** It waits up to half an hour until every registry, the index that `pip`
    reads and Go's checksum database list the new version. Then it downloads the public
-   files, compares their bytes, checks that npm `latest` did not move and installs every
+   files, compares their bytes (for NuGet, which adds its own signature to every package, the
+   bytes of everything else inside), checks that npm `latest` did not move and installs every
    package into an empty project.
 6. **Finish.** If one registry fails, approve the same card again. A file that is already
    public with the same bytes is left alone; other bytes stop the release. No newer
@@ -274,6 +274,10 @@ An owner sets up these once, before the first release:
   `MAVEN_CENTRAL_PASSWORD`, a Central Portal user token that may publish `dev.bota`, and
   `SIGNING_IN_MEMORY_KEY` and `SIGNING_IN_MEMORY_KEY_PASSWORD`, an armored GPG secret key
   whose public half is on a key server that Maven Central reads;
+- a trusted publishing policy on NuGet for repository owner `bota-dev`, repository `api-sdk`,
+  workflow file `publish.yml` and environment `release`, which may push new packages, and the
+  variable `NUGET_USER` in the `release` environment with the NuGet user name of the person
+  who made the policy;
 - the release service connection, and then `enabled: true` in the approval file.
 
 ### Coordinated toolchain updates
