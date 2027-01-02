@@ -8,7 +8,7 @@ const globals = Object.fromEntries([
 ].map(name => [name, 'readonly']));
 
 export default [
-  { ignores: ['**/node_modules/**', '**/dist/**', '**/generated/**', '**/.package-artifacts/**'] },
+  { ignores: ['**/node_modules/**', '**/dist/**', '**/generated/**', '**/.package-artifacts/**', 'packages/java/target/**'] },
   {
     files: ['**/*.js', '**/*.mjs'],
     languageOptions: { ecmaVersion: 'latest', sourceType: 'module', globals },

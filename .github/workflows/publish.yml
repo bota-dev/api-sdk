@@ -3,6 +3,7 @@ name: Publish approved release
 run-name: Production approval ${{ inputs.approval_id }}
 # Publishes the candidate one person approved on its Slack release card. Only the release service's App can start it.
 # The npm and PyPI projects trust this file's name and the `release` environment, so renaming either breaks publishing.
+# Maven Central has no such trust: its login and the signing key are secrets of the `release` environment.
 # If one registry fails, approving the same card again starts a new run that publishes only what is missing.
 on:
   workflow_dispatch:
@@ -28,9 +29,34 @@ defaults:
   run:
     shell: bash
 jobs:
+  # A release goes everywhere or stops here, before the approval is used and before anything is public.
+  credentials:
+    name: Check that the Maven Central secrets are set
+    # 338247839 is the release service's GitHub App.
+    if: github.actor_id == '338247839' && github.ref == 'refs/heads/main' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment:
+      name: release
+      deployment: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.19.0'
+          package-manager-cache: false
+      - env:
+          MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          SIGNING_IN_MEMORY_KEY: ${{ secrets.SIGNING_IN_MEMORY_KEY }}
+          SIGNING_IN_MEMORY_KEY_PASSWORD: ${{ secrets.SIGNING_IN_MEMORY_KEY_PASSWORD }}
+        run: node scripts/release/maven.mjs credentials
+
   claim:
     name: Claim the approval and tag the commit
-    # 338247839 is the release service's GitHub App.
+    needs: credentials
     if: github.actor_id == '338247839' && github.ref == 'refs/heads/main' && github.run_attempt == '1'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -107,6 +133,7 @@ jobs:
       - id: refresh
         name: Confirm the approval and what is missing
         env:
+          GH_TOKEN: ${{ github.token }}
           RECORD_SHA256: ${{ needs.claim.outputs.record_sha256 }}
         run: node scripts/release/approval.mjs refresh "$RUNNER_TEMP/candidate"
       - name: Publish under the beta tag
@@ -144,6 +171,7 @@ jobs:
       - id: refresh
         name: Confirm the approval and what is missing
         env:
+          GH_TOKEN: ${{ github.token }}
           RECORD_SHA256: ${{ needs.claim.outputs.record_sha256 }}
         run: node scripts/release/approval.mjs refresh "$RUNNER_TEMP/candidate"
       - name: Select only the missing files
@@ -159,11 +187,77 @@ jobs:
         with:
           packages-dir: dist/
 
-  verify:
-    name: Read back and install from the public registries
-    needs: [claim, npm, pypi]
+  maven:
+    name: Maven Central
+    needs: claim
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    environment:
+      name: release
+      deployment: false
+    permissions:
+      contents: read
+      id-token: write # confirms the approval; Maven Central itself needs the secrets below
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.19.0'
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: approved-candidate
+          path: ${{ runner.temp }}/candidate
+          digest-mismatch: error
+      - id: refresh
+        name: Confirm the approval and what is missing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RECORD_SHA256: ${{ needs.claim.outputs.record_sha256 }}
+        run: node scripts/release/approval.mjs refresh "$RUNNER_TEMP/candidate"
+      - name: Sign and publish
+        if: steps.refresh.outputs.maven == 'true'
+        env:
+          MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          SIGNING_IN_MEMORY_KEY: ${{ secrets.SIGNING_IN_MEMORY_KEY }}
+          SIGNING_IN_MEMORY_KEY_PASSWORD: ${{ secrets.SIGNING_IN_MEMORY_KEY_PASSWORD }}
+        run: node scripts/release/maven.mjs publish "$RUNNER_TEMP/candidate"
+
+  go:
+    name: Go
+    needs: claim
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write # the tag that publishes the Go client
+      id-token: write # confirms the approval
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.19.0'
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: approved-candidate
+          path: ${{ runner.temp }}/candidate
+          digest-mismatch: error
+      - name: Confirm the approval, then create the tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RECORD_SHA256: ${{ needs.claim.outputs.record_sha256 }}
+        run: node scripts/release/approval.mjs go "$RUNNER_TEMP/candidate"
+
+  verify:
+    name: Read back and install from the public registries
+    needs: [claim, npm, pypi, maven, go]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -177,6 +271,10 @@ jobs:
         with:
           python-version: '3.12.15'
           architecture: x64
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.27.5'
+          cache: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: approved-candidate
@@ -186,12 +284,14 @@ jobs:
         name: Provision checksum-pinned npm
         run: bash scripts/release/provision-npm.sh
       - name: Download the public files and compare their bytes
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: node scripts/release/registry.mjs verify "$RUNNER_TEMP/candidate" | tee "$RUNNER_TEMP/publication.json"
-      - name: Install both packages the way a customer does
+      - name: Install every package the way a customer does
         env:
           SDK_NPM_CLI: ${{ steps.npm.outputs.cli }}
           PYTHON_EXE: ${{ steps.python.outputs.python-path }}
-        run: node scripts/release/candidate.mjs smoke "$RUNNER_TEMP/candidate" --published
+        run: JAVA_HOME="$JAVA_HOME_17_X64" node scripts/release/candidate.mjs smoke "$RUNNER_TEMP/candidate" --published
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: publication
@@ -201,7 +301,7 @@ jobs:
 
   record:
     name: Record the release
-    needs: [claim, npm, pypi, verify]
+    needs: [claim, npm, pypi, maven, go, verify]
     if: always() && needs.claim.outputs.deployment_id != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -242,7 +342,7 @@ jobs:
             echo "The GitHub release already exists."
           else
             gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease --title "v$VERSION" \
-              --notes-file "$NOTES_FILE" "$RUNNER_TEMP"/candidate/*.{tgz,whl,tar.gz,json} "$RUNNER_TEMP/publication/publication.json"
+              --notes-file "$NOTES_FILE" "$RUNNER_TEMP"/candidate/*.{tgz,whl,tar.gz,jar,pom,json} "$RUNNER_TEMP/publication/publication.json"
           fi
       - name: Record the result and what remains
         if: always()
@@ -250,5 +350,6 @@ jobs:
           DEPLOYMENT_ID: ${{ needs.claim.outputs.deployment_id }}
           RESULTS: >-
             {"claim":"${{ needs.claim.result }}","npm":"${{ needs.npm.result }}","PyPI":"${{ needs.pypi.result }}",
+            "Maven Central":"${{ needs.maven.result }}","Go":"${{ needs.go.result }}",
             "read-back":"${{ needs.verify.result }}","GitHub release":"${{ steps.release.outcome }}"}
         run: node scripts/release/approval.mjs finish "$RUNNER_TEMP/candidate"

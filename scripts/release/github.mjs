@@ -12,9 +12,12 @@ export async function github(path, body = undefined, { env = process.env, fetchI
   return response.json();
 }
 
+/** Go takes the version of a module in a folder from a tag that starts with that folder. */
+export const goTagPrefix = 'packages/go/';
+
 /** The commit a version was released from, or null while it has no tag. */
-export async function taggedCommit(version, api = github) {
-  const tag = await api(`git/ref/tags/v${version}`);
-  assert.ok(tag === null || tag.object.type === 'commit', `v${version} is not a tag that this job made`);
+export async function taggedCommit(version, api = github, prefix = '') {
+  const tag = await api(`git/ref/tags/${prefix}v${version}`);
+  assert.ok(tag === null || tag.object.type === 'commit', `${prefix}v${version} is not a tag that this job made`);
   return tag && tag.object.sha;
 }

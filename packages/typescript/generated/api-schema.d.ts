@@ -2687,7 +2687,7 @@ export interface components {
                 };
                 auto_transcription: {
                     enabled: boolean;
-                    provider?: ("whisper" | "deepgram" | "assemblyai" | "elevenlabs" | "openrouter_qwen3_asr_06b" | "azure_mai_transcribe") | null;
+                    provider?: ("whisper" | "deepgram" | "assemblyai" | "elevenlabs" | "openrouter_qwen3_asr_06b" | "openrouter_qwen3_asr_17b" | "azure_mai_transcribe" | "amazon_transcribe") | null;
                 };
             };
             upload: {
@@ -3167,7 +3167,7 @@ export interface components {
             auto_transcription?: {
                 enabled?: boolean;
                 /** @enum {string} */
-                provider?: "whisper" | "deepgram" | "assemblyai" | "elevenlabs" | "openrouter_qwen3_asr_06b" | "azure_mai_transcribe";
+                provider?: "whisper" | "deepgram" | "assemblyai" | "elevenlabs" | "openrouter_qwen3_asr_06b" | "openrouter_qwen3_asr_17b" | "azure_mai_transcribe" | "amazon_transcribe";
             };
         };
         ProcessingConfigResolution: {
@@ -4111,7 +4111,7 @@ export interface components {
         TranscriptionCreateRequest: {
             language?: string;
             /** @enum {string} */
-            provider?: "whisper" | "deepgram" | "assemblyai" | "elevenlabs" | "openrouter_qwen3_asr_06b" | "azure_mai_transcribe";
+            provider?: "whisper" | "deepgram" | "assemblyai" | "elevenlabs" | "openrouter_qwen3_asr_06b" | "openrouter_qwen3_asr_17b" | "azure_mai_transcribe" | "amazon_transcribe";
             recording_id: string;
         };
         TranscriptionListResponse: {

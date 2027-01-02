@@ -1,10 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
-  <!-- Not released. The name and the version are placeholders until the first release is decided. -->
   <groupId>dev.bota</groupId>
   <artifactId>bota-api-sdk</artifactId>
-  <version>0-SNAPSHOT</version>
+  <version>0.1.0-beta.3</version>
   <name>Bota API SDK for Java</name>
   <description>Java client for the Bota backend API</description>
   <url>https://github.com/bota-dev/api-sdk</url>
@@ -14,6 +13,18 @@
       <url>https://github.com/bota-dev/api-sdk/blob/main/LICENSE</url>
     </license>
   </licenses>
+  <developers>
+    <developer>
+      <id>bota-dev</id>
+      <name>Bota</name>
+      <url>https://bota.dev</url>
+    </developer>
+  </developers>
+  <scm>
+    <connection>scm:git:https://github.com/bota-dev/api-sdk.git</connection>
+    <developerConnection>scm:git:ssh://git@github.com/bota-dev/api-sdk.git</developerConnection>
+    <url>https://github.com/bota-dev/api-sdk</url>
+  </scm>
 
   <properties>
     <maven.compiler.release>17</maven.compiler.release>
@@ -29,6 +40,14 @@
   </dependencies>
 
   <build>
+    <resources>
+      <resource><directory>src/main/resources</directory></resource>
+      <resource>
+        <directory>.</directory>
+        <includes><include>LICENSE</include></includes>
+        <targetPath>META-INF</targetPath>
+      </resource>
+    </resources>
     <plugins>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
@@ -80,6 +99,34 @@
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-jar-plugin</artifactId>
         <version>3.5.0</version>
+      </plugin>
+      <!-- Maven Central takes a library only with its sources and its documentation. -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-source-plugin</artifactId>
+        <version>3.5.0</version>
+        <executions>
+          <execution>
+            <id>sources</id>
+            <goals><goal>jar-no-fork</goal></goals>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-javadoc-plugin</artifactId>
+        <version>3.12.0</version>
+        <executions>
+          <execution>
+            <id>javadoc</id>
+            <goals><goal>jar</goal></goals>
+            <configuration>
+              <doclint>all,-missing</doclint>
+              <failOnWarnings>true</failOnWarnings>
+              <notimestamp>true</notimestamp>
+            </configuration>
+          </execution>
+        </executions>
       </plugin>
     </plugins>
   </build>

@@ -193,7 +193,7 @@ type EncryptedUploadV2CompletionReceipt = str
 
 class ProcessingConfigAutoTranscription(TypedDict):
     enabled: NotRequired['bool']
-    provider: NotRequired["Literal['whisper', 'deepgram', 'assemblyai', 'elevenlabs', 'openrouter_qwen3_asr_06b', 'azure_mai_transcribe']"]
+    provider: NotRequired["Literal['whisper', 'deepgram', 'assemblyai', 'elevenlabs', 'openrouter_qwen3_asr_06b', 'openrouter_qwen3_asr_17b', 'azure_mai_transcribe', 'amazon_transcribe']"]
 
 class ProcessingConfigAutoSummary(TypedDict):
     enabled: NotRequired['bool']
@@ -303,7 +303,7 @@ class DeviceSettingsUpload(TypedDict):
 
 class DeviceSettingsProcessingAutoTranscription(TypedDict):
     enabled: 'bool'
-    provider: NotRequired["Literal['whisper', 'deepgram', 'assemblyai', 'elevenlabs', 'openrouter_qwen3_asr_06b', 'azure_mai_transcribe'] | None"]
+    provider: NotRequired["Literal['whisper', 'deepgram', 'assemblyai', 'elevenlabs', 'openrouter_qwen3_asr_06b', 'openrouter_qwen3_asr_17b', 'azure_mai_transcribe', 'amazon_transcribe'] | None"]
 
 class DeviceSettingsProcessingAutoSummary(TypedDict):
     enabled: 'bool'
@@ -1941,7 +1941,7 @@ class TranscriptionListResponse(TypedDict):
 class TranscriptionCreateRequest(TypedDict):
     recording_id: 'str'
     language: NotRequired['str']
-    provider: NotRequired["Literal['whisper', 'deepgram', 'assemblyai', 'elevenlabs', 'openrouter_qwen3_asr_06b', 'azure_mai_transcribe']"]
+    provider: NotRequired["Literal['whisper', 'deepgram', 'assemblyai', 'elevenlabs', 'openrouter_qwen3_asr_06b', 'openrouter_qwen3_asr_17b', 'azure_mai_transcribe', 'amazon_transcribe']"]
 
 class SummaryListResponse(TypedDict):
     data: 'list[Summary]'

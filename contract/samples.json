@@ -1,4 +1,4 @@
-{"version":1,"descriptionSha256":"8345d3309651ed2a2aad0bcd0a0a184ebe2e8e546166febacd6f60a85ad6d4e5",
+{"version":1,"descriptionSha256":"a12f1014595d8205d6ac162535f60dfdc7361d695fdb2760d6e7ddae6e1acd63",
 "operations":[
 {"operationId":"getAuthIdentity","bodies":[],"answers":[{"status":200,"body":{"project_id":"Text <&> \"é😀\"","organization_id":"Text <&> \"é😀\"","key_id":"Text <&> \"é😀\"","is_test_mode":true,"key_type":"secret","scope_mode":"project_secret","scopes":null}},{"status":200,"body":{"project_id":"Text <&> \"é😀\"","organization_id":"Text <&> \"é😀\"","key_id":"Text <&> \"é😀\"","is_test_mode":false,"key_type":"restricted","scope_mode":"restricted","scopes":["Text <&> \"é😀\""]}}]},
 {"operationId":"getConfigSchema","bodies":[],"answers":[{"status":200,"body":{"data":[{"section":"Text <&> \"é😀\"","description":"Text <&> \"é😀\"","defaults":{"synthetic key":{"synthetic":["Text <&> \"é😀\"",1.5,null,true]}},"levels":["organization"],"merge_strategy":"override"}]}},{"status":200,"body":{"data":[]}}]},
