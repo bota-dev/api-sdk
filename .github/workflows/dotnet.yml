@@ -45,3 +45,19 @@ jobs:
           dotnet format whitespace tests/Bota.Api.Tests.csproj --no-restore --verify-no-changes
       - name: Run every shared case and the native tests
         run: dotnet run --no-build --project tests
+      - name: Build the package
+        run: dotnet pack src/Bota.Api.csproj -p:ContinuousIntegrationBuild=true
+      - name: Install exact Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.19.0'
+          package-manager-cache: false
+      - name: Collect it for a release
+        run: node ../../scripts/release/candidate.mjs dotnet "$RUNNER_TEMP/dotnet"
+      - name: Keep it
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dotnet-sdk-canonical-${{ github.sha }}
+          path: ${{ runner.temp }}/dotnet/*
+          if-no-files-found: error
+          retention-days: 7

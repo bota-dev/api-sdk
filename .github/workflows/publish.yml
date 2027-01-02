@@ -2,7 +2,7 @@ name: Publish approved release
 # The release service finds this run by its name, so that line must not change.
 run-name: Production approval ${{ inputs.approval_id }}
 # Publishes the candidate one person approved on its Slack release card. Only the release service's App can start it.
-# The npm and PyPI projects trust this file's name and the `release` environment, so renaming either breaks publishing.
+# The npm, PyPI and NuGet projects trust this file's name and the `release` environment, so renaming either breaks publishing.
 # Maven Central has no such trust: its login and the signing key are secrets of the `release` environment.
 # If one registry fails, approving the same card again starts a new run that publishes only what is missing.
 on:
@@ -31,7 +31,7 @@ defaults:
 jobs:
   # A release goes everywhere or stops here, before the approval is used and before anything is public.
   credentials:
-    name: Check that the Maven Central secrets are set
+    name: Check that Maven Central and NuGet will accept a release
     # 338247839 is the release service's GitHub App.
     if: github.actor_id == '338247839' && github.ref == 'refs/heads/main' && github.run_attempt == '1'
     runs-on: ubuntu-24.04
@@ -39,6 +39,9 @@ jobs:
     environment:
       name: release
       deployment: false
+    permissions:
+      contents: read
+      id-token: write # asks NuGet for a key, which this job does not use
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -53,6 +56,10 @@ jobs:
           SIGNING_IN_MEMORY_KEY: ${{ secrets.SIGNING_IN_MEMORY_KEY }}
           SIGNING_IN_MEMORY_KEY_PASSWORD: ${{ secrets.SIGNING_IN_MEMORY_KEY_PASSWORD }}
         run: node scripts/release/maven.mjs credentials
+      - name: NuGet trusts this workflow
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: ${{ vars.NUGET_USER }}
 
   claim:
     name: Claim the approval and tag the commit
@@ -226,6 +233,50 @@ jobs:
           SIGNING_IN_MEMORY_KEY_PASSWORD: ${{ secrets.SIGNING_IN_MEMORY_KEY_PASSWORD }}
         run: node scripts/release/maven.mjs publish "$RUNNER_TEMP/candidate"
 
+  nuget:
+    name: NuGet
+    needs: claim
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment:
+      name: release
+      deployment: false
+    permissions:
+      contents: read
+      id-token: write # NuGet trusted publishing; no lasting NuGet key exists
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.19.0'
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: approved-candidate
+          path: ${{ runner.temp }}/candidate
+          digest-mismatch: error
+      - id: refresh
+        name: Confirm the approval and what is missing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RECORD_SHA256: ${{ needs.claim.outputs.record_sha256 }}
+        run: node scripts/release/approval.mjs refresh "$RUNNER_TEMP/candidate"
+      - id: login
+        name: Get a key that lives one hour
+        if: steps.refresh.outputs.nuget == 'true'
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: ${{ vars.NUGET_USER }}
+      - name: Publish the package
+        if: steps.refresh.outputs.nuget == 'true'
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: |
+          cd "$RUNNER_TEMP"
+          dotnet nuget push ./candidate/*.nupkg --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY" --skip-duplicate
+
   go:
     name: Go
     needs: claim
@@ -255,7 +306,7 @@ jobs:
 
   verify:
     name: Read back and install from the public registries
-    needs: [claim, npm, pypi, maven, go]
+    needs: [claim, npm, pypi, maven, nuget, go]
     runs-on: ubuntu-24.04
     timeout-minutes: 50
     steps:
@@ -301,7 +352,7 @@ jobs:
 
   record:
     name: Record the release
-    needs: [claim, npm, pypi, maven, go, verify]
+    needs: [claim, npm, pypi, maven, nuget, go, verify]
     if: always() && needs.claim.outputs.deployment_id != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -342,7 +393,7 @@ jobs:
             echo "The GitHub release already exists."
           else
             gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease --title "v$VERSION" \
-              --notes-file "$NOTES_FILE" "$RUNNER_TEMP"/candidate/*.{tgz,whl,tar.gz,jar,pom,json} "$RUNNER_TEMP/publication/publication.json"
+              --notes-file "$NOTES_FILE" "$RUNNER_TEMP"/candidate/*.{tgz,whl,tar.gz,jar,pom,nupkg,json} "$RUNNER_TEMP/publication/publication.json"
           fi
       - name: Record the result and what remains
         if: always()
@@ -350,6 +401,6 @@ jobs:
           DEPLOYMENT_ID: ${{ needs.claim.outputs.deployment_id }}
           RESULTS: >-
             {"claim":"${{ needs.claim.result }}","npm":"${{ needs.npm.result }}","PyPI":"${{ needs.pypi.result }}",
-            "Maven Central":"${{ needs.maven.result }}","Go":"${{ needs.go.result }}",
+            "Maven Central":"${{ needs.maven.result }}","NuGet":"${{ needs.nuget.result }}","Go":"${{ needs.go.result }}",
             "read-back":"${{ needs.verify.result }}","GitHub release":"${{ steps.release.outcome }}"}
         run: node scripts/release/approval.mjs finish "$RUNNER_TEMP/candidate"

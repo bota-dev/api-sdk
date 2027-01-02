@@ -1,11 +1,25 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Not released. The package name is a placeholder until the first release is decided, and nothing can be packed. -->
   <PropertyGroup>
     <AssemblyName>Bota.Api</AssemblyName>
     <RootNamespace>Bota.Api</RootNamespace>
-    <IsPackable>false</IsPackable>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <DebugType>embedded</DebugType>
   </PropertyGroup>
+  <PropertyGroup>
+    <PackageId>Bota.Api</PackageId>
+    <Version>0.1.0-beta.3</Version>
+    <Authors>Bota</Authors>
+    <Title>Bota API SDK for .NET</Title>
+    <Description>.NET client for the Bota backend API</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageProjectUrl>https://github.com/bota-dev/api-sdk</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/bota-dev/api-sdk</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="../README.md;../LICENSE" Pack="true" PackagePath="/" Visible="false" />
+  </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="operations.json" LogicalName="operations.json" />
     <InternalsVisibleTo Include="Bota.Api.Tests" />

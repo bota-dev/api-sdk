@@ -51,6 +51,11 @@ jobs:
     needs: proposal
     if: needs.proposal.outputs.qualify == 'true'
     uses: ./.github/workflows/java.yml
+  dotnet:
+    name: .NET API SDK qualification
+    needs: proposal
+    if: needs.proposal.outputs.qualify == 'true'
+    uses: ./.github/workflows/dotnet.yml
   license:
     name: License Gate
     needs: proposal
@@ -58,7 +63,7 @@ jobs:
     uses: ./.github/workflows/license-gate.yml
   rehearsal:
     name: Release rehearsal
-    needs: [typescript, python, go, java, license]
+    needs: [typescript, python, go, java, dotnet, license]
     uses: ./.github/workflows/release-rehearsal.yml
     with:
       retention-days: 90 # An approval must come before the files expire.

@@ -1,18 +1,20 @@
-// What npm, PyPI, Maven Central and Go hold for one version, compared with the candidate. Read only: it publishes nothing.
+// What npm, PyPI, Maven Central, NuGet and Go hold for one version, compared with the candidate. Read only: it publishes nothing.
 //   node scripts/release/registry.mjs plan CANDIDATE [--rehearsal]   what a release would publish now
 //   node scripts/release/registry.mjs verify CANDIDATE               wait for, download and compare the public files
 import assert from 'node:assert/strict';
-import { appendFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { appendFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
-import { loadCandidate, mavenArtifact, mavenGroup, npmPackage, pypiPackage, sha256 } from './candidate.mjs';
+import { loadCandidate, mavenArtifact, mavenGroup, npmPackage, nugetPackage, nupkgContent, pypiPackage, sha256 } from './candidate.mjs';
 import { github, goTagPrefix, taggedCommit } from './github.mjs';
 import { compareVersions } from './version.mjs';
 
 const central = `https://repo1.maven.org/maven2/${mavenGroup.replaceAll('.', '/')}/${mavenArtifact}`;
-// Java and Go joined after this version. It is written in two parts so that the version command leaves it alone.
-const lastWithoutJavaAndGo = `0.1.0-beta.${3}`;
+const nuget = `https://api.nuget.org/v3-flatcontainer/${nugetPackage.toLowerCase()}`;
+// Java, .NET and Go joined after this version. It is written in two parts so that the version command leaves it alone.
+const lastOfTwo = `0.1.0-beta.${3}`;
 const isBeta = version => /^\d+\.\d+\.\d+-beta\.\d+$/.test(version);
 // pip installs from this index, which is cached for each Accept value, so it is asked the way pip asks.
 const pipAccept = 'application/vnd.pypi.simple.v1+json, application/vnd.pypi.simple.v1+html; q=0.1, text/html; q=0.01';
@@ -37,6 +39,15 @@ export const getJson = (url, options = {}) => getPublic(url, response => respons
 const getText = (url, options) => getPublic(url, response => response.text(), options);
 const getBytes = (url, options) => getPublic(url, async response => Buffer.from(await response.arrayBuffer()), options);
 
+/** The content digest of a package that was downloaded from nuget.org. */
+function contentOf(bytes) {
+  const directory = mkdtempSync(join(tmpdir(), 'bota-nuget-'));
+  try {
+    writeFileSync(join(directory, 'package.zip'), bytes);
+    return nupkgContent(join(directory, 'package.zip'));
+  } finally { rmSync(directory, { recursive: true, force: true }); }
+}
+
 /**
  * Compares every registry with the candidate. A file that is there with the same digest is left alone; one with
  * other bytes stops the release, because a published version can never be replaced. For Go, the tag is the publication;
@@ -45,12 +56,15 @@ const getBytes = (url, options) => getPublic(url, async response => Buffer.from(
 export async function inspect(record, options = {}) {
   const { api = github } = options;
   const javaFiles = record.files.filter(file => file.channel === 'maven');
-  const [npm, project, release, metadata, goTags, ...javaBytes] = [
+  const library = record.files.find(file => file.channel === 'nuget');
+  const [npm, project, release, metadata, goTags, nugetIndex, nugetBytes, ...javaBytes] = [
     await getJson(`https://registry.npmjs.org/${encodeURIComponent(npmPackage)}`, options),
     await getJson(`https://pypi.org/pypi/${pypiPackage}/json`, options),
     await getJson(`https://pypi.org/pypi/${pypiPackage}/${record.pythonVersion}/json`, options),
     await getText(`${central}/maven-metadata.xml`, options),
     await api(`git/matching-refs/tags/${goTagPrefix}v?per_page=100`),
+    await getJson(`${nuget}/index.json`, options),
+    await getBytes(`${nuget}/${record.version}/${nugetPackage.toLowerCase()}.${record.version}.nupkg`, options),
     ...await Promise.all(javaFiles.map(file => getBytes(`${central}/${record.version}/${file.name}`, options))),
   ];
   const conflicts = [];
@@ -67,18 +81,19 @@ export async function inspect(record, options = {}) {
   for (const [index, file] of javaFiles.entries()) {
     if (javaBytes[index] && sha256(javaBytes[index]) !== file.sha256) conflicts.push(`Maven Central already has other bytes for ${file.name}`);
   }
+  if (nugetBytes && contentOf(nugetBytes) !== library.content) conflicts.push(`NuGet already has other content for ${library.name}`);
   const goVersions = new Map((goTags ?? []).map(({ ref, object }) => [ref.slice(`refs/tags/${goTagPrefix}v`.length), object]));
   const goTag = goVersions.get(record.version);
   if (goTag && (goTag.type !== 'commit' || goTag.sha !== record.commit)) conflicts.push(`The Go tag for ${record.version} belongs to another commit`);
   const onNpm = Object.keys(npm?.versions ?? {}).filter(isBeta);
   const onPypi = Object.entries(project?.releases ?? {}).map(([version, files]) => [fromPython(version), files.length]).filter(([version]) => isBeta(version));
   const onMaven = [...(metadata ?? '').matchAll(/<version>([^<]+)<\/version>/g)].map(match => match[1]).filter(isBeta);
-  const onGo = [...goVersions.keys()].filter(isBeta);
+  const onNuget = (nugetIndex?.versions ?? []).filter(isBeta), onGo = [...goVersions.keys()].filter(isBeta);
   // One release goes everywhere, so an older version that is missing somewhere must be finished first.
-  const whole = [onNpm, onPypi.filter(([, count]) => count >= 2).map(([version]) => version), onMaven, onGo];
-  for (const version of new Set([...onNpm, ...onPypi.map(([name]) => name), ...onMaven, ...onGo])) {
+  const whole = [onNpm, onPypi.filter(([, count]) => count >= 2).map(([version]) => version), onMaven, onNuget, onGo];
+  for (const version of new Set([...onNpm, ...onPypi.map(([name]) => name), ...onMaven, ...onNuget, ...onGo])) {
     const order = compareVersions(version, record.version);
-    const expected = compareVersions(version, lastWithoutJavaAndGo) > 0 ? whole : whole.slice(0, 2);
+    const expected = compareVersions(version, lastOfTwo) > 0 ? whole : whole.slice(0, 2);
     if (order > 0) conflicts.push(`${version} is already public and newer`);
     if (order < 0 && !expected.every(versions => versions.includes(version))) conflicts.push(`${version} is only partly released; finish it first`);
   }
@@ -89,6 +104,7 @@ export async function inspect(record, options = {}) {
       urls: Object.fromEntries([...uploaded].map(([name, file]) => [name, file.url])) },
     // Central publishes a version as a whole, so one visible file means that the others are on their way.
     maven: { held: onCentral.length > 0, complete: onCentral.length === javaFiles.length },
+    nuget: { held: onNuget.includes(record.version) || nugetBytes !== null, complete: onNuget.includes(record.version) && nugetBytes !== null },
     go: { held: Boolean(goTag) },
   };
 }
@@ -98,6 +114,7 @@ export function describe(record, state) {
   return [line(`npm ${npmPackage}@${record.version}`, state.npm.held, ' under the beta tag'),
     line(`PyPI ${pypiPackage}==${record.pythonVersion}`, state.pypi.held, state.pypi.missing.length < 2 ? ` (${state.pypi.missing.join(', ')})` : ' as a pre-release'),
     line(`Maven Central ${mavenGroup}:${mavenArtifact}:${record.version}`, state.maven.held, ''),
+    line(`NuGet ${nugetPackage} ${record.version}`, state.nuget.held, ''),
     line(`Go ${record.goModule.path}@${record.goModule.version}`, state.go.held, ' as a tag')];
 }
 
@@ -131,7 +148,7 @@ export async function verifyPublished(record, options = {}) {
     state = await inspect(record, options);
     assert.deepEqual(state.conflicts, []);
     const checks = { npm: state.npm.held, PyPI: state.pypi.held, 'PyPI index for pip': await indexed(record, options), 'npm beta tag': state.tags.beta === record.version,
-      'Maven Central': state.maven.complete, Go: state.go.held && await summed(record, options) };
+      'Maven Central': state.maven.complete, NuGet: state.nuget.complete, Go: state.go.held && await summed(record, options) };
     const waiting = Object.keys(checks).filter(name => !checks[name]);
     if (!waiting.length) break;
     assert.ok(attempt < attempts, `Not public yet: ${waiting.join(', ')}`);
@@ -140,7 +157,7 @@ export async function verifyPublished(record, options = {}) {
   // npm gives "latest" to the first version of a new package; after that a beta must never take it.
   assert.ok(state.tags.latest !== record.version || state.npmVersions.length === 1, 'The npm "latest" tag moved to a beta version');
   for (const file of record.files) {
-    if (file.channel === 'maven') continue; // inspect() has just downloaded and compared these
+    if (file.channel === 'maven' || file.channel === 'nuget') continue; // inspect() has just downloaded and compared these
     const bytes = file.channel === 'npm' ? await download(state.npm.url, 'registry.npmjs.org', options)
       : await download(state.pypi.urls[file.name], 'files.pythonhosted.org', options);
     assert.equal(sha256(bytes), file.sha256, `The public ${file.name} has other bytes`);
