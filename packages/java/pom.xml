@@ -35,7 +35,7 @@
     <dependency>
       <groupId>com.fasterxml.jackson.core</groupId>
       <artifactId>jackson-databind</artifactId>
-      <version>2.21.10</version>
+      <version>2.23.1</version>
     </dependency>
   </dependencies>
 
@@ -52,7 +52,7 @@
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-enforcer-plugin</artifactId>
-        <version>3.6.3</version>
+        <version>3.8.0</version>
         <executions>
           <execution>
             <id>only-jackson</id>
@@ -76,12 +76,12 @@
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-resources-plugin</artifactId>
-        <version>3.4.0</version>
+        <version>3.5.0</version>
       </plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-compiler-plugin</artifactId>
-        <version>3.15.0</version>
+        <version>3.16.0</version>
         <configuration>
           <compilerArgs>
             <arg>-Xlint:all</arg>
@@ -90,15 +90,16 @@
         </configuration>
       </plugin>
       <plugin>
-        <!-- Runs the public test methods of plain classes, so the tests need no test library. -->
+        <!-- Runs the public test methods of plain classes, so the tests need no test library. 3.7.0 and later no longer do. -->
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-surefire-plugin</artifactId>
         <version>3.5.6</version>
+        <configuration><failIfNoTests>true</failIfNoTests></configuration>
       </plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-jar-plugin</artifactId>
-        <version>3.5.0</version>
+        <version>3.5.1</version>
       </plugin>
       <!-- Maven Central takes a library only with its sources and its documentation. -->
       <plugin>
