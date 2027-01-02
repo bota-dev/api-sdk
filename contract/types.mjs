@@ -10,6 +10,17 @@ export const pascal = name => words(name).map(word => word[0].toUpperCase() + wo
 export const camel = name => pascal(name).replace(/^./, letter => letter.toLowerCase());
 /** The name in Go, which writes an initialism in capitals. */
 export const goName = text => pascal(text).replace(/(Id|Url|Api|Uuid|Json|Ota)(?=[A-Z0-9]|s?$|s[A-Z])/g, part => part.toUpperCase());
+const reservedInJava = new Set(('abstract assert boolean break byte case catch char class const continue default do double else enum extends '
+  + 'final finally float for goto if implements import instanceof int interface long native new package private protected public return short '
+  + 'static strictfp super switch synchronized this throw throws transient try void volatile while true false null '
+  // Methods that every object or every type of the client already has.
+  + 'json getClass hashCode equals toString notify notifyAll wait clone finalize').split(' '));
+/** The name in Java, with a line after a word that Java keeps for itself. */
+export const javaName = text => {
+  const plain = camel(text);
+  assert.match(plain, /^[a-z][A-Za-z0-9]*$/);
+  return reservedInJava.has(plain) ? `${plain}_` : plain;
+};
 export const resolve = (document, schema) => {
   if (!schema.$ref) return schema;
   const target = document.components.schemas[schema.$ref.slice('#/components/schemas/'.length)];
@@ -140,7 +151,7 @@ export function planTypes(document, table) {
     const result = {
       ...entry, base,
       summary: operation.summary, ...(operation.description ? { description: operation.description } : {}),
-      arguments: entry.parameters.filter(parameter => parameter.in === 'path').map(parameter => ({ name: parameter.name, ...type(parameter.schema, '') })),
+      arguments: entry.parameters.filter(parameter => parameter.in === 'path').map(parameter => ({ name: parameter.name, ...parameterType(parameter) })),
       query: entry.parameters.filter(parameter => parameter.in === 'query').map(parameter => ({ name: parameter.name, required: parameter.required, ...parameterType(parameter) })),
       bodyType: body && type(body, `${base}Request`).type,
       resultType: distinct.length ? type(distinct.length === 1 ? distinct[0] : { anyOf: distinct }, `${base}Response`).type : undefined,
