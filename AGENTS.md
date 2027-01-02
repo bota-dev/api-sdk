@@ -13,12 +13,13 @@
 - Read [ARCHITECTURE.md](ARCHITECTURE.md) and the affected package instructions before changing behavior.
 - Preserve the pinned public-contract input, generated provenance and exact wire values; regenerate instead of hand-editing outputs.
 - Keep HTTP policy in the maintained runtime and authorization on the backend.
-- `contract/` holds the pinned customer description, the operation table, its readable copy and the shared cases. `webhook-cases.json` holds the shared webhook signature cases and is edited by hand. Change the others only with `contract/refresh.mjs` and `node contract/operations.mjs`, then regenerate both clients. A grouped method or paging method comes from the table, never from a hand-written list.
-- Both clients must pass every case in `contract/cases.json`. Add a rule that both clients share as a case there, not as a test in one language.
+- `contract/` holds the pinned customer description, the operation table, its readable copy, the shared cases and the examples for typed clients. `webhook-cases.json` holds the shared webhook signature cases and is edited by hand. Change the others only with `contract/refresh.mjs` and `node contract/operations.mjs`, then regenerate every client. A grouped method or paging method comes from the table, never from a hand-written list.
+- Every client must pass every case in `contract/cases.json` that its language can write. Add a rule that the clients share as a case there, not as a test in one language.
 - Keep credentials explicit; no CLI-store reads, browser login, private-package credentials or committed `.npmrc`.
-- TypeScript lives in `packages/typescript`; async Python lives in `packages/python`. Declare supported cohorts and verify shared plus native cases before claiming parity.
+- TypeScript lives in `packages/typescript`; async Python lives in `packages/python`; Go, which is not released, lives in `packages/go`. Declare supported cohorts and verify shared plus native cases before claiming parity.
+- For Go, run `node packages/go/generate.mjs`, `gofmt -w packages/go`, `go vet ./...` and `go test -race ./...`. It uses only the standard library; keep it so. Never create a `packages/go/v...` tag: that tag would release it.
 - Use Python's explicit hash-locked wheel installer, generator checks, unit tests, ty and packed-consumer runner. Keep canonical package production separate from same-artifact runtime qualification.
-- Source is MIT. Both packages are beta, share the version in `release.json` and are released together; follow [Releases](README.md#releases).
+- Source is MIT. The npm and PyPI packages are beta, share the version in `release.json` and are released together; follow [Releases](README.md#releases).
 - Change a version only with `node scripts/release/version.mjs`; `npm run test:release` tests the release scripts. List each new file that holds the version in its `versionFiles`.
 - Add customer-visible changes to `## Unreleased` in `CHANGELOG.md` in the same PR.
 - Never publish, create a release tag or start `publish.yml` by hand, and never add a registry token. Do not rename `publish.yml` or the `release` environment: both registries trust those names.
