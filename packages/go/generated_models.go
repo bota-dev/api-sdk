@@ -3417,12 +3417,6 @@ const (
 	IntegrationsCreateRequestProviderTypeLlm = "llm"
 )
 
-// Values that the API describes for . A later version of the API can add values.
-const (
-	Asr = "asr"
-	Llm = "llm"
-)
-
 // Values that the API describes for UsageObject. A later version of the API can add values.
 const (
 	UsageObjectUsage = "usage"

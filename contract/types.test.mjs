@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { verifyOperations } from './operations.mjs';
 import { planSamples, samplesText } from './samples.mjs';
-import { camel, goName, pascal, planTypes } from './types.mjs';
+import { camel, goName, javaName, pascal, planTypes } from './types.mjs';
 
 const { document, table } = await verifyOperations();
 const plan = planTypes(document, table);
@@ -24,6 +24,7 @@ test('names in the styles of the languages', () => {
   assert.equal(pascal('end_users'), 'EndUsers'); assert.equal(camel('end_user_id'), 'endUserId');
   assert.deepEqual(['end_user_id', 'audio_url', 'relation_recording_ids', 'ota', 'identity', 'api_requests'].map(goName),
     ['EndUserID', 'AudioURL', 'RelationRecordingIDs', 'OTA', 'Identity', 'APIRequests']);
+  assert.deepEqual(['end_user_id', 'finalize', 'default'].map(javaName), ['endUserId', 'finalize_', 'default_']);
 });
 
 test('every method has types, and no field that the description explains is left as unknown JSON', () => {
@@ -35,6 +36,8 @@ test('every method has types, and no field that the description explains is left
   }
   const unknown = plan.models.flatMap(item => item.fields.filter(part => part.type.kind === 'json').map(part => `${item.name}.${part.name}`));
   assert.deepEqual(unknown, ['EndUserWrite.deleted_at']); // It is always null.
+  const named = [...plan.models, ...plan.values].map(item => item.name);
+  assert.ok(named.every(name => /^[A-Z][A-Za-z0-9]+$/.test(name)) && new Set(named).size === named.length);
   assert.deepEqual(plan.groups.flatMap(group => group.operations.map(entry => entry.operationId)).sort(), table.supported.map(entry => entry.operationId).sort());
 });
 
