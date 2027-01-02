@@ -22,6 +22,10 @@ jobs:
     name: Python API SDK qualification
     uses: ./.github/workflows/python.yml
 
+  go:
+    name: Go API SDK qualification
+    uses: ./.github/workflows/go.yml
+
   # Not path-selected: the license gate runs on every pull request.
   license:
     name: License Gate
@@ -35,7 +39,7 @@ jobs:
 
   pr-gate:
     name: pr-gate
-    needs: [typescript, python, license, release]
+    needs: [typescript, python, go, license, release]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -44,6 +48,7 @@ jobs:
         env:
           TYPESCRIPT_RESULT: ${{ needs.typescript.result }}
           PYTHON_RESULT: ${{ needs.python.result }}
+          GO_RESULT: ${{ needs.go.result }}
           LICENSE_RESULT: ${{ needs.license.result }}
           RELEASE_RESULT: ${{ needs.release.result }}
         run: |
@@ -55,6 +60,7 @@ jobs:
           }
           report 'API SDK qualification' "$TYPESCRIPT_RESULT"
           report 'Python API SDK qualification' "$PYTHON_RESULT"
+          report 'Go API SDK qualification' "$GO_RESULT"
           report 'License Gate' "$LICENSE_RESULT"
           report 'Release rehearsal' "$RELEASE_RESULT"
           exit "$failed"

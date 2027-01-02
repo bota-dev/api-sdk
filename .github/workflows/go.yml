@@ -1,0 +1,58 @@
+name: Go API SDK qualification
+
+on:
+  push:
+    branches: [main]
+  # Pull requests to main run this workflow through pr-gate.yml.
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
+
+# When called, github.workflow is the caller's name; the literal part keeps
+# the called workflows from cancelling each other.
+concurrency:
+  group: ${{ github.workflow }}-go-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+    working-directory: packages/go
+
+jobs:
+  test:
+    name: Go ${{ matrix.go }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # The two versions that the Go project supports.
+        go: ['1.26.12', '1.27.5']
+    env:
+      GOTOOLCHAIN: local
+      GOFLAGS: -mod=readonly
+      GOPROXY: 'off'
+    steps:
+      - name: Check out source without persisted credentials
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Install exact Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: ${{ matrix.go }}
+          cache: false
+      - name: Check the format and that the module needs no other module
+        run: |
+          test -z "$(gofmt -l .)"
+          test "$(go list -m all)" = github.com/bota-dev/api-sdk/packages/go
+      - name: Check, and run every shared case and the native tests
+        run: |
+          go vet ./...
+          go test -race ./...

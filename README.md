@@ -18,13 +18,16 @@ through an async-only client, and the same 121 grouped methods, such as
 `client.end_users.list()`. It has its own maintained asyncio/aiohttp runtime,
 generated models, shared contract cases and wheel/sdist qualification.
 
-In both packages the eight lists that the description marks with a cursor also
-have a paging method, such as `client.endUsers.listPages()` and
-`client.end_users.list_pages()`, which follows the cursor to the last page.
+The Go client in `packages/go` has the same 121 grouped methods, such as
+`client.EndUsers.List()`. **It is not released yet**: do not build on it.
+
+In every client the eight lists that the description marks with a cursor also
+have a paging method, such as `client.endUsers.listPages()`,
+`client.end_users.list_pages()` and `client.EndUsers.ListPages()`, which follows the cursor to the last page.
 The [table of customer operations](contract/OPERATIONS.md) lists every
 operation with its method name in each client, or the reason it has none.
 
-**Stage: beta.** Names and behavior can change between versions. Both packages share
+**Stage: beta.** Names and behavior can change between versions. The npm and PyPI packages share
 one version and are released together. A version is public only when it is on the
 [releases page](https://github.com/bota-dev/api-sdk/releases); install that exact
 version. [CHANGELOG.md](CHANGELOG.md) lists what changed for customers.
@@ -33,11 +36,12 @@ version. [CHANGELOG.md](CHANGELOG.md) lists what changed for customers.
 
 | Path | Responsibility |
 | --- | --- |
-| `contract/` | The one pinned API description for both clients (the customer part of the public description, its digest and its refresh command), the operation table generated from it, the [table of customer operations](contract/OPERATIONS.md) for people, and the test cases that both clients run |
+| `contract/` | The one pinned API description for every client (the customer part of the public description, its digest and its refresh command), the operation table generated from it, the [table of customer operations](contract/OPERATIONS.md) for people, the test cases that every client runs, and the examples for typed clients |
 | `packages/typescript/` | Generated contracts, maintained HTTP runtime, build and qualification |
 | `packages/python/` | Async client, generated contracts, frozen wheel inputs and wheel/sdist qualification |
+| `packages/go/` | Go client with only the standard library, its generator and its tests; not released |
 | `scripts/check-licenses.mjs` | Installed dependency license gate |
-| `release.json`, `CHANGELOG.md` | The one version of both packages, and its customer changes |
+| `release.json`, `CHANGELOG.md` | The one version of the npm and PyPI packages, and its customer changes |
 | `scripts/release/` | Version command, candidate, registry comparison and approval |
 | `.github/workflows/` | Source and isolated packed-consumer checks, release dry run, approved publication |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Contract ownership, runtime boundaries and required targets |
@@ -81,11 +85,11 @@ use the same verified tarball outside the source checkout. Tests use synthetic
 credentials and injected transports or loopback servers; they need no Bota,
 cloud, provider, device or private-package credentials.
 
-On a pull request to `main`, the `PR gate` workflow runs the TypeScript, Python
-and License Gate workflows on every change and ends in the `pr-gate` check, which
-passes only when all three succeeded. Their checks carry the workflow name as a
+On a pull request to `main`, the `PR gate` workflow runs the TypeScript, Python, Go
+and License Gate workflows and the release rehearsal on every change and ends in the
+`pr-gate` check, which passes only when all of them succeeded. Their checks carry the workflow name as a
 prefix, for example `API SDK qualification / TypeScript source and packed
-consumers (Node 22 + 24)`. Pushes to `main` run the three workflows directly.
+consumers (Node 22 + 24)`. Pushes to `main` run the client and license workflows directly.
 
 Flat-config ESLint checks maintained JavaScript. Generated outputs and build
 artifacts are excluded; strict TypeScript checks run through the package's
@@ -126,6 +130,13 @@ bundled Windows 3.12.14 is a separate development check. Free-threaded, debug,
 JIT, PyPy and alternate event-loop implementations are outside this cohort.
 Workflow definition is not evidence that a run passed.
 
+For Go, use version 1.26 or 1.27. The client needs no other module:
+
+```sh
+node packages/go/generate.mjs --check
+cd packages/go && go vet ./... && go test -race ./...
+```
+
 ## Dependency license policy
 
 The license gate binds the root lockfile to installed package names, versions
@@ -165,7 +176,7 @@ The pinned `Semgrep` workflow defines the `Scan` check for pull-request events,
 including drafts and forks, without branch or path filters, plus
 merge-queue candidates, main pushes, manual dispatches and the weekly schedule.
 It scans the eligible source tree with security-audit, OWASP, TypeScript,
-Node.js, Python and GitHub Actions rules. Findings, analysis errors and an empty
+Node.js, Python, Go and GitHub Actions rules. Findings, analysis errors and an empty
 scan fail the check. Standard Semgrep language, size and ignore limits apply.
 The workflow uses read-only repository permissions, installs no application
 dependencies and needs no scanner account or cloud credentials.

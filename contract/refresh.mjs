@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 
-// The one pinned API description that both clients are generated from: the
+// The one pinned API description that every client is generated from: the
 // customer part of the public OpenAPI description, and nothing else.
 export const digest = value => createHash('sha256').update(value).digest('hex');
 export const json = value => `${JSON.stringify(value, null, 2)}\n`;
