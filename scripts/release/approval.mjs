@@ -6,8 +6,8 @@ import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
-import { loadCandidate, npmPackage, pypiPackage } from './candidate.mjs';
-import { github, repository, repositoryId, taggedCommit } from './github.mjs';
+import { loadCandidate, mavenArtifact, mavenGroup, npmPackage, pypiPackage } from './candidate.mjs';
+import { github, goTagPrefix, repository, repositoryId, taggedCommit } from './github.mjs';
 import { describe, inspect } from './registry.mjs';
 import { checkVersion, releaseNotes } from './version.mjs';
 
@@ -108,23 +108,24 @@ export async function requestApproval(mode, policy, expected, env = process.env,
   }
 }
 
-/** The release tag is made here, after approval, and never moved. */
-export async function createTag(record, api = github) {
-  const existing = await taggedCommit(record.version, api);
-  assert.ok(existing === null || existing === record.commit, `v${record.version} belongs to another commit`);
-  if (existing === null) await api('git/refs', { ref: `refs/tags/v${record.version}`, sha: record.commit });
+/** A release tag is made here, after approval, and never moved. With the prefix it publishes the Go client. */
+export async function createTag(record, api = github, prefix = '') {
+  const existing = await taggedCommit(record.version, api, prefix);
+  assert.ok(existing === null || existing === record.commit, `${prefix}v${record.version} belongs to another commit`);
+  if (existing === null) await api('git/refs', { ref: `refs/tags/${prefix}v${record.version}`, sha: record.commit });
 }
 
 export function notesFor(record, notes) {
   const { customer, reads, writes } = record.apiContract;
   return [notes, '', 'This is a beta. Install the exact version:', '', '```sh', `npm install --save-exact ${npmPackage}@${record.version}`,
-    `python -m pip install ${pypiPackage}==${record.pythonVersion}`, '```', '',
+    `python -m pip install ${pypiPackage}==${record.pythonVersion}`, `go get ${record.goModule.path}@${record.goModule.version}`, '```', '',
+    `For Java, add \`${mavenGroup}:${mavenArtifact}:${record.version}\` from Maven Central.`, '',
     `Customer API description ${customer.version}: SHA-256 \`${customer.sha256}\`.`, '',
     `Public API description ${reads.version} for the method names of the first beta: reads SHA-256 \`${reads.sha256}\`, writes SHA-256 \`${writes.sha256}\`.`, ''].join('\n');
 }
 
 export function resultText(record, state, results) {
-  const channels = [['npm', state.npm.held], ['PyPI', state.pypi.held]];
+  const channels = [['npm', state.npm.held], ['PyPI', state.pypi.held], ['Maven Central', state.maven.held], ['Go', state.go.held]];
   const names = held => channels.filter(channel => channel[1] === held).map(([name]) => name).join(', ') || 'none';
   const failed = Object.entries(results).filter(([, result]) => result !== 'success').map(([name, result]) => `${name} ${result}`);
   return [`Bota API SDK ${record.version}`, `- Holds this version: ${names(true)}`, `- Remains: ${names(false)}`,
@@ -164,12 +165,13 @@ async function main([command, directory], env = process.env) {
     await createTag(record);
     return say(describe(record, state).map(line => `- ${line}`).join('\n'));
   }
-  if (command === 'refresh') {
+  if (command === 'refresh' || command === 'go') {
     // Read the registries again at the moment of the write, so a file that is already public is never sent twice.
     const state = await inspect(record);
     assert.deepEqual(state.conflicts, [], 'This version cannot be released');
     await requestApproval('refresh', policy, expected);
-    return output({ npm: !state.npm.held, pypi: state.pypi.missing.join(' ') });
+    if (command === 'go') return createTag(record, github, goTagPrefix);
+    return output({ npm: !state.npm.held, pypi: state.pypi.missing.join(' '), maven: !state.maven.held });
   }
   if (command === 'notes') return writeFileSync(env.NOTES_FILE, notesFor(record, releaseNotes(record.version, record.date)));
   assert.equal(command, 'finish', 'Unknown command');

@@ -1,4 +1,4 @@
-// The one version of both packages lives in release.json; this command writes it everywhere else.
+// The one version of all released packages lives in release.json; this command writes it everywhere else.
 //   node scripts/release/version.mjs X.Y.Z-beta.N [--date YYYY-MM-DD]   propose a release
 //   node scripts/release/version.mjs --check                            fail if any file disagrees
 import assert from 'node:assert/strict';
@@ -14,7 +14,7 @@ export const versionFiles = [
   'packages/typescript/package.test.mjs', 'packages/typescript/verify-package.mjs',
   'packages/python/README.md', 'packages/python/pyproject.toml', 'packages/python/src/bota_api_sdk/__init__.py',
   'packages/python/tests/package_consumer.py', 'packages/python/tests/test_package_policy.py',
-  'packages/python/tools/dependencies.py', 'packages/python/tools/package_policy.py',
+  'packages/python/tools/dependencies.py', 'packages/python/tools/package_policy.py', 'packages/java/pom.xml',
 ];
 // These may name any version: the source itself, the history, dated records and the locks' third-party entries.
 const otherVersions = /^(?:release\.json|CHANGELOG\.md|package-lock\.json|docs\/reviews\/.*|packages\/python\/requirements\/.*|scripts\/release\/.*\.test\.mjs)$/;

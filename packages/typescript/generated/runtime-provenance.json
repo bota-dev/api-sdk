@@ -92,6 +92,6 @@
     "scripts/workspace-command.mjs": "5d9b400a099f124920d366a25f226279b705c5730e8be4f30e724bd9b2943f80",
     "scripts/workspace-command.test.mjs": "32432a9c8d878bf926d65aeec5ed81c028e18463fe66234ba3cf5e173232d8cb",
     "scripts/eslint-globs.test.mjs": "4dbbb22b02d3c569db3b05e65f96f53ac679d9e5537c3b85807b052595c3544e",
-    "eslint.config.js": "5644bec315732bddb32b22cbd45fccb14a3258de5b7274ac09f1afd70bdde316"
+    "eslint.config.js": "0bde90954e8af09e4d8e7e55b259cf53aac68c86d3d3cf57c595a3d8c1a5a3e4"
   }
 }
