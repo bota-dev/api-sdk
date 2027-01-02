@@ -42,7 +42,7 @@ jobs:
   # Every pull request proves that main can still be released. It publishes nothing.
   release:
     name: Release rehearsal
-    needs: [typescript, python, java]
+    needs: [typescript, python, java, dotnet]
     uses: ./.github/workflows/release-rehearsal.yml
 
   pr-gate:

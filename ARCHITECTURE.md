@@ -27,7 +27,7 @@ not by themselves validate arbitrary server response bodies.
 | `packages/python/` | PyPI `bota-api-sdk` | Async grouped methods for the same 121 customer operations, plus the first beta's eleven reads and two writes under their old names; independent qualification |
 | `packages/go/` | none | Grouped methods for the same 121 customer operations, with only the standard library |
 | `packages/java/` | none | Grouped methods for the same 121 customer operations; Jackson is the only dependency |
-| `packages/dotnet/` | none; not released | Grouped methods for the same 121 customer operations, without any package |
+| `packages/dotnet/` | NuGet `Bota.Api` | Grouped methods for the same 121 customer operations, without any package |
 
 The root npm workspace is private. It owns the dependency lock, governance and
 qualification entry points. The TypeScript package owns generation, maintained
@@ -158,10 +158,12 @@ Publication uses those same bytes and never rebuilds:
 ```text
 release PR (release.json) → release.yml: qualify, dry run, candidate + record
   → approval of the record's digest → publish.yml: claim, tag
-  → npm job + PyPI job (separate short-lived identities) → read-back → release record
+  → one job for each of npm, PyPI, Maven Central, NuGet and Go → read-back → release record
 ```
 
 `release.yml` and the pull-request dry run have no registry identity. In `publish.yml`
-only the two upload jobs run in the `release` environment, and each rereads the
-registries and confirms the approval just before it uploads. `scripts/release/`
+only the upload jobs, and the first job that checks their access, run in the `release`
+environment. npm, PyPI and NuGet give each run a short-lived identity; Maven Central needs
+stored secrets; Go needs only its tag. Each upload job rereads the registries and confirms
+the approval just before it uploads. `scripts/release/`
 owns the version, candidate, registry and approval rules.
