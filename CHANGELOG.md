@@ -1,11 +1,18 @@
 # Changelog
 
-Changes that customers of the Bota API SDK can see. One entry covers both packages, which always share one
-version: `@bota.dev/api-sdk` on npm (`X.Y.Z-beta.N`) and `bota-api-sdk` on PyPI (`X.Y.ZbN`). A version is public
-only when it is on the repository's releases page.
+Changes that customers of the Bota API SDK can see. One entry covers every package, which always share one
+version: `@bota.dev/api-sdk` on npm, `bota-api-sdk` on PyPI (written `X.Y.ZbN` there), and since the fifth beta
+`dev.bota:bota-api-sdk` on Maven Central and the Go module `github.com/bota-dev/api-sdk/packages/go`. A version is
+public only when it is on the repository's releases page.
 
 ## Unreleased
 
+## 0.1.0-beta.4 (2027-01-02)
+
+- First beta for Java 17 or later: `dev.bota:bota-api-sdk` on Maven Central.
+- First beta for Go 1.26 or later: `go get github.com/bota-dev/api-sdk/packages/go` with the exact version.
+- Both have one method for each of 121 customer operations, paging, safe retries of reads, and a check for webhook
+  signatures. They cannot stream answers or upload and download audio yet.
 - The types for transcription providers now include `amazon_transcribe` and `openrouter_qwen3_asr_17b`, for example in
   `transcriptions.create`.
 

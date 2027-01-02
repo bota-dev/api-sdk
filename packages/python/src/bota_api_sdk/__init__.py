@@ -24,7 +24,7 @@ from .runtime import (
 )
 from .webhook import WebhookHeaders, verify_webhook_signature
 
-__version__ = "0.1.0b3"
+__version__ = "0.1.0b4"
 __all__ = [
     "ApiCall", "ApiPages", "BotaApiClient", "BotaApiError", "BotaMutationError", "BotaMutationCancelledError", "CredentialContext", "ReadResult", "Request", "RequestOptions", "MutationRequestOptions", "OneAttemptPageOptions", "PageOptions",
     "Response", "Transport", "UNSET", "UnsetType", "WebhookHeaders", "api_models", "models", "mutation_models", "verify_webhook_signature", "__version__",

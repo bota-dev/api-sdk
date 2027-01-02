@@ -25,8 +25,8 @@ not by themselves validate arbitrary server response bodies.
 | --- | --- | --- |
 | `packages/typescript/` | npm `@bota.dev/api-sdk` | Node-only grouped methods for 121 customer operations, plus the first beta's eleven reads and two end-user writes under their old names |
 | `packages/python/` | PyPI `bota-api-sdk` | Async grouped methods for the same 121 customer operations, plus the first beta's eleven reads and two writes under their old names; independent qualification |
-| `packages/go/` | none; not released | Grouped methods for the same 121 customer operations, with only the standard library |
-| `packages/java/` | none; not released | Grouped methods for the same 121 customer operations; Jackson is the only dependency |
+| `packages/go/` | none | Grouped methods for the same 121 customer operations, with only the standard library |
+| `packages/java/` | none | Grouped methods for the same 121 customer operations; Jackson is the only dependency |
 | `packages/dotnet/` | none; not released | Grouped methods for the same 121 customer operations, without any package |
 
 The root npm workspace is private. It owns the dependency lock, governance and

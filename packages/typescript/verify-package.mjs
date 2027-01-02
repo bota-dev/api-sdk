@@ -49,7 +49,7 @@ for (let attempt = 0; attempt < 2; attempt++) {
   const target = join(output, `pack-${attempt}`); await mkdir(target);
   const result = JSON.parse(npm(builder, ['pack', '--workspace=@bota.dev/api-sdk', '--json', '--pack-destination', target], workspaceRoot, join(temporary, `pack-cache-${attempt}`)));
   assert.equal(result.length, 1);
-  assert.equal(result[0].filename, 'bota.dev-api-sdk-0.1.0-beta.3.tgz');
+  assert.equal(result[0].filename, 'bota.dev-api-sdk-0.1.0-beta.4.tgz');
   assert.deepEqual(result[0].files.map(file => file.path).sort(), packedFiles);
   const archive = await readFile(ownedPath(target, result[0].filename));
   const sha512 = `sha512-${createHash('sha512').update(archive).digest('base64')}`;

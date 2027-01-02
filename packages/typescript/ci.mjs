@@ -42,7 +42,7 @@ export function assertPublicLock(lock) {
     if (name === '') continue;
     if (name === 'packages/typescript') {
       assert.equal(entry.name, '@bota.dev/api-sdk', 'invalid_ci_workspace');
-      assert.equal(entry.version, '0.1.0-beta.3', 'invalid_ci_workspace');
+      assert.equal(entry.version, '0.1.0-beta.4', 'invalid_ci_workspace');
       assert.equal(entry.license, 'MIT', 'invalid_ci_workspace');
       continue;
     }
@@ -90,7 +90,7 @@ export async function stageQualificationArtifacts(source, destination) {
   const files = {
     'receipt.json': 'qualification-receipt.json',
     'consumer-package-lock.json': 'consumer-package-lock.json',
-    'pack-0/bota.dev-api-sdk-0.1.0-beta.3.tgz': 'candidate.tgz',
+    'pack-0/bota.dev-api-sdk-0.1.0-beta.4.tgz': 'candidate.tgz',
   };
   for (const name of Object.keys(files)) {
     // Refuse links at every segment, including the verifier output directory.
@@ -105,7 +105,7 @@ export async function stageQualificationArtifacts(source, destination) {
   }
   const receipt = JSON.parse(await readFile(ownedPath(source, 'receipt.json')));
   assert.equal(receipt.status, 'beta-packed-consumers-not-publication');
-  const archive = await readFile(ownedPath(source, 'pack-0/bota.dev-api-sdk-0.1.0-beta.3.tgz'));
+  const archive = await readFile(ownedPath(source, 'pack-0/bota.dev-api-sdk-0.1.0-beta.4.tgz'));
   const lock = await readFile(ownedPath(source, 'consumer-package-lock.json'));
   assert.equal(hash(archive), receipt.tarball.sha256, 'ci_tarball_receipt_mismatch');
   assert.equal(hash(lock), receipt.consumerLockSha256, 'ci_consumer_lock_receipt_mismatch');

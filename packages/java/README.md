@@ -1,8 +1,17 @@
 # Bota API SDK for Java
 
-**Not released yet.** There is no package to install, and names and behavior can still change at any time. Do not
-build on this source. The released clients are for
-[TypeScript and Python](https://github.com/bota-dev/api-sdk#readme).
+**Beta.** Names and behavior can change between versions, so install an exact version. Public versions are on the
+[releases page](https://github.com/bota-dev/api-sdk/releases).
+
+```xml
+<dependency>
+  <groupId>dev.bota</groupId>
+  <artifactId>bota-api-sdk</artifactId>
+  <version>0.1.0-beta.4</version>
+</dependency>
+```
+
+With Gradle: `implementation("dev.bota:bota-api-sdk:0.1.0-beta.4")`.
 
 This MIT-licensed library calls the [Bota backend API](https://docs.bota.dev) from a server. It needs Java 17 or later,
 and [Jackson](https://github.com/FasterXML/jackson-databind) for JSON. Package checks do not establish that it works

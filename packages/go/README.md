@@ -1,8 +1,11 @@
 # Bota API SDK for Go
 
-**Not released yet.** There is no version to install, and names and behavior can still change at any time. Do not
-build on this source. The released clients are for
-[TypeScript and Python](https://github.com/bota-dev/api-sdk#readme).
+**Beta.** Names and behavior can change between versions, so install an exact version. Public versions are on the
+[releases page](https://github.com/bota-dev/api-sdk/releases).
+
+```sh
+go get github.com/bota-dev/api-sdk/packages/go@v0.1.0-beta.4
+```
 
 This MIT-licensed package, `bota`, calls the [Bota backend API](https://docs.bota.dev) from a server. It needs Go 1.26
 or later and no other module. Package checks do not establish that it works with the live API.

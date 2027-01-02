@@ -21,7 +21,7 @@ generated models, shared contract cases and wheel/sdist qualification.
 The Go client in `packages/go`, the Java client in `packages/java` and the .NET client in
 `packages/dotnet` have the same 121 grouped methods, such as `client.EndUsers.List()`,
 `client.endUsers().list()` and `client.EndUsers.ListAsync()`.
-**They are not released yet**: do not build on them.
+**The .NET client is not released yet**: do not build on it.
 
 In every client the eight lists that the description marks with a cursor also
 have a paging method, such as `client.endUsers.listPages()`,
@@ -29,8 +29,8 @@ have a paging method, such as `client.endUsers.listPages()`,
 The [table of customer operations](contract/OPERATIONS.md) lists every
 operation with its method name in each client, or the reason it has none.
 
-**Stage: beta.** Names and behavior can change between versions. The npm and PyPI packages share
-one version and are released together. A version is public only when it is on the
+**Stage: beta.** Names and behavior can change between versions. The npm, PyPI, Java and Go
+packages share one version and are released together. A version is public only when it is on the
 [releases page](https://github.com/bota-dev/api-sdk/releases); install that exact
 version. [CHANGELOG.md](CHANGELOG.md) lists what changed for customers.
 
@@ -41,8 +41,8 @@ version. [CHANGELOG.md](CHANGELOG.md) lists what changed for customers.
 | `contract/` | The one pinned API description for every client (the customer part of the public description, its digest and its refresh command), the operation table generated from it, the [table of customer operations](contract/OPERATIONS.md) for people, the test cases that every client runs, and the examples for typed clients |
 | `packages/typescript/` | Generated contracts, maintained HTTP runtime, build and qualification |
 | `packages/python/` | Async client, generated contracts, frozen wheel inputs and wheel/sdist qualification |
-| `packages/go/` | Go client with only the standard library, its generator and its tests; not released |
-| `packages/java/` | Java client with Jackson as its only dependency, its generator and its tests; not released |
+| `packages/go/` | Go client with only the standard library, its generator and its tests |
+| `packages/java/` | Java client with Jackson as its only dependency, its generator and its tests |
 | `packages/dotnet/` | .NET client without any package, its generator and its tests; not released |
 | `scripts/check-licenses.mjs` | Installed dependency license gate |
 | `release.json`, `CHANGELOG.md` | The one version of the released packages, and its customer changes |
