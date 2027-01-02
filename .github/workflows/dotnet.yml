@@ -1,0 +1,47 @@
+name: .NET API SDK qualification
+
+on:
+  push:
+    branches: [main]
+  # Pull requests to main run this workflow through pr-gate.yml.
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
+  DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+  DOTNET_NOLOGO: 'true'
+
+# When called, github.workflow is the caller's name; the literal part keeps
+# the called workflows from cancelling each other.
+concurrency:
+  group: ${{ github.workflow }}-dotnet-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+    working-directory: packages/dotnet
+
+jobs:
+  test:
+    # The only version with long-term support. The runner image has it, and global.json selects it.
+    name: .NET 10
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out source without persisted credentials
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Compile without warnings and without any package
+        run: dotnet build tests
+      - name: Check the format
+        run: |
+          dotnet format whitespace src/Bota.Api.csproj --no-restore --verify-no-changes
+          dotnet format whitespace tests/Bota.Api.Tests.csproj --no-restore --verify-no-changes
+      - name: Run every shared case and the native tests
+        run: dotnet run --no-build --project tests

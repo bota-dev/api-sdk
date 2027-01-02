@@ -28,7 +28,7 @@ one of them is out of date. Do not edit them by hand.
   a new operation gets its cases without more work. Each client keeps its own tests for what a shared file
   cannot say, such as cancellation and types.
 - `samples.json`: for every operation, request bodies and answers that hold each described field, each
-  alternative and only the required fields. A client in a language that declares its types, such as Go and Java, must
+  alternative and only the required fields. A client in a language that declares its types, such as Go, Java and C#, must
   send and return them without losing a field. `samples.mjs` derives them from the description.
 
 `types.mjs` turns the description into simple types and methods for the generators of those languages. It stops

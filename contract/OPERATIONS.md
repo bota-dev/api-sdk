@@ -8,133 +8,133 @@ The pinned description has 132 customer operations. Every client has a method fo
 ## Operations with a method
 
 Each method is on the client object, for example `client.endUsers.list()` in TypeScript,
-`client.end_users.list()` in Python, `client.EndUsers.List(ctx, nil)` in Go and `client.endUsers().list()` in Java.
-The Go and Java clients are not released yet. Only the operations marked "yes" under Retried are sent again after a
-failure that may be temporary. Every other operation is sent once.
+`client.end_users.list()` in Python, `client.EndUsers.List(ctx, nil)` in Go, `client.endUsers().list()` in Java
+and `client.EndUsers.ListAsync()` in .NET. The Go, Java and .NET clients are not released yet. Only the operations marked
+"yes" under Retried are sent again after a failure that may be temporary. Every other operation is sent once.
 
-| Operation | TypeScript | Python | Go | Java | Retried | Paging methods | Note |
-|---|---|---|---|---|---|---|---|
-| `GET /auth/identity` | `auth.getIdentity` | `auth.get_identity` | `Auth.GetIdentity` | `auth().getIdentity` | yes |  |  |
-| `GET /config/schema` | `config.listSectionDefinitions` | `config.list_section_definitions` | `Config.ListSectionDefinitions` | `config().listSectionDefinitions` | no |  |  |
-| `GET /config/schema/{section}` | `config.getSectionDefinition` | `config.get_section_definition` | `Config.GetSectionDefinition` | `config().getSectionDefinition` | no |  |  |
-| `GET /config/processing` | `config.getProcessing` | `config.get_processing` | `Config.GetProcessing` | `config().getProcessing` | no |  |  |
-| `PUT /config/processing` | `config.setProcessing` | `config.set_processing` | `Config.SetProcessing` | `config().setProcessing` | no |  |  |
-| `DELETE /config/processing` | `config.deleteProcessing` | `config.delete_processing` | `Config.DeleteProcessing` | `config().deleteProcessing` | no |  |  |
-| `GET /config` | `config.get` | `config.get` | `Config.Get` | `config().get` | no |  |  |
-| `PUT /config` | `config.set` | `config.set` | `Config.Set` | `config().set` | no |  |  |
-| `GET /config/{section}` | `config.getSection` | `config.get_section` | `Config.GetSection` | `config().getSection` | no |  |  |
-| `PUT /config/{section}` | `config.setSection` | `config.set_section` | `Config.SetSection` | `config().setSection` | no |  |  |
-| `DELETE /config/{section}` | `config.deleteSection` | `config.delete_section` | `Config.DeleteSection` | `config().deleteSection` | no |  |  |
-| `GET /end-users/{id}/config` | `endUsers.config.get` | `end_users.config.get` | `EndUsers.Config.Get` | `endUsers().config().get` | no |  |  |
-| `PUT /end-users/{id}/config` | `endUsers.config.set` | `end_users.config.set` | `EndUsers.Config.Set` | `endUsers().config().set` | no |  |  |
-| `GET /end-users/{id}/config/{section}` | `endUsers.config.getSection` | `end_users.config.get_section` | `EndUsers.Config.GetSection` | `endUsers().config().getSection` | no |  |  |
-| `PUT /end-users/{id}/config/{section}` | `endUsers.config.setSection` | `end_users.config.set_section` | `EndUsers.Config.SetSection` | `endUsers().config().setSection` | no |  |  |
-| `DELETE /end-users/{id}/config/{section}` | `endUsers.config.deleteSection` | `end_users.config.delete_section` | `EndUsers.Config.DeleteSection` | `endUsers().config().deleteSection` | no |  |  |
-| `GET /end-users/{id}/terms` | `endUsers.terms.get` | `end_users.terms.get` | `EndUsers.Terms.Get` | `endUsers().terms().get` | no |  |  |
-| `POST /end-users/{id}/terms/notices` | `endUsers.terms.recordNotice` | `end_users.terms.record_notice` | `EndUsers.Terms.RecordNotice` | `endUsers().terms().recordNotice` | no |  |  |
-| `POST /end-users/{id}/terms/acceptances` | `endUsers.terms.recordAcceptance` | `end_users.terms.record_acceptance` | `EndUsers.Terms.RecordAcceptance` | `endUsers().terms().recordAcceptance` | no |  |  |
-| `GET /end-users/{id}/terms/events` | `endUsers.terms.listEvents` | `end_users.terms.list_events` | `EndUsers.Terms.ListEvents` | `endUsers().terms().listEvents` | no | `listEventsPages`, `list_events_pages`, `ListEventsPages` |  |
-| `GET /end-users/{id}/terms/documents/{version}` | `endUsers.terms.getDocument` | `end_users.terms.get_document` | `EndUsers.Terms.GetDocument` | `endUsers().terms().getDocument` | no |  |  |
-| `GET /end-users` | `endUsers.list` | `end_users.list` | `EndUsers.List` | `endUsers().list` | yes | `listPages`, `list_pages`, `ListPages` |  |
-| `POST /end-users` | `endUsers.create` | `end_users.create` | `EndUsers.Create` | `endUsers().create` | no |  |  |
-| `GET /end-users/{id}` | `endUsers.get` | `end_users.get` | `EndUsers.Get` | `endUsers().get` | yes |  |  |
-| `DELETE /end-users/{id}` | `endUsers.delete` | `end_users.delete` | `EndUsers.Delete` | `endUsers().delete` | no |  |  |
-| `PATCH /end-users/{id}` | `endUsers.update` | `end_users.update` | `EndUsers.Update` | `endUsers().update` | no |  |  |
-| `GET /devices/{id}/config` | `devices.config.get` | `devices.config.get` | `Devices.Config.Get` | `devices().config().get` | no |  |  |
-| `PUT /devices/{id}/config` | `devices.config.set` | `devices.config.set` | `Devices.Config.Set` | `devices().config().set` | no |  |  |
-| `GET /devices/{id}/config/{section}` | `devices.config.getSection` | `devices.config.get_section` | `Devices.Config.GetSection` | `devices().config().getSection` | no |  |  |
-| `PUT /devices/{id}/config/{section}` | `devices.config.setSection` | `devices.config.set_section` | `Devices.Config.SetSection` | `devices().config().setSection` | no |  |  |
-| `DELETE /devices/{id}/config/{section}` | `devices.config.deleteSection` | `devices.config.delete_section` | `Devices.Config.DeleteSection` | `devices().config().deleteSection` | no |  |  |
-| `GET /devices` | `devices.list` | `devices.list` | `Devices.List` | `devices().list` | yes | `listPages`, `list_pages`, `ListPages` |  |
-| `POST /devices` | `devices.create` | `devices.create` | `Devices.Create` | `devices().create` | no |  |  |
-| `GET /devices/{id}` | `devices.get` | `devices.get` | `Devices.Get` | `devices().get` | yes |  |  |
-| `DELETE /devices/{id}` | `devices.delete` | `devices.delete` | `Devices.Delete` | `devices().delete` | no |  |  |
-| `PATCH /devices/{id}` | `devices.update` | `devices.update` | `Devices.Update` | `devices().update` | no |  |  |
-| `GET /devices/{id}/state` | `devices.getState` | `devices.get_state` | `Devices.GetState` | `devices().getState` | no |  |  |
-| `POST /devices/{id}/bind` | `devices.bind` | `devices.bind` | `Devices.Bind` | `devices().bind` | no |  |  |
-| `POST /devices/{id}/bind/{bindingAttemptId}/confirm` | `devices.confirmBinding` | `devices.confirm_binding` | `Devices.ConfirmBinding` | `devices().confirmBinding` | no |  |  |
-| `POST /devices/{id}/bind/{bindingAttemptId}/abort` | `devices.abortBinding` | `devices.abort_binding` | `Devices.AbortBinding` | `devices().abortBinding` | no |  |  |
-| `POST /devices/{id}/unbind` | `devices.unbind` | `devices.unbind` | `Devices.Unbind` | `devices().unbind` | no |  |  |
-| `POST /devices/{id}/reset` | `devices.reset` | `devices.reset` | `Devices.Reset` | `devices().reset` | no |  |  |
-| `POST /devices/{id}/heartbeat` | `devices.sendHeartbeat` | `devices.send_heartbeat` | `Devices.SendHeartbeat` | `devices().sendHeartbeat` | no |  |  |
-| `POST /devices/{id}/wifi-config/grant` | `devices.createWifiConfigGrant` | `devices.create_wifi_config_grant` | `Devices.CreateWifiConfigGrant` | `devices().createWifiConfigGrant` | no |  |  |
-| `POST /devices/{id}/find-binding` | `devices.createFindBinding` | `devices.create_find_binding` | `Devices.CreateFindBinding` | `devices().createFindBinding` | no |  | Needs device software that supports this feature. |
-| `POST /devices/{id}/find-binding/ack` | `devices.acknowledgeFindBinding` | `devices.acknowledge_find_binding` | `Devices.AcknowledgeFindBinding` | `devices().acknowledgeFindBinding` | no |  | Needs device software that supports this feature. |
-| `POST /devices/{id}/find-grant` | `devices.createFindGrant` | `devices.create_find_grant` | `Devices.CreateFindGrant` | `devices().createFindGrant` | no |  | Needs device software that supports this feature. |
-| `POST /devices/{id}/factory-reset-grant` | `devices.createFactoryResetGrant` | `devices.create_factory_reset_grant` | `Devices.CreateFactoryResetGrant` | `devices().createFactoryResetGrant` | no |  |  |
-| `POST /devices/{id}/deprovision-grant` | `devices.createDeprovisionGrant` | `devices.create_deprovision_grant` | `Devices.CreateDeprovisionGrant` | `devices().createDeprovisionGrant` | no |  |  |
-| `POST /devices/{id}/commands/{commandId}/ack` | `devices.commands.acknowledge` | `devices.commands.acknowledge` | `Devices.Commands.Acknowledge` | `devices().commands().acknowledge` | no |  |  |
-| `GET /devices/{id}/commands` | `devices.commands.list` | `devices.commands.list` | `Devices.Commands.List` | `devices().commands().list` | no |  |  |
-| `POST /devices/{id}/commands` | `devices.commands.create` | `devices.commands.create` | `Devices.Commands.Create` | `devices().commands().create` | no |  |  |
-| `GET /devices/{id}/commands/{commandId}` | `devices.commands.get` | `devices.commands.get` | `Devices.Commands.Get` | `devices().commands().get` | no |  |  |
-| `DELETE /devices/{id}/commands/{commandId}` | `devices.commands.cancel` | `devices.commands.cancel` | `Devices.Commands.Cancel` | `devices().commands().cancel` | no |  |  |
-| `GET /recordings` | `recordings.list` | `recordings.list` | `Recordings.List` | `recordings().list` | yes | `listPages`, `list_pages`, `ListPages` |  |
-| `POST /recordings` | `recordings.create` | `recordings.create` | `Recordings.Create` | `recordings().create` | no |  |  |
-| `GET /recordings/{id}` | `recordings.get` | `recordings.get` | `Recordings.Get` | `recordings().get` | yes |  |  |
-| `DELETE /recordings/{id}` | `recordings.delete` | `recordings.delete` | `Recordings.Delete` | `recordings().delete` | no |  |  |
-| `POST /recordings/{id}/finalize` | `recordings.finalize` | `recordings.finalize` | `Recordings.Finalize` | `recordings().finalize_` | no |  |  |
-| `POST /recordings/{id}/upload-url` | `recordings.getUploadUrl` | `recordings.get_upload_url` | `Recordings.GetUploadURL` | `recordings().getUploadUrl` | no |  |  |
-| `POST /recordings/{id}/chunks/{chunk_number}/upload-url` | `recordings.getChunkUploadUrl` | `recordings.get_chunk_upload_url` | `Recordings.GetChunkUploadURL` | `recordings().getChunkUploadUrl` | no |  |  |
-| `GET /recordings/{id}/download-url` | `recordings.getDownloadUrl` | `recordings.get_download_url` | `Recordings.GetDownloadURL` | `recordings().getDownloadUrl` | no |  |  |
-| `POST /recordings/{id}/upload-complete` | `recordings.completeUpload` | `recordings.complete_upload` | `Recordings.CompleteUpload` | `recordings().completeUpload` | no |  |  |
-| `POST /devices/{id}/encrypted-upload-v2/contexts` | `devices.uploadContexts.create` | `devices.upload_contexts.create` | `Devices.UploadContexts.Create` | `devices().uploadContexts().create` | no |  |  |
-| `POST /devices/{id}/encrypted-upload-v2/contexts/{contextId}/proof` | `devices.uploadContexts.submitProof` | `devices.upload_contexts.submit_proof` | `Devices.UploadContexts.SubmitProof` | `devices().uploadContexts().submitProof` | no |  |  |
-| `GET /devices/{id}/encrypted-upload-v2/contexts/{contextId}` | `devices.uploadContexts.get` | `devices.upload_contexts.get` | `Devices.UploadContexts.Get` | `devices().uploadContexts().get` | no |  |  |
-| `POST /recordings/{id}/encrypted-upload-v2/sessions` | `recordings.encryptedUploads.create` | `recordings.encrypted_uploads.create` | `Recordings.EncryptedUploads.Create` | `recordings().encryptedUploads().create` | no |  |  |
-| `POST /recordings/{id}/encrypted-upload-v2/sessions/{session_id}/staging-url` | `recordings.encryptedUploads.renewStagingUrl` | `recordings.encrypted_uploads.renew_staging_url` | `Recordings.EncryptedUploads.RenewStagingURL` | `recordings().encryptedUploads().renewStagingUrl` | no |  |  |
-| `GET /recordings/{id}/encrypted-upload-v2/sessions/{session_id}` | `recordings.encryptedUploads.get` | `recordings.encrypted_uploads.get` | `Recordings.EncryptedUploads.Get` | `recordings().encryptedUploads().get` | no |  |  |
-| `GET /recordings/{id}/encrypted-upload-v2/sessions/{session_id}/markers/authorization` | `recordings.encryptedUploads.getMarkerAuthorization` | `recordings.encrypted_uploads.get_marker_authorization` | `Recordings.EncryptedUploads.GetMarkerAuthorization` | `recordings().encryptedUploads().getMarkerAuthorization` | no |  | Needs device software that supports this feature. |
-| `POST /recordings/{id}/encrypted-upload-v2/sessions/{session_id}/markers/authorization` | `recordings.encryptedUploads.authorizeMarkers` | `recordings.encrypted_uploads.authorize_markers` | `Recordings.EncryptedUploads.AuthorizeMarkers` | `recordings().encryptedUploads().authorizeMarkers` | no |  | Needs device software that supports this feature. |
-| `POST /recordings/{id}/encrypted-upload-v2/sessions/{session_id}/markers/batch` | `recordings.encryptedUploads.submitMarkers` | `recordings.encrypted_uploads.submit_markers` | `Recordings.EncryptedUploads.SubmitMarkers` | `recordings().encryptedUploads().submitMarkers` | no |  | Needs device software that supports this feature. |
-| `GET /recordings/{id}/encrypted-upload-v2/sessions/{session_id}/markers` | `recordings.encryptedUploads.listMarkers` | `recordings.encrypted_uploads.list_markers` | `Recordings.EncryptedUploads.ListMarkers` | `recordings().encryptedUploads().listMarkers` | no |  | Needs device software that supports this feature. |
-| `GET /recordings/{id}/markers` | `recordings.listMarkers` | `recordings.list_markers` | `Recordings.ListMarkers` | `recordings().listMarkers` | no |  | Needs device software that supports this feature. |
-| `GET /recordings/{id}/streaming-progress` | `recordings.getStreamingProgress` | `recordings.get_streaming_progress` | `Recordings.GetStreamingProgress` | `recordings().getStreamingProgress` | no |  | Needs device software that supports this feature. |
-| `GET /recordings/{id}/streaming-status` | `recordings.getStreamingStatus` | `recordings.get_streaming_status` | `Recordings.GetStreamingStatus` | `recordings().getStreamingStatus` | no |  | Needs device software that supports this feature. |
-| `GET /transcriptions` | `transcriptions.list` | `transcriptions.list` | `Transcriptions.List` | `transcriptions().list` | yes | `listPages`, `list_pages`, `ListPages` |  |
-| `POST /transcriptions` | `transcriptions.create` | `transcriptions.create` | `Transcriptions.Create` | `transcriptions().create` | no |  |  |
-| `GET /transcriptions/{id}` | `transcriptions.get` | `transcriptions.get` | `Transcriptions.Get` | `transcriptions().get` | yes |  |  |
-| `GET /summaries` | `summaries.list` | `summaries.list` | `Summaries.List` | `summaries().list` | yes | `listPages`, `list_pages`, `ListPages` |  |
-| `POST /summaries` | `summaries.create` | `summaries.create` | `Summaries.Create` | `summaries().create` | no |  |  |
-| `GET /summaries/{id}` | `summaries.get` | `summaries.get` | `Summaries.Get` | `summaries().get` | yes |  |  |
-| `POST /recordings/search` | `recordings.search` | `recordings.search` | `Recordings.Search` | `recordings().search` | no |  |  |
-| `GET /ask/sessions` | `ask.sessions.list` | `ask.sessions.list` | `Ask.Sessions.List` | `ask().sessions().list` | no | `listPages`, `list_pages`, `ListPages` |  |
-| `GET /ask/sessions/{id}` | `ask.sessions.get` | `ask.sessions.get` | `Ask.Sessions.Get` | `ask().sessions().get` | no |  |  |
-| `DELETE /ask/sessions/{id}` | `ask.sessions.delete` | `ask.sessions.delete` | `Ask.Sessions.Delete` | `ask().sessions().delete` | no |  |  |
-| `PATCH /ask/sessions/{id}` | `ask.sessions.update` | `ask.sessions.update` | `Ask.Sessions.Update` | `ask().sessions().update` | no |  |  |
-| `GET /ask/sessions/{id}/messages` | `ask.messages.list` | `ask.messages.list` | `Ask.Messages.List` | `ask().messages().list` | no | `listPages`, `list_pages`, `ListPages` |  |
-| `POST /end-users/{id}/user-token` | `endUsers.createUserToken` | `end_users.create_user_token` | `EndUsers.CreateUserToken` | `endUsers().createUserToken` | no |  |  |
-| `DELETE /end-users/{id}/user-token` | `endUsers.revokeUserToken` | `end_users.revoke_user_token` | `EndUsers.RevokeUserToken` | `endUsers().revokeUserToken` | no |  |  |
-| `GET /devices/stats` | `devices.getStats` | `devices.get_stats` | `Devices.GetStats` | `devices().getStats` | no |  |  |
-| `GET /devices/{id}/commands/pending` | `devices.commands.listPending` | `devices.commands.list_pending` | `Devices.Commands.ListPending` | `devices().commands().listPending` | no |  |  |
-| `POST /devices/{id}/grant` | `devices.createRecordingGrant` | `devices.create_recording_grant` | `Devices.CreateRecordingGrant` | `devices().createRecordingGrant` | no |  |  |
-| `POST /ask/sessions/{id}/active-leaf` | `ask.sessions.selectBranch` | `ask.sessions.select_branch` | `Ask.Sessions.SelectBranch` | `ask().sessions().selectBranch` | no |  |  |
-| `POST /ask/sessions/{id}/stop` | `ask.sessions.stop` | `ask.sessions.stop` | `Ask.Sessions.Stop` | `ask().sessions().stop` | no |  |  |
-| `GET /integrations` | `integrations.list` | `integrations.list` | `Integrations.List` | `integrations().list` | no |  |  |
-| `POST /integrations` | `integrations.create` | `integrations.create` | `Integrations.Create` | `integrations().create` | no |  |  |
-| `GET /integrations/{providerType}/{providerName}` | `integrations.get` | `integrations.get` | `Integrations.Get` | `integrations().get` | no |  |  |
-| `DELETE /integrations/{providerType}/{providerName}` | `integrations.delete` | `integrations.delete` | `Integrations.Delete` | `integrations().delete` | no |  |  |
-| `DELETE /integrations/{id}` | `integrations.deleteById` | `integrations.delete_by_id` | `Integrations.DeleteByID` | `integrations().deleteById` | no |  |  |
-| `PATCH /integrations/{id}` | `integrations.update` | `integrations.update` | `Integrations.Update` | `integrations().update` | no |  |  |
-| `POST /integrations/{providerType}/{providerName}/test` | `integrations.test` | `integrations.test` | `Integrations.Test` | `integrations().test` | no |  |  |
-| `GET /summary-templates` | `summaryTemplates.list` | `summary_templates.list` | `SummaryTemplates.List` | `summaryTemplates().list` | no |  |  |
-| `POST /summary-templates` | `summaryTemplates.create` | `summary_templates.create` | `SummaryTemplates.Create` | `summaryTemplates().create` | no |  |  |
-| `GET /summary-templates/{id}` | `summaryTemplates.get` | `summary_templates.get` | `SummaryTemplates.Get` | `summaryTemplates().get` | no |  |  |
-| `DELETE /summary-templates/{id}` | `summaryTemplates.delete` | `summary_templates.delete` | `SummaryTemplates.Delete` | `summaryTemplates().delete` | no |  |  |
-| `PATCH /summary-templates/{id}` | `summaryTemplates.update` | `summary_templates.update` | `SummaryTemplates.Update` | `summaryTemplates().update` | no |  |  |
-| `GET /usage` | `usage.get` | `usage.get` | `Usage.Get` | `usage().get` | no |  |  |
-| `GET /usage/history` | `usage.listHistory` | `usage.list_history` | `Usage.ListHistory` | `usage().listHistory` | no |  |  |
-| `GET /firmware-releases` | `firmwareReleases.list` | `firmware_releases.list` | `FirmwareReleases.List` | `firmwareReleases().list` | no |  |  |
-| `GET /firmware-releases/{id}` | `firmwareReleases.get` | `firmware_releases.get` | `FirmwareReleases.Get` | `firmwareReleases().get` | no |  |  |
-| `GET /firmware-releases/{id}/download-url` | `firmwareReleases.getDownloadUrl` | `firmware_releases.get_download_url` | `FirmwareReleases.GetDownloadURL` | `firmwareReleases().getDownloadUrl` | no |  |  |
-| `POST /devices/{id}/ota-grant` | `devices.ota.createGrant` | `devices.ota.create_grant` | `Devices.OTA.CreateGrant` | `devices().ota().createGrant` | no |  |  |
-| `GET /devices/{id}/ota` | `devices.ota.get` | `devices.ota.get` | `Devices.OTA.Get` | `devices().ota().get` | no |  |  |
-| `POST /devices/{id}/ota` | `devices.ota.assign` | `devices.ota.assign` | `Devices.OTA.Assign` | `devices().ota().assign` | no |  |  |
-| `DELETE /devices/{id}/ota` | `devices.ota.cancel` | `devices.ota.cancel` | `Devices.OTA.Cancel` | `devices().ota().cancel` | no |  |  |
-| `GET /devices/{id}/ota/history` | `devices.ota.listHistory` | `devices.ota.list_history` | `Devices.OTA.ListHistory` | `devices().ota().listHistory` | no |  |  |
-| `GET /recordings/{id}/highlights` | `recordings.highlights.list` | `recordings.highlights.list` | `Recordings.Highlights.List` | `recordings().highlights().list` | no |  |  |
-| `PUT /recordings/{id}/highlights/{highlightId}` | `recordings.highlights.save` | `recordings.highlights.save` | `Recordings.Highlights.Save` | `recordings().highlights().save` | no |  |  |
-| `PUT /recordings/{id}/highlights/{highlightId}/attachments/{attachmentId}` | `recordings.highlights.attachImage` | `recordings.highlights.attach_image` | `Recordings.Highlights.AttachImage` | `recordings().highlights().attachImage` | no |  |  |
-| `DELETE /recordings/{id}/highlights/{highlightId}/attachments/{attachmentId}` | `recordings.highlights.deleteImage` | `recordings.highlights.delete_image` | `Recordings.Highlights.DeleteImage` | `recordings().highlights().deleteImage` | no |  |  |
+| Operation | TypeScript | Python | Go | Java | .NET | Retried | Paging methods | Note |
+|---|---|---|---|---|---|---|---|---|
+| `GET /auth/identity` | `auth.getIdentity` | `auth.get_identity` | `Auth.GetIdentity` | `auth().getIdentity` | `Auth.GetIdentityAsync` | yes |  |  |
+| `GET /config/schema` | `config.listSectionDefinitions` | `config.list_section_definitions` | `Config.ListSectionDefinitions` | `config().listSectionDefinitions` | `Config.ListSectionDefinitionsAsync` | no |  |  |
+| `GET /config/schema/{section}` | `config.getSectionDefinition` | `config.get_section_definition` | `Config.GetSectionDefinition` | `config().getSectionDefinition` | `Config.GetSectionDefinitionAsync` | no |  |  |
+| `GET /config/processing` | `config.getProcessing` | `config.get_processing` | `Config.GetProcessing` | `config().getProcessing` | `Config.GetProcessingAsync` | no |  |  |
+| `PUT /config/processing` | `config.setProcessing` | `config.set_processing` | `Config.SetProcessing` | `config().setProcessing` | `Config.SetProcessingAsync` | no |  |  |
+| `DELETE /config/processing` | `config.deleteProcessing` | `config.delete_processing` | `Config.DeleteProcessing` | `config().deleteProcessing` | `Config.DeleteProcessingAsync` | no |  |  |
+| `GET /config` | `config.get` | `config.get` | `Config.Get` | `config().get` | `Config.GetAsync` | no |  |  |
+| `PUT /config` | `config.set` | `config.set` | `Config.Set` | `config().set` | `Config.SetAsync` | no |  |  |
+| `GET /config/{section}` | `config.getSection` | `config.get_section` | `Config.GetSection` | `config().getSection` | `Config.GetSectionAsync` | no |  |  |
+| `PUT /config/{section}` | `config.setSection` | `config.set_section` | `Config.SetSection` | `config().setSection` | `Config.SetSectionAsync` | no |  |  |
+| `DELETE /config/{section}` | `config.deleteSection` | `config.delete_section` | `Config.DeleteSection` | `config().deleteSection` | `Config.DeleteSectionAsync` | no |  |  |
+| `GET /end-users/{id}/config` | `endUsers.config.get` | `end_users.config.get` | `EndUsers.Config.Get` | `endUsers().config().get` | `EndUsers.Config.GetAsync` | no |  |  |
+| `PUT /end-users/{id}/config` | `endUsers.config.set` | `end_users.config.set` | `EndUsers.Config.Set` | `endUsers().config().set` | `EndUsers.Config.SetAsync` | no |  |  |
+| `GET /end-users/{id}/config/{section}` | `endUsers.config.getSection` | `end_users.config.get_section` | `EndUsers.Config.GetSection` | `endUsers().config().getSection` | `EndUsers.Config.GetSectionAsync` | no |  |  |
+| `PUT /end-users/{id}/config/{section}` | `endUsers.config.setSection` | `end_users.config.set_section` | `EndUsers.Config.SetSection` | `endUsers().config().setSection` | `EndUsers.Config.SetSectionAsync` | no |  |  |
+| `DELETE /end-users/{id}/config/{section}` | `endUsers.config.deleteSection` | `end_users.config.delete_section` | `EndUsers.Config.DeleteSection` | `endUsers().config().deleteSection` | `EndUsers.Config.DeleteSectionAsync` | no |  |  |
+| `GET /end-users/{id}/terms` | `endUsers.terms.get` | `end_users.terms.get` | `EndUsers.Terms.Get` | `endUsers().terms().get` | `EndUsers.Terms.GetAsync` | no |  |  |
+| `POST /end-users/{id}/terms/notices` | `endUsers.terms.recordNotice` | `end_users.terms.record_notice` | `EndUsers.Terms.RecordNotice` | `endUsers().terms().recordNotice` | `EndUsers.Terms.RecordNoticeAsync` | no |  |  |
+| `POST /end-users/{id}/terms/acceptances` | `endUsers.terms.recordAcceptance` | `end_users.terms.record_acceptance` | `EndUsers.Terms.RecordAcceptance` | `endUsers().terms().recordAcceptance` | `EndUsers.Terms.RecordAcceptanceAsync` | no |  |  |
+| `GET /end-users/{id}/terms/events` | `endUsers.terms.listEvents` | `end_users.terms.list_events` | `EndUsers.Terms.ListEvents` | `endUsers().terms().listEvents` | `EndUsers.Terms.ListEventsAsync` | no | `listEventsPages`, `list_events_pages`, `ListEventsPages`, `ListEventsPagesAsync` |  |
+| `GET /end-users/{id}/terms/documents/{version}` | `endUsers.terms.getDocument` | `end_users.terms.get_document` | `EndUsers.Terms.GetDocument` | `endUsers().terms().getDocument` | `EndUsers.Terms.GetDocumentAsync` | no |  |  |
+| `GET /end-users` | `endUsers.list` | `end_users.list` | `EndUsers.List` | `endUsers().list` | `EndUsers.ListAsync` | yes | `listPages`, `list_pages`, `ListPages`, `ListPagesAsync` |  |
+| `POST /end-users` | `endUsers.create` | `end_users.create` | `EndUsers.Create` | `endUsers().create` | `EndUsers.CreateAsync` | no |  |  |
+| `GET /end-users/{id}` | `endUsers.get` | `end_users.get` | `EndUsers.Get` | `endUsers().get` | `EndUsers.GetAsync` | yes |  |  |
+| `DELETE /end-users/{id}` | `endUsers.delete` | `end_users.delete` | `EndUsers.Delete` | `endUsers().delete` | `EndUsers.DeleteAsync` | no |  |  |
+| `PATCH /end-users/{id}` | `endUsers.update` | `end_users.update` | `EndUsers.Update` | `endUsers().update` | `EndUsers.UpdateAsync` | no |  |  |
+| `GET /devices/{id}/config` | `devices.config.get` | `devices.config.get` | `Devices.Config.Get` | `devices().config().get` | `Devices.Config.GetAsync` | no |  |  |
+| `PUT /devices/{id}/config` | `devices.config.set` | `devices.config.set` | `Devices.Config.Set` | `devices().config().set` | `Devices.Config.SetAsync` | no |  |  |
+| `GET /devices/{id}/config/{section}` | `devices.config.getSection` | `devices.config.get_section` | `Devices.Config.GetSection` | `devices().config().getSection` | `Devices.Config.GetSectionAsync` | no |  |  |
+| `PUT /devices/{id}/config/{section}` | `devices.config.setSection` | `devices.config.set_section` | `Devices.Config.SetSection` | `devices().config().setSection` | `Devices.Config.SetSectionAsync` | no |  |  |
+| `DELETE /devices/{id}/config/{section}` | `devices.config.deleteSection` | `devices.config.delete_section` | `Devices.Config.DeleteSection` | `devices().config().deleteSection` | `Devices.Config.DeleteSectionAsync` | no |  |  |
+| `GET /devices` | `devices.list` | `devices.list` | `Devices.List` | `devices().list` | `Devices.ListAsync` | yes | `listPages`, `list_pages`, `ListPages`, `ListPagesAsync` |  |
+| `POST /devices` | `devices.create` | `devices.create` | `Devices.Create` | `devices().create` | `Devices.CreateAsync` | no |  |  |
+| `GET /devices/{id}` | `devices.get` | `devices.get` | `Devices.Get` | `devices().get` | `Devices.GetAsync` | yes |  |  |
+| `DELETE /devices/{id}` | `devices.delete` | `devices.delete` | `Devices.Delete` | `devices().delete` | `Devices.DeleteAsync` | no |  |  |
+| `PATCH /devices/{id}` | `devices.update` | `devices.update` | `Devices.Update` | `devices().update` | `Devices.UpdateAsync` | no |  |  |
+| `GET /devices/{id}/state` | `devices.getState` | `devices.get_state` | `Devices.GetState` | `devices().getState` | `Devices.GetStateAsync` | no |  |  |
+| `POST /devices/{id}/bind` | `devices.bind` | `devices.bind` | `Devices.Bind` | `devices().bind` | `Devices.BindAsync` | no |  |  |
+| `POST /devices/{id}/bind/{bindingAttemptId}/confirm` | `devices.confirmBinding` | `devices.confirm_binding` | `Devices.ConfirmBinding` | `devices().confirmBinding` | `Devices.ConfirmBindingAsync` | no |  |  |
+| `POST /devices/{id}/bind/{bindingAttemptId}/abort` | `devices.abortBinding` | `devices.abort_binding` | `Devices.AbortBinding` | `devices().abortBinding` | `Devices.AbortBindingAsync` | no |  |  |
+| `POST /devices/{id}/unbind` | `devices.unbind` | `devices.unbind` | `Devices.Unbind` | `devices().unbind` | `Devices.UnbindAsync` | no |  |  |
+| `POST /devices/{id}/reset` | `devices.reset` | `devices.reset` | `Devices.Reset` | `devices().reset` | `Devices.ResetAsync` | no |  |  |
+| `POST /devices/{id}/heartbeat` | `devices.sendHeartbeat` | `devices.send_heartbeat` | `Devices.SendHeartbeat` | `devices().sendHeartbeat` | `Devices.SendHeartbeatAsync` | no |  |  |
+| `POST /devices/{id}/wifi-config/grant` | `devices.createWifiConfigGrant` | `devices.create_wifi_config_grant` | `Devices.CreateWifiConfigGrant` | `devices().createWifiConfigGrant` | `Devices.CreateWifiConfigGrantAsync` | no |  |  |
+| `POST /devices/{id}/find-binding` | `devices.createFindBinding` | `devices.create_find_binding` | `Devices.CreateFindBinding` | `devices().createFindBinding` | `Devices.CreateFindBindingAsync` | no |  | Needs device software that supports this feature. |
+| `POST /devices/{id}/find-binding/ack` | `devices.acknowledgeFindBinding` | `devices.acknowledge_find_binding` | `Devices.AcknowledgeFindBinding` | `devices().acknowledgeFindBinding` | `Devices.AcknowledgeFindBindingAsync` | no |  | Needs device software that supports this feature. |
+| `POST /devices/{id}/find-grant` | `devices.createFindGrant` | `devices.create_find_grant` | `Devices.CreateFindGrant` | `devices().createFindGrant` | `Devices.CreateFindGrantAsync` | no |  | Needs device software that supports this feature. |
+| `POST /devices/{id}/factory-reset-grant` | `devices.createFactoryResetGrant` | `devices.create_factory_reset_grant` | `Devices.CreateFactoryResetGrant` | `devices().createFactoryResetGrant` | `Devices.CreateFactoryResetGrantAsync` | no |  |  |
+| `POST /devices/{id}/deprovision-grant` | `devices.createDeprovisionGrant` | `devices.create_deprovision_grant` | `Devices.CreateDeprovisionGrant` | `devices().createDeprovisionGrant` | `Devices.CreateDeprovisionGrantAsync` | no |  |  |
+| `POST /devices/{id}/commands/{commandId}/ack` | `devices.commands.acknowledge` | `devices.commands.acknowledge` | `Devices.Commands.Acknowledge` | `devices().commands().acknowledge` | `Devices.Commands.AcknowledgeAsync` | no |  |  |
+| `GET /devices/{id}/commands` | `devices.commands.list` | `devices.commands.list` | `Devices.Commands.List` | `devices().commands().list` | `Devices.Commands.ListAsync` | no |  |  |
+| `POST /devices/{id}/commands` | `devices.commands.create` | `devices.commands.create` | `Devices.Commands.Create` | `devices().commands().create` | `Devices.Commands.CreateAsync` | no |  |  |
+| `GET /devices/{id}/commands/{commandId}` | `devices.commands.get` | `devices.commands.get` | `Devices.Commands.Get` | `devices().commands().get` | `Devices.Commands.GetAsync` | no |  |  |
+| `DELETE /devices/{id}/commands/{commandId}` | `devices.commands.cancel` | `devices.commands.cancel` | `Devices.Commands.Cancel` | `devices().commands().cancel` | `Devices.Commands.CancelAsync` | no |  |  |
+| `GET /recordings` | `recordings.list` | `recordings.list` | `Recordings.List` | `recordings().list` | `Recordings.ListAsync` | yes | `listPages`, `list_pages`, `ListPages`, `ListPagesAsync` |  |
+| `POST /recordings` | `recordings.create` | `recordings.create` | `Recordings.Create` | `recordings().create` | `Recordings.CreateAsync` | no |  |  |
+| `GET /recordings/{id}` | `recordings.get` | `recordings.get` | `Recordings.Get` | `recordings().get` | `Recordings.GetAsync` | yes |  |  |
+| `DELETE /recordings/{id}` | `recordings.delete` | `recordings.delete` | `Recordings.Delete` | `recordings().delete` | `Recordings.DeleteAsync` | no |  |  |
+| `POST /recordings/{id}/finalize` | `recordings.finalize` | `recordings.finalize` | `Recordings.Finalize` | `recordings().finalize_` | `Recordings.FinalizeAsync` | no |  |  |
+| `POST /recordings/{id}/upload-url` | `recordings.getUploadUrl` | `recordings.get_upload_url` | `Recordings.GetUploadURL` | `recordings().getUploadUrl` | `Recordings.GetUploadUrlAsync` | no |  |  |
+| `POST /recordings/{id}/chunks/{chunk_number}/upload-url` | `recordings.getChunkUploadUrl` | `recordings.get_chunk_upload_url` | `Recordings.GetChunkUploadURL` | `recordings().getChunkUploadUrl` | `Recordings.GetChunkUploadUrlAsync` | no |  |  |
+| `GET /recordings/{id}/download-url` | `recordings.getDownloadUrl` | `recordings.get_download_url` | `Recordings.GetDownloadURL` | `recordings().getDownloadUrl` | `Recordings.GetDownloadUrlAsync` | no |  |  |
+| `POST /recordings/{id}/upload-complete` | `recordings.completeUpload` | `recordings.complete_upload` | `Recordings.CompleteUpload` | `recordings().completeUpload` | `Recordings.CompleteUploadAsync` | no |  |  |
+| `POST /devices/{id}/encrypted-upload-v2/contexts` | `devices.uploadContexts.create` | `devices.upload_contexts.create` | `Devices.UploadContexts.Create` | `devices().uploadContexts().create` | `Devices.UploadContexts.CreateAsync` | no |  |  |
+| `POST /devices/{id}/encrypted-upload-v2/contexts/{contextId}/proof` | `devices.uploadContexts.submitProof` | `devices.upload_contexts.submit_proof` | `Devices.UploadContexts.SubmitProof` | `devices().uploadContexts().submitProof` | `Devices.UploadContexts.SubmitProofAsync` | no |  |  |
+| `GET /devices/{id}/encrypted-upload-v2/contexts/{contextId}` | `devices.uploadContexts.get` | `devices.upload_contexts.get` | `Devices.UploadContexts.Get` | `devices().uploadContexts().get` | `Devices.UploadContexts.GetAsync` | no |  |  |
+| `POST /recordings/{id}/encrypted-upload-v2/sessions` | `recordings.encryptedUploads.create` | `recordings.encrypted_uploads.create` | `Recordings.EncryptedUploads.Create` | `recordings().encryptedUploads().create` | `Recordings.EncryptedUploads.CreateAsync` | no |  |  |
+| `POST /recordings/{id}/encrypted-upload-v2/sessions/{session_id}/staging-url` | `recordings.encryptedUploads.renewStagingUrl` | `recordings.encrypted_uploads.renew_staging_url` | `Recordings.EncryptedUploads.RenewStagingURL` | `recordings().encryptedUploads().renewStagingUrl` | `Recordings.EncryptedUploads.RenewStagingUrlAsync` | no |  |  |
+| `GET /recordings/{id}/encrypted-upload-v2/sessions/{session_id}` | `recordings.encryptedUploads.get` | `recordings.encrypted_uploads.get` | `Recordings.EncryptedUploads.Get` | `recordings().encryptedUploads().get` | `Recordings.EncryptedUploads.GetAsync` | no |  |  |
+| `GET /recordings/{id}/encrypted-upload-v2/sessions/{session_id}/markers/authorization` | `recordings.encryptedUploads.getMarkerAuthorization` | `recordings.encrypted_uploads.get_marker_authorization` | `Recordings.EncryptedUploads.GetMarkerAuthorization` | `recordings().encryptedUploads().getMarkerAuthorization` | `Recordings.EncryptedUploads.GetMarkerAuthorizationAsync` | no |  | Needs device software that supports this feature. |
+| `POST /recordings/{id}/encrypted-upload-v2/sessions/{session_id}/markers/authorization` | `recordings.encryptedUploads.authorizeMarkers` | `recordings.encrypted_uploads.authorize_markers` | `Recordings.EncryptedUploads.AuthorizeMarkers` | `recordings().encryptedUploads().authorizeMarkers` | `Recordings.EncryptedUploads.AuthorizeMarkersAsync` | no |  | Needs device software that supports this feature. |
+| `POST /recordings/{id}/encrypted-upload-v2/sessions/{session_id}/markers/batch` | `recordings.encryptedUploads.submitMarkers` | `recordings.encrypted_uploads.submit_markers` | `Recordings.EncryptedUploads.SubmitMarkers` | `recordings().encryptedUploads().submitMarkers` | `Recordings.EncryptedUploads.SubmitMarkersAsync` | no |  | Needs device software that supports this feature. |
+| `GET /recordings/{id}/encrypted-upload-v2/sessions/{session_id}/markers` | `recordings.encryptedUploads.listMarkers` | `recordings.encrypted_uploads.list_markers` | `Recordings.EncryptedUploads.ListMarkers` | `recordings().encryptedUploads().listMarkers` | `Recordings.EncryptedUploads.ListMarkersAsync` | no |  | Needs device software that supports this feature. |
+| `GET /recordings/{id}/markers` | `recordings.listMarkers` | `recordings.list_markers` | `Recordings.ListMarkers` | `recordings().listMarkers` | `Recordings.ListMarkersAsync` | no |  | Needs device software that supports this feature. |
+| `GET /recordings/{id}/streaming-progress` | `recordings.getStreamingProgress` | `recordings.get_streaming_progress` | `Recordings.GetStreamingProgress` | `recordings().getStreamingProgress` | `Recordings.GetStreamingProgressAsync` | no |  | Needs device software that supports this feature. |
+| `GET /recordings/{id}/streaming-status` | `recordings.getStreamingStatus` | `recordings.get_streaming_status` | `Recordings.GetStreamingStatus` | `recordings().getStreamingStatus` | `Recordings.GetStreamingStatusAsync` | no |  | Needs device software that supports this feature. |
+| `GET /transcriptions` | `transcriptions.list` | `transcriptions.list` | `Transcriptions.List` | `transcriptions().list` | `Transcriptions.ListAsync` | yes | `listPages`, `list_pages`, `ListPages`, `ListPagesAsync` |  |
+| `POST /transcriptions` | `transcriptions.create` | `transcriptions.create` | `Transcriptions.Create` | `transcriptions().create` | `Transcriptions.CreateAsync` | no |  |  |
+| `GET /transcriptions/{id}` | `transcriptions.get` | `transcriptions.get` | `Transcriptions.Get` | `transcriptions().get` | `Transcriptions.GetAsync` | yes |  |  |
+| `GET /summaries` | `summaries.list` | `summaries.list` | `Summaries.List` | `summaries().list` | `Summaries.ListAsync` | yes | `listPages`, `list_pages`, `ListPages`, `ListPagesAsync` |  |
+| `POST /summaries` | `summaries.create` | `summaries.create` | `Summaries.Create` | `summaries().create` | `Summaries.CreateAsync` | no |  |  |
+| `GET /summaries/{id}` | `summaries.get` | `summaries.get` | `Summaries.Get` | `summaries().get` | `Summaries.GetAsync` | yes |  |  |
+| `POST /recordings/search` | `recordings.search` | `recordings.search` | `Recordings.Search` | `recordings().search` | `Recordings.SearchAsync` | no |  |  |
+| `GET /ask/sessions` | `ask.sessions.list` | `ask.sessions.list` | `Ask.Sessions.List` | `ask().sessions().list` | `Ask.Sessions.ListAsync` | no | `listPages`, `list_pages`, `ListPages`, `ListPagesAsync` |  |
+| `GET /ask/sessions/{id}` | `ask.sessions.get` | `ask.sessions.get` | `Ask.Sessions.Get` | `ask().sessions().get` | `Ask.Sessions.GetAsync` | no |  |  |
+| `DELETE /ask/sessions/{id}` | `ask.sessions.delete` | `ask.sessions.delete` | `Ask.Sessions.Delete` | `ask().sessions().delete` | `Ask.Sessions.DeleteAsync` | no |  |  |
+| `PATCH /ask/sessions/{id}` | `ask.sessions.update` | `ask.sessions.update` | `Ask.Sessions.Update` | `ask().sessions().update` | `Ask.Sessions.UpdateAsync` | no |  |  |
+| `GET /ask/sessions/{id}/messages` | `ask.messages.list` | `ask.messages.list` | `Ask.Messages.List` | `ask().messages().list` | `Ask.Messages.ListAsync` | no | `listPages`, `list_pages`, `ListPages`, `ListPagesAsync` |  |
+| `POST /end-users/{id}/user-token` | `endUsers.createUserToken` | `end_users.create_user_token` | `EndUsers.CreateUserToken` | `endUsers().createUserToken` | `EndUsers.CreateUserTokenAsync` | no |  |  |
+| `DELETE /end-users/{id}/user-token` | `endUsers.revokeUserToken` | `end_users.revoke_user_token` | `EndUsers.RevokeUserToken` | `endUsers().revokeUserToken` | `EndUsers.RevokeUserTokenAsync` | no |  |  |
+| `GET /devices/stats` | `devices.getStats` | `devices.get_stats` | `Devices.GetStats` | `devices().getStats` | `Devices.GetStatsAsync` | no |  |  |
+| `GET /devices/{id}/commands/pending` | `devices.commands.listPending` | `devices.commands.list_pending` | `Devices.Commands.ListPending` | `devices().commands().listPending` | `Devices.Commands.ListPendingAsync` | no |  |  |
+| `POST /devices/{id}/grant` | `devices.createRecordingGrant` | `devices.create_recording_grant` | `Devices.CreateRecordingGrant` | `devices().createRecordingGrant` | `Devices.CreateRecordingGrantAsync` | no |  |  |
+| `POST /ask/sessions/{id}/active-leaf` | `ask.sessions.selectBranch` | `ask.sessions.select_branch` | `Ask.Sessions.SelectBranch` | `ask().sessions().selectBranch` | `Ask.Sessions.SelectBranchAsync` | no |  |  |
+| `POST /ask/sessions/{id}/stop` | `ask.sessions.stop` | `ask.sessions.stop` | `Ask.Sessions.Stop` | `ask().sessions().stop` | `Ask.Sessions.StopAsync` | no |  |  |
+| `GET /integrations` | `integrations.list` | `integrations.list` | `Integrations.List` | `integrations().list` | `Integrations.ListAsync` | no |  |  |
+| `POST /integrations` | `integrations.create` | `integrations.create` | `Integrations.Create` | `integrations().create` | `Integrations.CreateAsync` | no |  |  |
+| `GET /integrations/{providerType}/{providerName}` | `integrations.get` | `integrations.get` | `Integrations.Get` | `integrations().get` | `Integrations.GetAsync` | no |  |  |
+| `DELETE /integrations/{providerType}/{providerName}` | `integrations.delete` | `integrations.delete` | `Integrations.Delete` | `integrations().delete` | `Integrations.DeleteAsync` | no |  |  |
+| `DELETE /integrations/{id}` | `integrations.deleteById` | `integrations.delete_by_id` | `Integrations.DeleteByID` | `integrations().deleteById` | `Integrations.DeleteByIdAsync` | no |  |  |
+| `PATCH /integrations/{id}` | `integrations.update` | `integrations.update` | `Integrations.Update` | `integrations().update` | `Integrations.UpdateAsync` | no |  |  |
+| `POST /integrations/{providerType}/{providerName}/test` | `integrations.test` | `integrations.test` | `Integrations.Test` | `integrations().test` | `Integrations.TestAsync` | no |  |  |
+| `GET /summary-templates` | `summaryTemplates.list` | `summary_templates.list` | `SummaryTemplates.List` | `summaryTemplates().list` | `SummaryTemplates.ListAsync` | no |  |  |
+| `POST /summary-templates` | `summaryTemplates.create` | `summary_templates.create` | `SummaryTemplates.Create` | `summaryTemplates().create` | `SummaryTemplates.CreateAsync` | no |  |  |
+| `GET /summary-templates/{id}` | `summaryTemplates.get` | `summary_templates.get` | `SummaryTemplates.Get` | `summaryTemplates().get` | `SummaryTemplates.GetAsync` | no |  |  |
+| `DELETE /summary-templates/{id}` | `summaryTemplates.delete` | `summary_templates.delete` | `SummaryTemplates.Delete` | `summaryTemplates().delete` | `SummaryTemplates.DeleteAsync` | no |  |  |
+| `PATCH /summary-templates/{id}` | `summaryTemplates.update` | `summary_templates.update` | `SummaryTemplates.Update` | `summaryTemplates().update` | `SummaryTemplates.UpdateAsync` | no |  |  |
+| `GET /usage` | `usage.get` | `usage.get` | `Usage.Get` | `usage().get` | `Usage.GetAsync` | no |  |  |
+| `GET /usage/history` | `usage.listHistory` | `usage.list_history` | `Usage.ListHistory` | `usage().listHistory` | `Usage.ListHistoryAsync` | no |  |  |
+| `GET /firmware-releases` | `firmwareReleases.list` | `firmware_releases.list` | `FirmwareReleases.List` | `firmwareReleases().list` | `FirmwareReleases.ListAsync` | no |  |  |
+| `GET /firmware-releases/{id}` | `firmwareReleases.get` | `firmware_releases.get` | `FirmwareReleases.Get` | `firmwareReleases().get` | `FirmwareReleases.GetAsync` | no |  |  |
+| `GET /firmware-releases/{id}/download-url` | `firmwareReleases.getDownloadUrl` | `firmware_releases.get_download_url` | `FirmwareReleases.GetDownloadURL` | `firmwareReleases().getDownloadUrl` | `FirmwareReleases.GetDownloadUrlAsync` | no |  |  |
+| `POST /devices/{id}/ota-grant` | `devices.ota.createGrant` | `devices.ota.create_grant` | `Devices.OTA.CreateGrant` | `devices().ota().createGrant` | `Devices.Ota.CreateGrantAsync` | no |  |  |
+| `GET /devices/{id}/ota` | `devices.ota.get` | `devices.ota.get` | `Devices.OTA.Get` | `devices().ota().get` | `Devices.Ota.GetAsync` | no |  |  |
+| `POST /devices/{id}/ota` | `devices.ota.assign` | `devices.ota.assign` | `Devices.OTA.Assign` | `devices().ota().assign` | `Devices.Ota.AssignAsync` | no |  |  |
+| `DELETE /devices/{id}/ota` | `devices.ota.cancel` | `devices.ota.cancel` | `Devices.OTA.Cancel` | `devices().ota().cancel` | `Devices.Ota.CancelAsync` | no |  |  |
+| `GET /devices/{id}/ota/history` | `devices.ota.listHistory` | `devices.ota.list_history` | `Devices.OTA.ListHistory` | `devices().ota().listHistory` | `Devices.Ota.ListHistoryAsync` | no |  |  |
+| `GET /recordings/{id}/highlights` | `recordings.highlights.list` | `recordings.highlights.list` | `Recordings.Highlights.List` | `recordings().highlights().list` | `Recordings.Highlights.ListAsync` | no |  |  |
+| `PUT /recordings/{id}/highlights/{highlightId}` | `recordings.highlights.save` | `recordings.highlights.save` | `Recordings.Highlights.Save` | `recordings().highlights().save` | `Recordings.Highlights.SaveAsync` | no |  |  |
+| `PUT /recordings/{id}/highlights/{highlightId}/attachments/{attachmentId}` | `recordings.highlights.attachImage` | `recordings.highlights.attach_image` | `Recordings.Highlights.AttachImage` | `recordings().highlights().attachImage` | `Recordings.Highlights.AttachImageAsync` | no |  |  |
+| `DELETE /recordings/{id}/highlights/{highlightId}/attachments/{attachmentId}` | `recordings.highlights.deleteImage` | `recordings.highlights.delete_image` | `Recordings.Highlights.DeleteImage` | `recordings().highlights().deleteImage` | `Recordings.Highlights.DeleteImageAsync` | no |  |  |
 
 ## Operations without a method
 
