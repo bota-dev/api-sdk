@@ -1080,7 +1080,9 @@
                   "assemblyai",
                   "elevenlabs",
                   "openrouter_qwen3_asr_06b",
-                  "azure_mai_transcribe"
+                  "openrouter_qwen3_asr_17b",
+                  "azure_mai_transcribe",
+                  "amazon_transcribe"
                 ]
               }
             }
@@ -1558,7 +1560,9 @@
                           "assemblyai",
                           "elevenlabs",
                           "openrouter_qwen3_asr_06b",
-                          "azure_mai_transcribe"
+                          "openrouter_qwen3_asr_17b",
+                          "azure_mai_transcribe",
+                          "amazon_transcribe"
                         ]
                       },
                       {
@@ -9104,7 +9108,9 @@
               "assemblyai",
               "elevenlabs",
               "openrouter_qwen3_asr_06b",
-              "azure_mai_transcribe"
+              "openrouter_qwen3_asr_17b",
+              "azure_mai_transcribe",
+              "amazon_transcribe"
             ]
           }
         },

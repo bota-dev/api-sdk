@@ -28,7 +28,7 @@
   "mutationSchemaSha256": "caefc0d8dcd4a77b9624e2085b0c6467685143c1696c6445b72fb33cfe0e95cf",
   "mutationSchemaProvenanceSha256": "e9afa2ccd7038f1f624a17d2ef4930c99dbc6977e98e34629f431b47d0771407",
   "mutationOperationCount": 2,
-  "apiOperationsSha256": "8d3d39d43997a041f272430cdeb38d77d0f3f9e51a25fd9e62a8310c0995c37f",
+  "apiOperationsSha256": "b9044501ef25de86c78069048fac53777b7fadab020eb2a064aa333adb013e38",
   "apiOperationCount": 121,
   "apiRendererScriptSha256": "c06016b0d9f76baacc614072a5feeb354ccc7591cf4b856304c9e984139a0c66"
 }

@@ -16,7 +16,11 @@ public final class DeviceSettingsProcessingAutoTranscription extends Model {
   /** A value that the API describes for provider. */
   public static final String PROVIDER_OPENROUTER_QWEN3_ASR_06B = "openrouter_qwen3_asr_06b";
   /** A value that the API describes for provider. */
+  public static final String PROVIDER_OPENROUTER_QWEN3_ASR_17B = "openrouter_qwen3_asr_17b";
+  /** A value that the API describes for provider. */
   public static final String PROVIDER_AZURE_MAI_TRANSCRIBE = "azure_mai_transcribe";
+  /** A value that the API describes for provider. */
+  public static final String PROVIDER_AMAZON_TRANSCRIBE = "amazon_transcribe";
 
   /** Reads the fields from a JSON object. */
   public DeviceSettingsProcessingAutoTranscription(JsonNode json) {

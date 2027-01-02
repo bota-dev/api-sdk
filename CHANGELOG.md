@@ -6,6 +6,9 @@ only when it is on the repository's releases page.
 
 ## Unreleased
 
+- The types for transcription providers now include `amazon_transcribe` and `openrouter_qwen3_asr_17b`, for example in
+  `transcriptions.create`.
+
 ## 0.1.0-beta.3 (2026-12-30)
 
 - `verifyWebhookSignature` in TypeScript and `verify_webhook_signature` in Python tell whether a webhook request was
