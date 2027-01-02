@@ -45,7 +45,7 @@ version. [CHANGELOG.md](CHANGELOG.md) lists what changed for customers.
 | `packages/java/` | Java client with Jackson as its only dependency, its generator and its tests; not released |
 | `packages/dotnet/` | .NET client without any package, its generator and its tests; not released |
 | `scripts/check-licenses.mjs` | Installed dependency license gate |
-| `release.json`, `CHANGELOG.md` | The one version of the npm and PyPI packages, and its customer changes |
+| `release.json`, `CHANGELOG.md` | The one version of the released packages, and its customer changes |
 | `scripts/release/` | Version command, candidate, registry comparison and approval |
 | `.github/workflows/` | Source and isolated packed-consumer checks, release dry run, approved publication |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Contract ownership, runtime boundaries and required targets |
@@ -218,9 +218,15 @@ The approved source license is [MIT](LICENSE).
 
 ## Releases
 
-A release publishes the npm package under the `beta` tag and the PyPI package as a
-pre-release, both from one approved commit. No registry token exists: each registry
-trusts the short-lived GitHub identity of `publish.yml`.
+A release publishes four clients from one approved commit, all with one version: the npm
+package under the `beta` tag, the PyPI package as a pre-release, the Java library
+`dev.bota:bota-api-sdk` on Maven Central, and the Go module as the tag
+`packages/go/vX.Y.Z-beta.N`. Java and Go join with the fifth beta. The .NET client is not
+released.
+
+npm and PyPI trust the short-lived GitHub identity of `publish.yml`, so they need no token.
+Maven Central has no such trust: its login and the signing key are secrets of the `release`
+environment.
 
 Publishing is off while `enabled` is `false` in `config/production-approval.json`.
 
@@ -233,16 +239,18 @@ Publishing is off while `enabled` is `false` in `config/production-approval.json
    ```
 
 2. **Qualify.** After the merge, `release.yml` qualifies that commit, runs the dry run
-   and keeps one candidate: the same npm tarball, wheel and source archive that were
-   tested, plus a record with their digests.
+   and keeps one candidate: the same npm tarball, wheel, source archive and Java files that
+   were tested, plus a record with their digests and the checksum of the Go module.
 3. **Approve.** The candidate waits on a release card. Nothing is tagged or uploaded
    before a person approves it. The candidate files expire after 90 days.
-4. **Publish.** `publish.yml` claims the approval, creates the tag `vX.Y.Z-beta.N` and
-   uploads each file that is not already public. Never create this tag by hand.
-5. **Read back.** It waits up to fifteen minutes until both registries and the index that
-   `pip` reads list the new version. Then it downloads the public files, compares their
-   bytes, checks that npm `latest` did not move and installs both packages into empty
-   projects.
+4. **Publish.** `publish.yml` stops before anything is public if a Maven Central secret is
+   missing. Then it claims the approval, creates the tag `vX.Y.Z-beta.N`, uploads each file
+   that is not already public, signs the Java files and creates the Go tag. Never create
+   either tag by hand.
+5. **Read back.** It waits up to half an hour until every registry, the index that `pip`
+   reads and Go's checksum database list the new version. Then it downloads the public
+   files, compares their bytes, checks that npm `latest` did not move and installs every
+   package into an empty project.
 6. **Finish.** If one registry fails, approve the same card again. A file that is already
    public with the same bytes is left alone; other bytes stop the release. No newer
    version can be released while an older one is only partly public.
@@ -262,6 +270,10 @@ An owner sets up these once, before the first release:
 - a GitHub environment named `release` that allows only the `main` branch;
 - a trusted publisher on npm and on PyPI for repository `bota-dev/api-sdk`, workflow
   `publish.yml` and environment `release`. On npm it must allow `npm publish`;
+- four secrets in the `release` environment: `MAVEN_CENTRAL_USERNAME` and
+  `MAVEN_CENTRAL_PASSWORD`, a Central Portal user token that may publish `dev.bota`, and
+  `SIGNING_IN_MEMORY_KEY` and `SIGNING_IN_MEMORY_KEY_PASSWORD`, an armored GPG secret key
+  whose public half is on a key server that Maven Central reads;
 - the release service connection, and then `enabled: true` in the approval file.
 
 ### Coordinated toolchain updates

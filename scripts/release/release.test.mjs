@@ -1,45 +1,56 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { generateKeyPairSync, sign } from 'node:crypto';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { assemble, fileNames, loadCandidate, sha256 } from './candidate.mjs';
+import { assemble, fileNames, goModuleSum, loadCandidate, sha256 } from './candidate.mjs';
 import { createTag, loadPolicy, notesFor, planText, proposal, readApprovedPlan, register, requestApproval, requireExecution, resultText } from './approval.mjs';
-import { repositoryId } from './github.mjs';
+import { goTagPrefix, repositoryId } from './github.mjs';
+import { bundle, requireCredentials, signer, upload } from './maven.mjs';
 import { describe, getJson, inspect, verifyPublished } from './registry.mjs';
 import { readRelease } from './version.mjs';
 
 const commit = 'a'.repeat(40), release = readRelease(), names = fileNames(release);
 const body = value => new Response(JSON.stringify(value), { status: 200 });
 const noWait = async () => {};
+const javaNames = [names.jar, names.sources, names.javadoc, names.pom], goSum = 'h1:synthetic';
 
 function qualified({ dirty = false, source = commit } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'bota-release-candidate-'));
-  const typescript = join(root, 'typescript'), python = join(root, 'python');
-  mkdirSync(typescript); mkdirSync(python);
+  const typescript = join(root, 'typescript'), python = join(root, 'python'), java = join(root, 'java');
+  mkdirSync(typescript); mkdirSync(python); mkdirSync(java);
+  for (const name of javaNames) writeFileSync(join(java, name), name);
   writeFileSync(join(typescript, 'candidate.tgz'), 'tarball');
   writeFileSync(join(python, names.wheel), 'wheel');
   writeFileSync(join(python, names.sdist), 'sdist');
   const receipt = (directory, value) => writeFileSync(join(directory, 'qualification-receipt.json'), JSON.stringify({ source: { commit: source, dirty }, ...value }));
   receipt(typescript, { package: { name: '@bota.dev/api-sdk', version: release.npm }, tarball: { sha256: sha256('tarball') } });
   receipt(python, { package: { name: 'bota-api-sdk', version: release.python }, artifacts: { wheel_sha256: sha256('wheel'), sdist_sha256: sha256('sdist') } });
-  return { typescript, python, output: join(root, 'candidate'), commit };
+  receipt(java, { package: { name: 'dev.bota:bota-api-sdk', version: release.npm }, files: Object.fromEntries(javaNames.map(name => [name, sha256(name)])) });
+  return { typescript, python, java, output: join(root, 'candidate'), commit, goSum: () => goSum };
 }
 const candidate = options => { const paths = qualified(options); return { record: assemble(paths), paths }; };
 
 /** Registries that hold the given files; `other` replaces the bytes. */
-function registries(record, { npm = false, pypi = [], index = pypi, other = false, older = {}, latest = '0.0.0-stage' } = {}) {
+function registries(record, { npm = false, pypi = [], index = pypi, other = false, older = {}, latest = '0.0.0-stage', maven = [], sum = goSum } = {}) {
   const versions = Object.fromEntries((older.npm ?? []).map(version => [version, { dist: {} }]));
   versions['0.0.0-stage'] = { dist: {} };
   if (npm) versions[record.version] = { dist: { integrity: other ? 'sha512-other' : record.files[0].integrity, tarball: 'https://registry.npmjs.org/file.tgz' } };
   const urls = record.files.filter(file => pypi.includes(file.name)).map(file => ({ filename: file.name, url: `https://files.pythonhosted.org/${file.name}`, digests: { sha256: other ? 'other' : file.sha256 } }));
   const releases = Object.fromEntries((older.pypi ?? []).map(version => [version, [{}, {}]]));
   if (urls.length) releases[record.pythonVersion] = urls;
+  const javaVersions = [...(older.maven ?? []), ...(maven.length ? [record.version] : [])];
   const contents = { 'file.tgz': 'tarball', [names.wheel]: 'wheel', [names.sdist]: 'sdist' };
   return async url => {
     const { hostname, pathname } = new URL(url);
     const last = pathname.split('/').at(-1);
+    if (hostname === 'repo1.maven.org') {
+      if (last === 'maven-metadata.xml') return javaVersions.length ? new Response(javaVersions.map(version => `<version>${version}</version>`).join('')) : new Response('', { status: 404 });
+      return maven.includes(last) ? new Response(other ? 'other' : last) : new Response('', { status: 404 });
+    }
+    if (hostname === 'sum.golang.org') return sum ? new Response(`1\n${record.goModule.path} ${record.goModule.version} ${sum}\n`) : new Response('', { status: 410 });
     if (last in contents) return new Response(contents[last]);
     if (hostname === 'registry.npmjs.org') return body({ versions, 'dist-tags': { latest, ...(npm ? { beta: record.version } : {}) } });
     if (pathname === '/simple/bota-api-sdk/') return body({ files: index.map(filename => ({ filename })) });
@@ -47,7 +58,12 @@ function registries(record, { npm = false, pypi = [], index = pypi, other = fals
     return urls.length ? body({ urls }) : new Response('', { status: 404 });
   };
 }
-const look = (record, options) => inspect(record, { fetchImpl: registries(record, options), wait: noWait });
+/** The Go tags that GitHub holds. */
+const goTags = (record, { go = false, older = {}, other = false } = {}) => async path => {
+  assert.equal(path, `git/matching-refs/tags/${goTagPrefix}v?per_page=100`);
+  return [...(older.go ?? []), ...(go ? [record.version] : [])].map(version => ({ ref: `refs/tags/${goTagPrefix}v${version}`, object: { type: 'commit', sha: other ? 'b'.repeat(40) : record.commit } }));
+};
+const look = (record, options) => inspect(record, { fetchImpl: registries(record, options), api: goTags(record, options), wait: noWait });
 
 test('the candidate is exactly the qualified files, with the API contract on record', () => {
   const { record, paths } = candidate();
@@ -84,17 +100,36 @@ test('a release publishes only what is missing, and stops on other bytes', async
   const partial = await look(record, { npm: true, pypi: [names.wheel] });
   assert.deepEqual([partial.conflicts, partial.npm.held, partial.pypi.missing], [[], true, [names.sdist]]);
   assert.match(describe(record, partial).join('\n'), /npm .*left alone\nPyPI .*to publish/);
-  const conflict = await look(record, { npm: true, pypi: [names.wheel], other: true });
-  assert.equal(conflict.conflicts.length, 2);
+  assert.deepEqual([partial.maven.held, partial.go.held], [false, false]);
+  const rest = await look(record, { maven: [names.pom], go: true });
+  assert.deepEqual([rest.conflicts, rest.maven, rest.go], [[], { held: true, complete: false }, { held: true }]);
+  assert.match(describe(record, rest).join('\n'), /npm .*to publish.*\nPyPI .*to publish.*\nMaven Central dev\.bota:bota-api-sdk:.*left alone\nGo github\.com\/bota-dev\/api-sdk\/packages\/go@v.*left alone/);
+  const conflict = await look(record, { npm: true, pypi: [names.wheel], maven: [names.jar], go: true, other: true });
+  assert.equal(conflict.conflicts.length, 4);
 });
 
 test('an older version that one registry lacks must be finished first, and a newer one blocks', async () => {
   const { record } = candidate();
   record.version = '5.0.0-beta.3'; record.pythonVersion = '5.0.0b3';
-  assert.deepEqual((await look(record, { older: { npm: ['5.0.0-beta.2'], pypi: ['5.0.0b2'] } })).conflicts, []);
+  const everywhere = { npm: ['5.0.0-beta.2'], pypi: ['5.0.0b2'], maven: ['5.0.0-beta.2'], go: ['5.0.0-beta.2'] };
+  assert.deepEqual((await look(record, { older: everywhere })).conflicts, []);
+  for (const place of Object.keys(everywhere)) assert.match((await look(record, { older: { ...everywhere, [place]: [] } })).conflicts[0], /only partly released/, place);
+  // Java and Go did not exist in the first four betas.
+  assert.deepEqual((await look(record, { older: { npm: ['0.1.0-beta.3'], pypi: ['0.1.0b3'] } })).conflicts, []);
   assert.match((await look(record, { older: { npm: ['5.0.0-beta.2'] } })).conflicts[0], /only partly released/);
   assert.match((await look(record, { older: { pypi: ['5.0.0b2'] } })).conflicts[0], /only partly released/);
   assert.match((await look(record, { older: { npm: ['5.0.0-beta.4'], pypi: ['5.0.0b4'] } })).conflicts[0], /already public and newer/);
+});
+
+test('the Go checksum is the one that Go computes', () => {
+  // A repository with one known module. Go wrote this sum for it.
+  const root = mkdtempSync(join(tmpdir(), 'bota-release-go-'));
+  mkdirSync(join(root, 'packages/go/inner'), { recursive: true });
+  writeFileSync(join(root, 'packages/go/go.mod'), 'module github.com/bota-dev/api-sdk/packages/go\n\ngo 1.26.0\n');
+  writeFileSync(join(root, 'packages/go/inner/a.go'), 'package inner\n');
+  const git = (...args) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', ...args], { cwd: root, encoding: 'utf8' }).trim();
+  git('init', '-q'); git('add', '.'); git('commit', '-q', '-m', 'x');
+  assert.equal(goModuleSum('1.0.0-beta.1', git('rev-parse', 'HEAD'), root), 'h1:wO8y7ZjOWGdyKkLQGLIbjzR5ZuouSaS9bz32vC6MzAw=');
 });
 
 test('an unavailable registry is retried and never read as empty', async () => {
@@ -106,18 +141,22 @@ test('an unavailable registry is retried and never read as empty', async () => {
 
 test('read-back waits for both registries, compares bytes and protects the latest tag', async () => {
   const { record } = candidate();
-  const everything = { npm: true, pypi: [names.wheel, names.sdist] };
-  const check = options => verifyPublished(record, { fetchImpl: registries(record, options), wait: noWait, attempts: 2 });
-  assert.equal((await check(everything)).files.length, 3);
+  const everything = { npm: true, pypi: [names.wheel, names.sdist], maven: javaNames, go: true };
+  const check = options => verifyPublished(record, { fetchImpl: registries(record, options), api: goTags(record, options), wait: noWait, attempts: 2 });
+  assert.equal((await check(everything)).files.length, 7);
+  await assert.rejects(check({ ...everything, maven: [names.jar] }), /Not public yet: Maven Central$/);
+  await assert.rejects(check({ ...everything, go: false }), /Not public yet: Go$/);
+  await assert.rejects(check({ ...everything, sum: null }), /Not public yet: Go$/);
+  await assert.rejects(check({ ...everything, sum: 'h1:other' }), /Go has another source/);
   await assert.rejects(check({ npm: true }), /Not public yet: PyPI/);
   await assert.rejects(check({ ...everything, index: [names.wheel] }), /Not public yet: PyPI index for pip$/);
   let looks = 0;
   const late = [registries(record, { ...everything, index: [] }), registries(record, everything)];
-  await verifyPublished(record, { attempts: 2, wait: noWait, fetchImpl: url => late[String(url).includes('/simple/') ? looks++ : 1](url) });
+  await verifyPublished(record, { attempts: 2, wait: noWait, api: goTags(record, everything), fetchImpl: url => late[String(url).includes('/simple/') ? looks++ : 1](url) });
   assert.equal(looks, 2);
   await assert.rejects(check({ ...everything, latest: record.version }), /"latest" tag moved/);
   const served = registries(record, everything);
-  await assert.rejects(verifyPublished(record, { wait: noWait, fetchImpl: async url => String(url).endsWith('file.tgz') ? new Response('other') : served(url) }), /other bytes/);
+  await assert.rejects(verifyPublished(record, { wait: noWait, api: goTags(record, everything), fetchImpl: async url => String(url).endsWith('file.tgz') ? new Response('other') : served(url) }), /other bytes/);
 });
 
 const policy = { ...loadPolicy(), enabled: true };
@@ -203,6 +242,8 @@ test('the tag is made once at the released commit and never moved', async () => 
   const api = sha => async (path, value) => value ? written.push(value) : sha && { object: { type: 'commit', sha } };
   await createTag({ version: '1.0.0-beta.1', commit }, api(null));
   assert.deepEqual(written, [{ ref: 'refs/tags/v1.0.0-beta.1', sha: commit }]);
+  await createTag({ version: '1.0.0-beta.1', commit }, api(null), goTagPrefix);
+  assert.equal(written.pop().ref, 'refs/tags/packages/go/v1.0.0-beta.1');
   await createTag({ version: '1.0.0-beta.1', commit }, api(commit));
   assert.equal(written.length, 1);
   await assert.rejects(createTag({ version: '1.0.0-beta.1', commit }, api('b'.repeat(40))), /another commit/);
@@ -211,21 +252,55 @@ test('the tag is made once at the released commit and never moved', async () => 
 test('the result names what is public and what remains', async () => {
   const { record } = candidate();
   const text = resultText(record, await look(record, { npm: true }), { npm: 'success', PyPI: 'failure' });
-  assert.match(text, /Holds this version: npm\n- Remains: PyPI\n- Not finished: PyPI failure\. Approve the same release card again/);
+  assert.match(text, /Holds this version: npm\n- Remains: PyPI, Maven Central, Go\n- Not finished: PyPI failure\. Approve the same release card again/);
   assert.match(notesFor(record, '- A change.'), new RegExp(`npm install --save-exact @bota\\.dev/api-sdk@${release.npm.replaceAll('.', '\\.')}`));
+  assert.ok(notesFor(record, '- A change.').includes(`go get ${record.goModule.path}@v${release.npm}\n`));
   // The notes name the description of the grouped methods and the two of the first beta.
   for (const { sha256: digest } of Object.values(record.apiContract)) assert.ok(notesFor(record, '- A change.').includes(`\`${digest}\``));
   if (release.date) assert.ok(planText(record, await look(record)).length <= 2400);
 });
 
-test('no workflow can publish outside the approved job, and none names a registry token', () => {
+test('the Java files are signed with a key that leaves nothing behind, and uploaded once', async () => {
+  const home = mkdtempSync(join(tmpdir(), 'bota-gpg-'));
+  const gpg = (...args) => execFileSync('gpg', ['--homedir', home, '--batch', '--pinentry-mode', 'loopback', '--passphrase', 'synthetic', ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+  gpg('--quick-generate-key', 'Synthetic <test@example.com>', 'rsa2048', 'sign', '1d');
+  const { sign: signFile, close } = signer(gpg('--armor', '--export-secret-keys'), 'synthetic');
+  const { record, paths } = candidate();
+  const archive = bundle(paths.output, record, signFile);
+  close();
+  const folder = `dev/bota/bota-api-sdk/${release.npm}/`;
+  const entries = execFileSync('unzip', ['-Z1', archive], { encoding: 'utf8' }).split('\n').filter(name => name && !name.endsWith('/'));
+  assert.deepEqual(entries.sort(), javaNames.flatMap(name => ['', '.asc', '.md5', '.sha1', '.sha256', '.sha512'].map(end => folder + name + end)).sort());
+  const wrong = signer(gpg('--armor', '--export-secret-keys'), 'wrong');
+  assert.throws(() => wrong.sign(join(paths.output, names.jar)), /detach-sign failed/);
+  wrong.close();
+  const calls = [], id = '00000000-0000-4000-8000-000000000000', env = { MAVEN_CENTRAL_USERNAME: 'name', MAVEN_CENTRAL_PASSWORD: 'password' };
+  const central = (...states) => ({ wait: noWait, attempts: 3, fetchImpl: async (url, { headers }) => {
+    calls.push(new URL(url).pathname.split('/').at(-1));
+    assert.equal(headers.authorization, `Bearer ${Buffer.from('name:password').toString('base64')}`);
+    return url.includes('/upload?') ? new Response(id) : body({ deploymentState: states.shift(), errors: { file: ['bad'] } });
+  } });
+  assert.equal(await upload(archive, release.npm, env, central('VALIDATING', 'PUBLISHED')), id);
+  assert.deepEqual(calls, ['upload', 'status', 'status']);
+  await assert.rejects(upload(archive, release.npm, env, central('FAILED')), /rejected deployment .*bad/);
+  await assert.rejects(upload(archive, release.npm, env, central('PENDING', 'PENDING', 'PUBLISHING')), /has not finished.*PUBLISHING/);
+  await assert.rejects(upload(archive, release.npm, env, { wait: noWait, fetchImpl: async () => new Response('', { status: 401 }) }), /refused the upload \(HTTP 401\)/);
+  assert.throws(() => requireCredentials(env), /lacks SIGNING_IN_MEMORY_KEY, SIGNING_IN_MEMORY_KEY_PASSWORD; nothing was published/);
+});
+
+test('no workflow can publish outside the approved job, and only the Maven Central steps name a secret', () => {
   const read = name => readFileSync(new URL(`../../.github/workflows/${name}.yml`, import.meta.url), 'utf8');
   const publish = read('publish');
-  assert.match(publish, /if: github\.actor_id == '338247839' && github\.ref == 'refs\/heads\/main' && github\.run_attempt == '1'/);
+  // The first job and the claim have the guard; every other job needs the claim.
+  assert.equal(publish.match(/ {4}if: github\.actor_id == '338247839' && github\.ref == 'refs\/heads\/main' && github\.run_attempt == '1'\n/g).length, 2);
+  assert.equal(publish.match(/^ {4}needs: (?:credentials|claim|\[claim, .*\])$/gm).length, 7);
   assert.match(publish, /^run-name: Production approval \$\{\{ inputs\.approval_id \}\}$/m);
-  assert.equal(publish.match(/name: release\n\s+deployment: false/g).length, 2);
-  for (const name of ['release', 'release-rehearsal', 'pr-gate', 'ci', 'python']) {
+  assert.equal(publish.match(/name: release\n\s+deployment: false/g).length, 4);
+  for (const name of ['release', 'release-rehearsal', 'pr-gate', 'ci', 'python', 'go', 'java']) {
     assert.doesNotMatch(read(name), /id-token: write|gh-action-pypi-publish|publish (?!.*--dry-run)[^\n]*--tag/, name);
   }
-  for (const name of ['publish', 'release', 'release-rehearsal']) assert.doesNotMatch(read(name), /secrets\.|NODE_AUTH_TOKEN|NPM_TOKEN|TWINE_|password:/, name);
+  for (const name of ['publish', 'release', 'release-rehearsal', 'java', 'go']) assert.doesNotMatch(read(name), /NODE_AUTH_TOKEN|NPM_TOKEN|TWINE_|password:/, name);
+  for (const name of ['release', 'release-rehearsal', 'java', 'go']) assert.doesNotMatch(read(name), /secrets\./, name);
+  const named = ['MAVEN_CENTRAL_USERNAME', 'MAVEN_CENTRAL_PASSWORD', 'SIGNING_IN_MEMORY_KEY', 'SIGNING_IN_MEMORY_KEY_PASSWORD'];
+  assert.deepEqual([...publish.matchAll(/secrets\.(\w+)/g)].map(match => match[1]), [...named, ...named]);
 });

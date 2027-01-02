@@ -41,6 +41,16 @@ jobs:
     needs: proposal
     if: needs.proposal.outputs.qualify == 'true'
     uses: ./.github/workflows/python.yml
+  go:
+    name: Go API SDK qualification
+    needs: proposal
+    if: needs.proposal.outputs.qualify == 'true'
+    uses: ./.github/workflows/go.yml
+  java:
+    name: Java API SDK qualification
+    needs: proposal
+    if: needs.proposal.outputs.qualify == 'true'
+    uses: ./.github/workflows/java.yml
   license:
     name: License Gate
     needs: proposal
@@ -48,7 +58,7 @@ jobs:
     uses: ./.github/workflows/license-gate.yml
   rehearsal:
     name: Release rehearsal
-    needs: [typescript, python, license]
+    needs: [typescript, python, go, java, license]
     uses: ./.github/workflows/release-rehearsal.yml
     with:
       retention-days: 90 # An approval must come before the files expire.
