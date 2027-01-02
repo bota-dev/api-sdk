@@ -1,0 +1,49 @@
+name: Java API SDK qualification
+
+on:
+  push:
+    branches: [main]
+  # Pull requests to main run this workflow through pr-gate.yml.
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
+
+# When called, github.workflow is the caller's name; the literal part keeps
+# the called workflows from cancelling each other.
+concurrency:
+  group: ${{ github.workflow }}-java-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+    working-directory: packages/java
+
+jobs:
+  test:
+    name: Java ${{ matrix.java }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # The oldest supported version and the latest one with long-term support. The runner image has both.
+        java: ['17', '25']
+    steps:
+      - name: Check out source without persisted credentials
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Compile without warnings, refuse other dependencies, and run every shared case and the native tests
+        env:
+          JAVA_VERSION: ${{ matrix.java }}
+        run: |
+          home="JAVA_HOME_${JAVA_VERSION}_X64"
+          export JAVA_HOME="${!home}"
+          "$JAVA_HOME/bin/java" -version 2>&1 | grep -F "version \"$JAVA_VERSION."
+          mvn --batch-mode --no-transfer-progress --strict-checksums verify

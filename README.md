@@ -18,8 +18,10 @@ through an async-only client, and the same 121 grouped methods, such as
 `client.end_users.list()`. It has its own maintained asyncio/aiohttp runtime,
 generated models, shared contract cases and wheel/sdist qualification.
 
-The Go client in `packages/go` has the same 121 grouped methods, such as
-`client.EndUsers.List()`. **It is not released yet**: do not build on it.
+The Go client in `packages/go`, the Java client in `packages/java` and the .NET client in
+`packages/dotnet` have the same 121 grouped methods, such as `client.EndUsers.List()`,
+`client.endUsers().list()` and `client.EndUsers.ListAsync()`.
+**They are not released yet**: do not build on them.
 
 In every client the eight lists that the description marks with a cursor also
 have a paging method, such as `client.endUsers.listPages()`,
@@ -40,6 +42,8 @@ version. [CHANGELOG.md](CHANGELOG.md) lists what changed for customers.
 | `packages/typescript/` | Generated contracts, maintained HTTP runtime, build and qualification |
 | `packages/python/` | Async client, generated contracts, frozen wheel inputs and wheel/sdist qualification |
 | `packages/go/` | Go client with only the standard library, its generator and its tests; not released |
+| `packages/java/` | Java client with Jackson as its only dependency, its generator and its tests; not released |
+| `packages/dotnet/` | .NET client without any package, its generator and its tests; not released |
 | `scripts/check-licenses.mjs` | Installed dependency license gate |
 | `release.json`, `CHANGELOG.md` | The one version of the npm and PyPI packages, and its customer changes |
 | `scripts/release/` | Version command, candidate, registry comparison and approval |
@@ -85,8 +89,8 @@ use the same verified tarball outside the source checkout. Tests use synthetic
 credentials and injected transports or loopback servers; they need no Bota,
 cloud, provider, device or private-package credentials.
 
-On a pull request to `main`, the `PR gate` workflow runs the TypeScript, Python, Go
-and License Gate workflows and the release rehearsal on every change and ends in the
+On a pull request to `main`, the `PR gate` workflow runs the TypeScript, Python, Go,
+Java, .NET and License Gate workflows and the release rehearsal on every change and ends in the
 `pr-gate` check, which passes only when all of them succeeded. Their checks carry the workflow name as a
 prefix, for example `API SDK qualification / TypeScript source and packed
 consumers (Node 22 + 24)`. Pushes to `main` run the client and license workflows directly.
@@ -137,6 +141,22 @@ node packages/go/generate.mjs --check
 cd packages/go && go vet ./... && go test -race ./...
 ```
 
+For Java, use version 17 or later and Maven. The build downloads Jackson and the Maven
+plugins, and stops when any other library would be added:
+
+```sh
+node packages/java/generate.mjs --check
+cd packages/java && mvn verify
+```
+
+For .NET, use the .NET 10 SDK. Neither the client nor its tests use a package, and
+`NuGet.config` has no source to add one from:
+
+```sh
+node packages/dotnet/generate.mjs --check
+cd packages/dotnet && dotnet run --project tests
+```
+
 ## Dependency license policy
 
 The license gate binds the root lockfile to installed package names, versions
@@ -176,7 +196,7 @@ The pinned `Semgrep` workflow defines the `Scan` check for pull-request events,
 including drafts and forks, without branch or path filters, plus
 merge-queue candidates, main pushes, manual dispatches and the weekly schedule.
 It scans the eligible source tree with security-audit, OWASP, TypeScript,
-Node.js, Python, Go and GitHub Actions rules. Findings, analysis errors and an empty
+Node.js, Python, Go, Java, C# and GitHub Actions rules. Findings, analysis errors and an empty
 scan fail the check. Standard Semgrep language, size and ignore limits apply.
 The workflow uses read-only repository permissions, installs no application
 dependencies and needs no scanner account or cloud credentials.

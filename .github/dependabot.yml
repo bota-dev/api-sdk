@@ -8,6 +8,16 @@ updates:
       default-days: 7
     open-pull-requests-limit: 10
 
+  - package-ecosystem: maven
+    directory: /packages/java
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      maven:
+        patterns: ['*']
+
   - package-ecosystem: npm
     directory: /
     # Compiler changes require regenerating and qualifying the pinned cohorts.

@@ -26,6 +26,8 @@ not by themselves validate arbitrary server response bodies.
 | `packages/typescript/` | npm `@bota.dev/api-sdk` | Node-only grouped methods for 121 customer operations, plus the first beta's eleven reads and two end-user writes under their old names |
 | `packages/python/` | PyPI `bota-api-sdk` | Async grouped methods for the same 121 customer operations, plus the first beta's eleven reads and two writes under their old names; independent qualification |
 | `packages/go/` | none; not released | Grouped methods for the same 121 customer operations, with only the standard library |
+| `packages/java/` | none; not released | Grouped methods for the same 121 customer operations; Jackson is the only dependency |
+| `packages/dotnet/` | none; not released | Grouped methods for the same 121 customer operations, without any package |
 
 The root npm workspace is private. It owns the dependency lock, governance and
 qualification entry points. The TypeScript package owns generation, maintained
@@ -50,14 +52,16 @@ fresh offline consumers bind package bytes across the declared runtime matrix.
 Source, generated proofs and an executable workflow are not their successful
 execution or registry delivery; each keeps a source-bound receipt.
 
-Go declares its types, so its generator (`packages/go/generate.mjs`) needs more than the operation table.
+Go, Java and C# declare their types, so their generators (`generate.mjs` in `packages/go`, `packages/java` and
+`packages/dotnet`) need more than the operation table.
 `contract/types.mjs` reads the pinned description into simple types for every such language: one of several
 objects becomes one type with the fields of all, a count that can be text stays exact, and a name that two
 types would share stops generation. `contract/samples.json` holds bodies and answers with every described field;
-the Go tests pass all of them through every generated method, so a field that a type loses fails a check. The
-whole answer stays available next to the typed one. The maintained Go files follow the same rules as the other
-runtimes for the address, the key, limits, retries, errors, paging and webhook signatures. Cancellation and time
-limits use `context`.
+their tests pass all of them through every generated method, so a field that a type loses fails a check. The
+whole answer stays available next to the typed one. Their maintained files follow the same rules as the other
+runtimes for the address, the key, limits, retries, errors, paging and webhook signatures. Cancellation uses
+`context` in Go, the interruption of the calling thread in Java and a cancellation token in C#. A Java or C# object
+is a view of the JSON that was sent or received, so a later field of the API stays in it.
 
 ## Authority and recovery
 
@@ -70,7 +74,7 @@ keep credentials on the configured API destination.
 the pinned customer description: 121 operations with their method, path,
 parameters, body and success answers, and 11 left out with a reason (a
 streamed answer, a body that is not JSON, a request header, or no success
-answer). The TypeScript, Python and Go generators render grouped methods from that
+answer). The TypeScript, Python, Go, Java and .NET generators render grouped methods from that
 table, and each runtime sends them through one general call over the same HTTP
 attempt as its first-beta methods.
 A new operation gets a method only when the table can describe it; it never
@@ -80,8 +84,8 @@ gets retries by being a GET.
 from the same table: for every operation the exact request that is sent, the
 inputs and options that are refused before anything is sent, the answers that
 are accepted and the errors, and for every cursor list each page request and
-each stop. The TypeScript and Python test suites run every case, and the Go suite
-every case that Go can write, so a
+each stop. The TypeScript and Python test suites run every case, and the Go,
+Java and .NET suites every case that those languages can write, so a
 difference between the clients in the path, query, body, retry count or
 error fails a check. Native tests cover what a shared file cannot say:
 cancellation, credentials, types and packaging.
@@ -91,8 +95,8 @@ server, because only that shows which methods and headers it lets through.
 `contract/OPERATIONS.md` is the table for people.
 
 Checking a webhook signature is maintained code in each package (`webhook.ts`,
-`webhook.py`, `webhook.go`), because the API description does not describe it. It makes no
-request. Every test suite runs every case in `contract/webhook-cases.json`, whose
+`webhook.py`, `webhook.go`, `WebhookSignature.java`, `WebhookSignature.cs`), because the API description
+does not describe it. It makes no request. Every test suite runs every case in `contract/webhook-cases.json`, whose
 signatures were made with the backend's signing function.
 
 A list gets a paging method only when its `x-bota-pagination` mark in the

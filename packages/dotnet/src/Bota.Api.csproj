@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Not released. The package name is a placeholder until the first release is decided, and nothing can be packed. -->
+  <PropertyGroup>
+    <AssemblyName>Bota.Api</AssemblyName>
+    <RootNamespace>Bota.Api</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="operations.json" LogicalName="operations.json" />
+    <InternalsVisibleTo Include="Bota.Api.Tests" />
+  </ItemGroup>
+</Project>

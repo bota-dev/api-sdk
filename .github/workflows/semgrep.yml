@@ -34,7 +34,7 @@ jobs:
       image: semgrep/semgrep:1.168.0@sha256:59fbed6127ea7c5dde3ba6a85142733bb20ea9aaa36120c953904f1539aaf66e
     env:
       SCANNER_IMAGE: semgrep/semgrep:1.168.0@sha256:59fbed6127ea7c5dde3ba6a85142733bb20ea9aaa36120c953904f1539aaf66e
-      RULE_PACKS: '["security-audit","owasp-top-ten","typescript","nodejs","python","golang","github-actions"]'
+      RULE_PACKS: '["security-audit","owasp-top-ten","typescript","nodejs","python","golang","java","csharp","github-actions"]'
     steps:
       - name: Validate retrospective revision
         env:

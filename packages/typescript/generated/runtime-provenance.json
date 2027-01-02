@@ -84,7 +84,7 @@
     "generated/api-provenance.json": "8112aeca09990bbfe9026876c177a00b3db10d7680f510ba6588fedf372c7722"
   },
   "workspaceFiles": {
-    "package.json": "b317c5ba82a23839e340091ea3bf2198246797112bb7e5c64c7d09cbc4365965",
+    "package.json": "c823d4b499c1951d9b05de069342f1a18acfc97e7937f372c7122bb2241991d4",
     "package-lock.json": "1f5a91d90e471c4f6b91c5ccd628890c86b852b4c50ae80b75696c5912c53c1e",
     "LICENSE": "e2b6b4713e4848d115ea00965c34849a9f3eabde11e1ca9c027ad6cde3aff4a4",
     "scripts/check-licenses.mjs": "95220c3cb4579564c4a5440a571a44bcb288f77a5f015f1d7e3cac125dcd974c",
